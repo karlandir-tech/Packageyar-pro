@@ -398,34 +398,71 @@ class MainActivity : Activity() {
 
     private fun header(title: String, subtitle: String, back: Boolean): View {
         val box = column(5).apply {
-            setPadding(20, 22, 20, 20)
-            setBackgroundColor(navy)
+            setPadding(18, 16, 18, 20)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(20, 43, 73), navy)).apply {
+                cornerRadii = floatArrayOf(0f,0f,0f,0f,22f,22f,22f,22f)
+            }
         }
+        val brandLine = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        brandLine.addView(text("P", 20, navy, true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(gold, 10)
+        }, LinearLayout.LayoutParams(38, 38))
+        brandLine.addView(text("PackageYar PRO", 14, ink, true).apply {
+            setPadding(10, 0, 0, 0)
+            gravity = Gravity.CENTER_VERTICAL
+        }, LinearLayout.LayoutParams(0, 38, 1f))
+        brandLine.addView(text("PRO", 10, gold, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(10, 5, 10, 5)
+            background = rounded(white, 20, gold, 1)
+        })
+        box.addView(brandLine)
         if (back) {
             box.addView(TextView(this).apply {
                 text = "‹  بازگشت"
-                textSize = 13f
+                textSize = 12f
                 setTextColor(gold)
                 gravity = Gravity.RIGHT
-                setPadding(0, 0, 0, 8)
+                setPadding(0, 14, 0, 5)
                 setOnClickListener { showHome() }
             })
         }
-        box.addView(text(title, 22, ink, true))
-        box.addView(text(subtitle, 12, gold, false))
+        box.addView(text(title, 21, ink, true).apply { setPadding(0, 10, 0, 0) })
+        box.addView(text(subtitle, 11, gold, false).apply { setPadding(0, 4, 0, 0) })
         return box
     }
 
     private fun optionCard(title: String, subtitle: String, click: () -> Unit): View {
-        val box = column(5).apply {
-            setPadding(16, 14, 16, 14)
-            background = rounded(white, 13, gold, 1)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(14, 13, 14, 13)
+            background = rounded(white, 15, Color.rgb(122, 94, 48), 1)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
-            addView(text(title, 14, ink, true))
-            addView(text(subtitle, 11, muted, false))
         }
+        box.addView(TextView(this).apply {
+            text = "✦"
+            textSize = 20f
+            gravity = Gravity.CENTER
+            setTextColor(gold)
+            background = rounded(navy, 11, gold, 1)
+        }, LinearLayout.LayoutParams(42, 42))
+        val labels = column(2).apply {
+            setPadding(12, 0, 0, 0)
+            addView(text(title, 14, ink, true))
+            addView(text(subtitle, 10, muted, false))
+        }
+        box.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        box.addView(text("‹", 24, gold, true))
         return box
     }
 
