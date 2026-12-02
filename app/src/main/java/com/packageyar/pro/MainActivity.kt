@@ -57,7 +57,7 @@ class MainActivity : Activity() {
         root.addView(header("پکیج‌یار هوشمند", "دستیار تخصصی تعمیر و عیب‌یابی پکیج", false))
         val scroll = ScrollView(this)
         val body = column(18)
-        body.addView(text("سلام، به پکیج‌یار خوش آمدید", 20, navy, true))
+        body.addView(text("سلام، به پکیج‌یار خوش آمدید", 20, ink, true))
         body.addView(text("ابزار موردنظر را انتخاب کنید", 13, muted, false))
         val grid = column(10)
         sections.forEach { section ->
@@ -66,7 +66,7 @@ class MainActivity : Activity() {
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(14, 15, 14, 15)
-                background = rounded(white, 16, Color.rgb(74, 88, 110), 1)
+                background = rounded(white, 16, gold, 1)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { showSection(section.title) }
@@ -76,12 +76,12 @@ class MainActivity : Activity() {
                 textSize = 23f
                 gravity = Gravity.CENTER
                 setTextColor(gold)
-                background = rounded(navy, 12)
+                background = rounded(navy, 12, gold, 1)
             }
             card.addView(icon, LinearLayout.LayoutParams(48, 48))
             val labels = column(4).apply {
                 setPadding(12, 0, 0, 0)
-                addView(text(section.title, 15, navy, true))
+                addView(text(section.title, 15, ink, true))
                 addView(text(section.subtitle, 11, muted, false))
             }
             card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
@@ -105,13 +105,13 @@ class MainActivity : Activity() {
         body.addView(text(sectionIntro(title), 14, ink, false))
         when (title) {
             "جستجوی کد خطا" -> {
-                body.addView(text("کد خطا را وارد کنید", 14, navy, true))
+                body.addView(text("کد خطا را وارد کنید", 14, ink, true))
                 val input = EditText(this).apply {
                     hint = "مثلاً کد نمایش‌داده‌شده روی دستگاه"
                     textSize = 14f
                     isSingleLine = true
                     setPadding(14, 12, 14, 12)
-                    background = rounded(white, 12, Color.rgb(74, 88, 110), 1)
+                    background = rounded(white, 12, gold, 1)
                 }
                 body.addView(input)
                 body.addView(actionButton("جستجو") {
@@ -128,12 +128,12 @@ class MainActivity : Activity() {
                             resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", item.optString("summary")))
                             val causes = item.optJSONArray("possible_causes")
                             if (causes != null) {
-                                resultBox.addView(text("علت‌های احتمالی", 14, navy, true))
+                                resultBox.addView(text("علت‌های احتمالی", 14, ink, true))
                                 for (i in 0 until causes.length()) resultBox.addView(text("• ${causes.optString(i)}", 12, ink, false))
                             }
                             val checks = item.optJSONArray("safe_checks")
                             if (checks != null) {
-                                resultBox.addView(text("بررسی‌های اولیه ایمن", 14, navy, true))
+                                resultBox.addView(text("بررسی‌های اولیه ایمن", 14, ink, true))
                                 for (i in 0 until checks.length()) resultBox.addView(text("• ${checks.optString(i)}", 12, ink, false))
                             }
                             resultBox.addView(warning(item.optString("safety")))
@@ -144,7 +144,7 @@ class MainActivity : Activity() {
                 })
             }
             "انتخاب برند و مدل پکیج" -> {
-                body.addView(text("انتخاب برند", 16, navy, true))
+                body.addView(text("انتخاب برند", 16, ink, true))
                 listOf("ایران رادیاتور", "بوتان", "لورچ", "آریستون", "بوش", "بایکان", "برندهای دیگر").forEach {
                     body.addView(optionCard(it, "برای مشاهده مدل‌ها انتخاب کنید") {
                         Toast.makeText(this, "اطلاعات مدل‌های $it در حال تکمیل است", Toast.LENGTH_SHORT).show()
@@ -152,7 +152,7 @@ class MainActivity : Activity() {
                 }
             }
             "عیب‌یابی هوشمند" -> {
-                body.addView(text("از کدام بخش دستگاه نشانه یا ایراد مشاهده می‌کنید؟", 15, navy, true))
+                body.addView(text("از کدام بخش دستگاه نشانه یا ایراد مشاهده می‌کنید؟", 15, ink, true))
                 listOf("دستگاه روشن نمی‌شود", "آب گرم مصرفی مشکل دارد", "رادیاتورها گرم نمی‌شوند", "فشار مدار افت می‌کند", "صدای غیرعادی یا نشتی مشاهده می‌شود").forEach {
                     body.addView(optionCard(it, "برای ادامه مسیر بررسی انتخاب کنید") {
                         Toast.makeText(this, "مرحله بعدی عیب‌یابی به‌زودی اضافه می‌شود", Toast.LENGTH_SHORT).show()
@@ -235,7 +235,7 @@ class MainActivity : Activity() {
                 setOnClickListener { showHome() }
             })
         }
-        box.addView(text(title, 22, white, true))
+        box.addView(text(title, 22, ink, true))
         box.addView(text(subtitle, 12, gold, false))
         return box
     }
@@ -243,11 +243,11 @@ class MainActivity : Activity() {
     private fun optionCard(title: String, subtitle: String, click: () -> Unit): View {
         val box = column(5).apply {
             setPadding(16, 14, 16, 14)
-            background = rounded(white, 13, Color.rgb(74, 88, 110), 1)
+            background = rounded(white, 13, gold, 1)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
-            addView(text(title, 14, navy, true))
+            addView(text(title, 14, ink, true))
             addView(text(subtitle, 11, muted, false))
         }
         return box
@@ -256,9 +256,9 @@ class MainActivity : Activity() {
     private fun infoCard(title: String, detail: String): View {
         val box = column(8).apply {
             setPadding(18, 18, 18, 18)
-            background = rounded(white, 14, Color.rgb(74, 88, 110), 1)
+            background = rounded(white, 14, gold, 1)
             addView(text("✦", 24, gold, true))
-            addView(text(title, 16, navy, true))
+            addView(text(title, 16, ink, true))
             addView(text(detail, 12, muted, false))
         }
         return box
@@ -268,9 +268,9 @@ class MainActivity : Activity() {
         val box = TextView(this).apply {
             text = message
             textSize = 12f
-            setTextColor(Color.rgb(130, 82, 20))
+            setTextColor(gold)
             setPadding(14, 13, 14, 13)
-            background = rounded(Color.rgb(255, 246, 224), 12, Color.rgb(239, 211, 153), 1)
+            background = rounded(Color.rgb(48, 37, 25), 12, gold, 1)
             textDirection = View.TEXT_DIRECTION_RTL
             gravity = Gravity.RIGHT
         }
