@@ -1,1 +1,240 @@
-{"schema_version":1,"language":"fa","description":"بانک اطلاعات اولیه؛ فقط داده‌های مستند و تطبیق‌داده‌شده با برند و مدل به آن افزوده می‌شوند.","entries":[]}
+{
+  "schema_version": 1,
+  "language": "fa",
+  "description": "بانک عیب‌یابی مدل‌محور؛ کدها و شرح‌ها از دفترچه رسمی سازنده استخراج شده‌اند. تطبیق مدل و بازار مقصد الزامی است.",
+  "entries": [
+    {
+      "brand": "آریستون",
+      "code": "101",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "افزایش بیش از حد دما (Overheating).",
+      "possible_causes": [
+        "افزایش دمای مدار و فعال‌شدن حفاظت حرارتی؛ دفترچه علت ریشه‌ای را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "کد را با مدل و نسخه برد دستگاه تطبیق دهید.",
+        "از تکرار ریست و بازکردن محفظه احتراق خودداری کنید؛ بررسی مدار و حفاظت حرارتی باید توسط سرویسکار مجاز انجام شود."
+      ],
+      "solution": "دفترچه کاربر فقط عنوان خطا را مشخص می‌کند و روش تعمیر یا قطعه معیوب را تعیین نمی‌کند. بررسی تخصصی گردش آب و مدار حفاظت دما لازم است.",
+      "safety": "اگر خطا تکرار می‌شود، دستگاه را خاموش کنید و به سرویسکار مجاز ارجاع دهید. حفاظت حرارتی را هرگز پل نزنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کد 1 01.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "103",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "گردش ناکافی آب در مدار (Insufficient circulation).",
+      "possible_causes": [
+        "دفترچه این کدها را در گروه گردش ناکافی قرار می‌دهد؛ علت دقیق را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "فشار مدار را فقط از روی مانومتر و مطابق دفترچه همان مدل بررسی کنید.",
+        "در صورت تداوم خطا، بررسی پمپ، هواگرفتگی و گرفتگی مدار را به سرویسکار مجاز بسپارید."
+      ],
+      "solution": "دفترچه کاربر برای این کدها روش تعمیر قطعی ارائه نمی‌کند. تشخیص پمپ یا گرفتگی فقط پس از آزمون تخصصی و تطبیق با راهنمای سرویس همان مدل مجاز است.",
+      "safety": "از بازکردن مدار داغ یا دستکاری قطعات برقی خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 1 03 تا 1 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "104",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "گردش ناکافی آب در مدار (Insufficient circulation).",
+      "possible_causes": [
+        "دفترچه این کدها را در گروه گردش ناکافی قرار می‌دهد؛ علت دقیق را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "فشار مدار را فقط از روی مانومتر و مطابق دفترچه همان مدل بررسی کنید.",
+        "در صورت تداوم خطا، بررسی پمپ، هواگرفتگی و گرفتگی مدار را به سرویسکار مجاز بسپارید."
+      ],
+      "solution": "دفترچه کاربر برای این کدها روش تعمیر قطعی ارائه نمی‌کند. تشخیص پمپ یا گرفتگی فقط پس از آزمون تخصصی و تطبیق با راهنمای سرویس همان مدل مجاز است.",
+      "safety": "از بازکردن مدار داغ یا دستکاری قطعات برقی خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 1 03 تا 1 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "105",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "گردش ناکافی آب در مدار (Insufficient circulation).",
+      "possible_causes": [
+        "دفترچه این کدها را در گروه گردش ناکافی قرار می‌دهد؛ علت دقیق را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "فشار مدار را فقط از روی مانومتر و مطابق دفترچه همان مدل بررسی کنید.",
+        "در صورت تداوم خطا، بررسی پمپ، هواگرفتگی و گرفتگی مدار را به سرویسکار مجاز بسپارید."
+      ],
+      "solution": "دفترچه کاربر برای این کدها روش تعمیر قطعی ارائه نمی‌کند. تشخیص پمپ یا گرفتگی فقط پس از آزمون تخصصی و تطبیق با راهنمای سرویس همان مدل مجاز است.",
+      "safety": "از بازکردن مدار داغ یا دستکاری قطعات برقی خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 1 03 تا 1 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "106",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "گردش ناکافی آب در مدار (Insufficient circulation).",
+      "possible_causes": [
+        "دفترچه این کدها را در گروه گردش ناکافی قرار می‌دهد؛ علت دقیق را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "فشار مدار را فقط از روی مانومتر و مطابق دفترچه همان مدل بررسی کنید.",
+        "در صورت تداوم خطا، بررسی پمپ، هواگرفتگی و گرفتگی مدار را به سرویسکار مجاز بسپارید."
+      ],
+      "solution": "دفترچه کاربر برای این کدها روش تعمیر قطعی ارائه نمی‌کند. تشخیص پمپ یا گرفتگی فقط پس از آزمون تخصصی و تطبیق با راهنمای سرویس همان مدل مجاز است.",
+      "safety": "از بازکردن مدار داغ یا دستکاری قطعات برقی خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 1 03 تا 1 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "107",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "گردش ناکافی آب در مدار (Insufficient circulation).",
+      "possible_causes": [
+        "دفترچه این کدها را در گروه گردش ناکافی قرار می‌دهد؛ علت دقیق را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "فشار مدار را فقط از روی مانومتر و مطابق دفترچه همان مدل بررسی کنید.",
+        "در صورت تداوم خطا، بررسی پمپ، هواگرفتگی و گرفتگی مدار را به سرویسکار مجاز بسپارید."
+      ],
+      "solution": "دفترچه کاربر برای این کدها روش تعمیر قطعی ارائه نمی‌کند. تشخیص پمپ یا گرفتگی فقط پس از آزمون تخصصی و تطبیق با راهنمای سرویس همان مدل مجاز است.",
+      "safety": "از بازکردن مدار داغ یا دستکاری قطعات برقی خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 1 03 تا 1 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "108",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "فشار آب مدار گرمایش ناکافی است (FILL / 108).",
+      "possible_causes": [
+        "فشار مدار گرمایش از حد لازم پایین‌تر آمده است.",
+        "اگر افت فشار مرتب تکرار شود، احتمال نشتی آب در مدار وجود دارد."
+      ],
+      "safe_checks": [
+        "فشار را در حالت سرد از روی مانومتر بررسی کنید؛ دفترچه بازه 0.6 تا 1.5 bar را برای این مدل‌ها ذکر می‌کند.",
+        "اگر فشار کمی زیر حداقل است، فقط طبق دستورالعمل شیر پرکن همان مدل و با نظارت فرد آشنا فشار را به حدود 1 bar برسانید و شیر را ببندید.",
+        "اگر افت فشار تکرار می‌شود، دستگاه را خاموش کنید و برای بررسی نشتی با سرویسکار تماس بگیرید."
+      ],
+      "solution": "طبق دفترچه، با شیر پرکن/اتصال پرکن، فشار را تا حدود 1 bar برگردانید و شیر را ببندید. چرخه هواگیری خودکار حدود 7 دقیقه اجرا می‌شود. افت فشار مکرر نیازمند بررسی نشتی است؛ مرتب آب اضافه نکنید.",
+      "safety": "از بازکردن شیر پرکن بدون شناخت محل و روش مخصوص مدل خودداری کنید. فشار را بیش از مقدار دفترچه بالا نبرید و مدار داغ را دستکاری نکنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، صفحات 5 و 9؛ فشار سرد، روش پرکردن و شرح کد 108.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "305",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "خطای برد الکترونیکی کنترل (P.C.B. error).",
+      "possible_causes": [
+        "دفترچه این کد را خطای برد کنترل معرفی می‌کند؛ علت قطعی یا قطعه معیوب را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "کد و مدل دقیق دستگاه را ثبت کنید.",
+        "بررسی تغذیه، اتصالات و برد باید توسط تکنسین متخصص و طبق راهنمای سرویس همان مدل انجام شود."
+      ],
+      "solution": "تعویض برد را صرفاً بر اساس کد انجام ندهید. ابتدا آزمون‌های تشخیصی مندرج در راهنمای سرویس همان مدل انجام شود.",
+      "safety": "برد با برق شهر در ارتباط است؛ پیش از هر بررسی تخصصی ایزوله‌کردن برق الزامی است. از اتصال‌کوتاه پایه‌ها خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 3 05 تا 3 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "306",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "خطای برد الکترونیکی کنترل (P.C.B. error).",
+      "possible_causes": [
+        "دفترچه این کد را خطای برد کنترل معرفی می‌کند؛ علت قطعی یا قطعه معیوب را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "کد و مدل دقیق دستگاه را ثبت کنید.",
+        "بررسی تغذیه، اتصالات و برد باید توسط تکنسین متخصص و طبق راهنمای سرویس همان مدل انجام شود."
+      ],
+      "solution": "تعویض برد را صرفاً بر اساس کد انجام ندهید. ابتدا آزمون‌های تشخیصی مندرج در راهنمای سرویس همان مدل انجام شود.",
+      "safety": "برد با برق شهر در ارتباط است؛ پیش از هر بررسی تخصصی ایزوله‌کردن برق الزامی است. از اتصال‌کوتاه پایه‌ها خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 3 05 تا 3 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "307",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "خطای برد الکترونیکی کنترل (P.C.B. error).",
+      "possible_causes": [
+        "دفترچه این کد را خطای برد کنترل معرفی می‌کند؛ علت قطعی یا قطعه معیوب را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "کد و مدل دقیق دستگاه را ثبت کنید.",
+        "بررسی تغذیه، اتصالات و برد باید توسط تکنسین متخصص و طبق راهنمای سرویس همان مدل انجام شود."
+      ],
+      "solution": "تعویض برد را صرفاً بر اساس کد انجام ندهید. ابتدا آزمون‌های تشخیصی مندرج در راهنمای سرویس همان مدل انجام شود.",
+      "safety": "برد با برق شهر در ارتباط است؛ پیش از هر بررسی تخصصی ایزوله‌کردن برق الزامی است. از اتصال‌کوتاه پایه‌ها خودداری کنید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، جدول Operation shutdown error table، صفحه 9؛ کدهای 3 05 تا 3 07.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    },
+    {
+      "brand": "آریستون",
+      "code": "501",
+      "compatible_models": [
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30"
+      ],
+      "summary": "شعله تشخیص داده نشده است (No flame detection).",
+      "possible_causes": [
+        "فرایند تشکیل یا تشخیص شعله موفق نبوده است؛ دفترچه کاربر علت ریشه‌ای را مشخص نمی‌کند."
+      ],
+      "safe_checks": [
+        "از دستکاری شیر گاز، الکترود، محفظه احتراق و مسیر دودکش خودداری کنید.",
+        "اگر خطا پس از یک راه‌اندازی مجدد مجاز دوباره ظاهر شد، دستگاه را به سرویسکار مجاز ارجاع دهید."
+      ],
+      "solution": "دفترچه می‌گوید در خاموشی عملیاتی می‌توان RESET را انجام داد؛ اگر خطا پس از چند تلاش تکرار شد، با مرکز مجاز تماس بگیرید. حداکثر 5 بار ریست در 15 دقیقه مجاز است؛ از تکرار بی‌رویه خودداری کنید.",
+      "safety": "در صورت بوی گاز، دستگاه را روشن یا ریست نکنید؛ شیر گاز را در صورت ایمن‌بودن ببندید، تهویه کنید، از کلید برق و شعله استفاده نکنید و با خدمات اضطراری گاز تماس بگیرید.",
+      "status": "verified",
+      "source": "دفترچه رسمی کاربر Ariston CLAS ONE / CLAS SYSTEM ONE، صفحات 8 و 9؛ خاموشی عملیاتی، محدودیت RESET و کد 501.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf"
+    }
+  ]
+}
