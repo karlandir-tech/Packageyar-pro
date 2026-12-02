@@ -140,7 +140,7 @@ class MainActivity : Activity() {
                             }
                             if (item.optString("solution").isNotBlank()) resultBox.addView(infoCard("راه‌حل و اقدام پیشنهادی", item.optString("solution")))
                             resultBox.addView(warning(item.optString("safety")))
-                            if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: ${item.optString(\"source\")}", 10, muted, false))
+                            if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: " + item.optString("source"), 10, muted, false))
                             val verificationLabel = if (item.optString("status") == "verified") "تأییدشده" else "نیازمند تطبیق با دفترچه مدل"
                             resultBox.addView(text("وضعیت داده: $verificationLabel", 11, muted, false))
                         }
