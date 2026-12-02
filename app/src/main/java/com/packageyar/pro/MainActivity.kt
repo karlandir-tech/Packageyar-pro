@@ -97,10 +97,10 @@ class MainActivity : Activity() {
         setContentView(page)
     }
 
-    private fun label(text: String, size: Float, color: Int, bold: Boolean): TextView =
+    private fun label(text: String, size: Int, color: Int, bold: Boolean): TextView =
         TextView(this).apply {
             this.text = text
-            textSize = size
+            textSize = size.toFloat()
             setTextColor(color)
             gravity = Gravity.RIGHT
             typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
