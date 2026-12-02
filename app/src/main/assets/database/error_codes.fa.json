@@ -1,348 +1,343 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "language": "fa",
-  "note": "داده‌های اولیه؛ کدها باید با دفترچه همان مدل تطبیق داده شوند. موارد با وضعیت نیازمند بازبینی نباید به‌عنوان دستور تعمیر قطعی نمایش داده شوند.",
+  "data_policy": {
+    "only_official_sources_are_verified": true,
+    "model_match_required": true,
+    "unverified_codes_must_not_be_shown_as_confirmed": true,
+    "safety_systems_must_never_be_bypassed": true
+  },
   "entries": [
     {
-      "id": "ir-lk-e1",
+      "id": "iranradiator-l-cf-e10",
       "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
+      "family": "سری L بدون فن",
       "models": [
-        "L24FF",
         "L24CF",
-        "L28FF",
-        "L28CF",
-        "L36FF",
-        "K24CF",
-        "K24FF"
-      ],
-      "code": "E1",
-      "summary": "افت فشار آب مدار گرمایش",
-      "possible_causes": [
-        "کم بودن فشار مدار",
-        "نشتی در مدار گرمایش یا اتصالات",
-        "ایراد در حسگر یا مدار تشخیص فشار"
-      ],
-      "safe_checks": [
-        "فشار نمایش‌داده‌شده را با محدوده درج‌شده در دفترچه همان مدل مقایسه کنید.",
-        "وجود نشتی قابل مشاهده در رادیاتورها و اتصالات را بررسی کنید."
-      ],
-      "technician_checks": [
-        "بررسی حسگر فشار و سیم‌کشی طبق نقشه همان مدل"
-      ],
-      "safety": "در صورت نشتی، افزایش مکرر فشار یا نیاز به بازکردن دستگاه، کار را به تکنسین بسپارید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
-    },
-    {
-      "id": "ir-lk-e2",
-      "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
-      "models": [
-        "L24FF",
-        "L24CF",
-        "L28FF",
-        "L28CF",
-        "L36FF",
-        "K24CF",
-        "K24FF"
-      ],
-      "code": "E2",
-      "summary": "اختلال در تشکیل یا تشخیص شعله",
-      "possible_causes": [
-        "اختلال در تأمین گاز",
-        "ایراد در جرقه‌زنی یا تشخیص شعله",
-        "ایراد در سیم‌کشی یا برد"
-      ],
-      "safe_checks": [
-        "در صورت بوی گاز، دستگاه را خاموش کنید، شیر گاز را ببندید، تهویه ایجاد کنید و از روشن‌کردن کلیدهای برقی خودداری کنید.",
-        "از دستکاری شیر گاز و مجموعه احتراق خودداری کنید."
-      ],
-      "technician_checks": [
-        "بررسی تخصصی جرقه‌زن، الکترود یون و مدار احتراق مطابق دفترچه"
-      ],
-      "safety": "بازکردن مسیر گاز، تنظیم شیر گاز و آزمون احتراق فقط توسط تکنسین مجاز.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
-    },
-    {
-      "id": "ir-lk-e8",
-      "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
-      "models": [
-        "L24FF",
-        "L24CF",
-        "L28FF",
-        "L28CF",
-        "L36FF",
-        "K24CF",
-        "K24FF"
-      ],
-      "code": "E8",
-      "summary": "افزایش بیش از حد دمای مبدل یا اختلال در گردش آب",
-      "possible_causes": [
-        "گردش ناکافی آب",
-        "رسوب یا گرفتگی مبدل",
-        "ایراد پمپ یا مسیر گرمایش"
-      ],
-      "safe_checks": [
-        "دستگاه را خاموش کنید و اجازه دهید خنک شود.",
-        "وجود نشانه‌های نشتی یا صدای غیرعادی را بررسی کنید."
-      ],
-      "technician_checks": [
-        "بررسی گردش آب، پمپ، فیلتر و مبدل توسط تکنسین"
-      ],
-      "safety": "از بازکردن مدار داغ یا تخلیه آب داغ خودداری کنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
-    },
-    {
-      "id": "ir-lk-e10",
-      "brand": "ایران رادیاتور",
-      "family": "مدل‌های CF دارای حفاظت دود",
-      "models": [
-        "مدل‌های CF مطابق دفترچه"
+        "L28CF"
       ],
       "code": "E10",
-      "summary": "فعال‌شدن حفاظت مربوط به دودکش یا تخلیه محصولات احتراق",
+      "summary": "فعال‌شدن قطع ایمنی دودکش در مدل بدون فن؛ دفترچه می‌گوید این حالت با وجود مانع در مسیر دودکش رخ می‌دهد.",
       "possible_causes": [
-        "اختلال در مسیر دودکش",
-        "نشتی محصولات احتراق به محیط",
-        "فعال‌شدن ترموستات دود"
+        "وجود مانع یا گرفتگی در مسیر دودکش",
+        "اختلال در تأمین هوای تازه احتراق"
       ],
       "safe_checks": [
-        "دستگاه را خاموش کنید و از تهویه مناسب محیط مطمئن شوید.",
-        "مسیر دودکش را فقط از نظر انسداد یا جداشدگی قابل مشاهده بررسی کنید؛ قطعات را باز نکنید."
+        "دستگاه را خاموش کنید و از ادامه استفاده تا بررسی مسیر دودکش خودداری کنید.",
+        "فقط وضعیت ظاهری و بیرونی دودکش را بدون بازکردن قطعات مشاهده کنید."
       ],
       "technician_checks": [
-        "بررسی دودکش، آب‌بندی و تجهیزات حفاظت دود توسط سرویس‌کار مجاز"
+        "بررسی کامل مسیر دودکش و تأمین هوای احتراق توسط متخصص مجاز"
       ],
-      "safety": "در صورت احتمال نشت دود یا گازهای احتراق، دستگاه را استفاده نکنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ فقط برای مدل‌های ذکرشده در منبع.",
-      "status": "needs_manual_review"
+      "safety": "ترموستات دودکش را از مدار جدا نکنید و یکسره نکنید. اگر قطع ایمنی تکرار می‌شود، دستگاه تا رفع علت نباید استفاده شود.",
+      "source_url": "https://iranradiator.ir/wp-content/themes/sparkling/assets/pdf/139001212-009%20%28L%20%D8%B3%D8%B1%DB%8C%29%281%29.pdf",
+      "source_title": "دفترچه رسمی نصب و راه‌اندازی پکیج دیواری ایران رادیاتور سری L",
+      "source_page": "بخش قطع ایمنی به لحاظ نشت گازهای احتراق به محیط؛ صفحه چاپی 17",
+      "source_scope": "L24CF و L28CF بدون فن",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "ir-lk-e31-e32",
+      "id": "iranradiator-l-ff-e51",
       "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
+      "family": "سری L فن‌دار",
       "models": [
-        "سری L و K؛ تطبیق دقیق لازم است"
+        "L24FF",
+        "L28FF",
+        "L36FF"
       ],
-      "code": "E31 / E32",
-      "summary": "اختلال مدار حسگر دمای NTC گرمایش",
+      "code": "E51",
+      "summary": "اختلال در عملکرد فن مکنده؛ طبق دفترچه، دستگاه در صورت بروز مشکل در عملکرد فن خاموش می‌شود.",
       "possible_causes": [
-        "قطعی یا اتصال کوتاه حسگر",
-        "ایراد در کانکتور یا سیم‌کشی"
+        "اختلال در عملکرد فن مکنده"
       ],
       "safe_checks": [
-        "کد را یادداشت کنید و مدل دقیق دستگاه را مشخص کنید."
+        "دستگاه را خاموش کنید و کد خطا را ثبت کنید.",
+        "از بازکردن محفظه احتراق یا دستکاری فن و مدار دود خودداری کنید."
       ],
       "technician_checks": [
-        "اندازه‌گیری حسگر و بررسی سیم‌کشی طبق جدول مقاومت-دما همان مدل"
+        "بررسی فن، اتصالات و مسیر تخلیه محصولات احتراق طبق دستورالعمل سازنده"
       ],
-      "safety": "اندازه‌گیری داخل دستگاه باید پس از ایمن‌سازی و توسط فرد فنی انجام شود.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
+      "safety": "فن، پرشر سوئیچ و حفاظت‌های مسیر دود را حذف یا یکسره نکنید.",
+      "source_url": "https://iranradiator.ir/wp-content/themes/sparkling/assets/pdf/139001212-009%20%28L%20%D8%B3%D8%B1%DB%8C%29%281%29.pdf",
+      "source_title": "دفترچه رسمی نصب و راه‌اندازی پکیج دیواری ایران رادیاتور سری L",
+      "source_page": "بخش قطع ایمنی به لحاظ نشت گازهای احتراق به محیط؛ صفحه چاپی 17",
+      "source_scope": "L24FF، L28FF و L36FF فن‌دار",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "ir-lk-e41-e42",
-      "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
+      "id": "ariston-clas-one-101",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "سری L و K؛ تطبیق دقیق لازم است"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E41 / E42",
-      "summary": "اختلال مدار حسگر NTC آب گرم مصرفی",
-      "possible_causes": [
-        "قطعی یا اتصال کوتاه حسگر",
-        "ایراد در کانکتور یا سیم‌کشی"
-      ],
+      "code": "101",
+      "summary": "افزایش بیش از حد دما",
+      "possible_causes": [],
       "safe_checks": [
-        "کد را یادداشت کنید و مدل دقیق دستگاه را مشخص کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "اندازه‌گیری حسگر و بررسی سیم‌کشی طبق جدول مقاومت-دما همان مدل"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "از اتصال‌کوتاه‌کردن پایه‌های حسگر خودداری کنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "ir-lk-e50-e51",
-      "brand": "ایران رادیاتور",
-      "family": "مدل‌های FF فن‌دار",
+      "id": "ariston-clas-one-103",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "مدل‌های FF؛ تطبیق دقیق لازم است"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E50 / E51",
-      "summary": "اختلال در هماهنگی فن و سامانه کنترل فشار هوا",
-      "possible_causes": [
-        "اختلال فن",
-        "ایراد پرشر سوئیچ هوا یا شیلنگ آن",
-        "انسداد مسیر دودکش یا ورودی هوا"
-      ],
+      "code": "103",
+      "summary": "گردش ناکافی آب در مدار",
+      "possible_causes": [],
       "safe_checks": [
-        "دستگاه را خاموش کنید و فقط انسداد یا جداشدگی واضح و بیرونی مسیر دودکش را مشاهده کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "بررسی فن، پرشر سوئیچ، شیلنگ‌ها و دودکش با روش سازنده"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "هرگز پرشر سوئیچ یا حفاظت دود را یکسره یا حذف نکنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "ir-lk-e81",
-      "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
+      "id": "ariston-clas-one-104",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "سری L و K؛ تطبیق دقیق لازم است"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E81",
-      "summary": "فعال‌شدن حفاظت حدی یا ناسازگاری دمای اندازه‌گیری‌شده",
-      "possible_causes": [
-        "اختلال گردش آب",
-        "ایراد حسگر یا ترموستات حد",
-        "ایراد سیم‌کشی"
-      ],
+      "code": "104",
+      "summary": "گردش ناکافی آب در مدار",
+      "possible_causes": [],
       "safe_checks": [
-        "دستگاه را خاموش کنید و پس از خنک‌شدن، کد را ثبت کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "بررسی پمپ، گردش آب و حفاظت حدی مطابق دفترچه"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "حفاظت حدی را به هیچ وجه حذف یا پل نکنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "ir-lk-e88",
-      "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
+      "id": "ariston-clas-one-105",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "سری L و K؛ تطبیق دقیق لازم است"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E88",
-      "summary": "دمای آب بیش از محدوده مجاز",
-      "possible_causes": [
-        "گردش ناکافی آب",
-        "اختلال پمپ یا گرفتگی مدار",
-        "ایراد حسگر دما"
-      ],
+      "code": "105",
+      "summary": "گردش ناکافی آب در مدار",
+      "possible_causes": [],
       "safe_checks": [
-        "دستگاه را خاموش کنید و تا خنک‌شدن کامل صبر کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "بررسی گردش آب، پمپ، مبدل و حسگر دما"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "از بازکردن مدار در حالت داغ خودداری کنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "ir-lk-e91",
-      "brand": "ایران رادیاتور",
-      "family": "سری دیجیتال L و K",
+      "id": "ariston-clas-one-106",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "سری L و K؛ تطبیق دقیق لازم است"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E91",
-      "summary": "اختلال یا نوسان ولتاژ ورودی برق",
-      "possible_causes": [
-        "نوسان برق شهر",
-        "اتصال نامناسب پریز یا ارت",
-        "ایراد منبع تغذیه برد"
-      ],
+      "code": "106",
+      "summary": "گردش ناکافی آب در مدار",
+      "possible_causes": [],
       "safe_checks": [
-        "از سالم‌بودن ظاهری پریز و دوشاخه اطمینان حاصل کنید.",
-        "در صورت تکرار، دستگاه را از برق جدا و با برق‌کار یا سرویس‌کار مشورت کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "اندازه‌گیری برق ورودی و بررسی برد توسط فرد متخصص"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "برد را با برق‌دار بودن دستگاه باز نکنید.",
-      "source": "https://shofazh.com/iran-radiator-errors/",
-      "source_note": "مرجع فنی ثانویه؛ تطبیق مدل‌محور لازم است.",
-      "status": "needs_manual_review"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "lorch-e0",
-      "brand": "لورچ",
-      "family": "خانواده مدل نامشخص؛ نیازمند تطبیق",
+      "id": "ariston-clas-one-107",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "مدل دقیق نامشخص"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E0",
-      "summary": "گزارش منبع ثانویه: اختلال ترموستات",
-      "possible_causes": [
-        "احتمال ایراد ترموستات یا مدار آن"
-      ],
+      "code": "107",
+      "summary": "گردش ناکافی آب در مدار",
+      "possible_causes": [],
       "safe_checks": [
-        "مدل دقیق دستگاه و متن دفترچه را بررسی کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "بررسی ترموستات و سیم‌کشی فقط مطابق نقشه همان مدل"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "تا تطبیق با دفترچه مدل، این کد را مبنای تعمیر قرار ندهید.",
-      "source": "https://iraniju.ir/lorch-package/",
-      "source_note": "منبع عمومی ثانویه؛ تأیید سازنده در دسترس نیست.",
-      "status": "unverified"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "lorch-e1",
-      "brand": "لورچ",
-      "family": "خانواده مدل نامشخص؛ نیازمند تطبیق",
+      "id": "ariston-clas-one-108",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "مدل دقیق نامشخص"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E1",
-      "summary": "گزارش منبع ثانویه: اختلال در تشکیل یا تشخیص شعله",
-      "possible_causes": [
-        "احتمال اختلال احتراق یا تشخیص شعله"
-      ],
+      "code": "108",
+      "summary": "فشار ناکافی آب مدار گرمایش",
+      "possible_causes": [],
       "safe_checks": [
-        "در صورت بوی گاز، شیر گاز را ببندید، تهویه کنید و از کلیدهای برقی استفاده نکنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "بررسی سامانه احتراق توسط تکنسین مجاز"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "تنظیم شیر گاز و دستکاری الکترود یا برد برای کاربر مجاز نیست.",
-      "source": "https://iraniju.ir/lorch-package/",
-      "source_note": "منبع عمومی ثانویه؛ تأیید سازنده در دسترس نیست.",
-      "status": "unverified"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     },
     {
-      "id": "lorch-e8",
-      "brand": "لورچ",
-      "family": "خانواده مدل نامشخص؛ نیازمند تطبیق",
+      "id": "ariston-clas-one-305",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
       "models": [
-        "مدل دقیق نامشخص"
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
       ],
-      "code": "E8",
-      "summary": "گزارش منبع ثانویه: افت فشار آب",
-      "possible_causes": [
-        "کمبود فشار مدار یا نشتی احتمالی"
-      ],
+      "code": "305",
+      "summary": "خطای برد الکترونیکی (PCB)",
+      "possible_causes": [],
       "safe_checks": [
-        "فشار نمایشگر را بخوانید و با محدوده دفترچه مدل تطبیق دهید.",
-        "مدار و اتصالات قابل مشاهده را از نظر نشتی بررسی کنید."
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
       ],
       "technician_checks": [
-        "بررسی علت افت فشار و حسگر فشار"
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
       ],
-      "safety": "فشار را بدون یافتن علت افت مکرر، مرتباً بالا نبرید.",
-      "source": "https://iraniju.ir/lorch-package/",
-      "source_note": "منبع عمومی ثانویه؛ تأیید سازنده در دسترس نیست.",
-      "status": "unverified"
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
+    },
+    {
+      "id": "ariston-clas-one-306",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
+      "models": [
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
+      ],
+      "code": "306",
+      "summary": "خطای برد الکترونیکی (PCB)",
+      "possible_causes": [],
+      "safe_checks": [
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
+      ],
+      "technician_checks": [
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
+      ],
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
+    },
+    {
+      "id": "ariston-clas-one-307",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
+      "models": [
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
+      ],
+      "code": "307",
+      "summary": "خطای برد الکترونیکی (PCB)",
+      "possible_causes": [],
+      "safe_checks": [
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
+      ],
+      "technician_checks": [
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
+      ],
+      "safety": "از بازکردن دستگاه یا تغییر تنظیمات سرویس بدون صلاحیت خودداری کنید.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
+    },
+    {
+      "id": "ariston-clas-one-501",
+      "brand": "آریستون",
+      "family": "CLAS ONE / CLAS SYSTEM ONE",
+      "models": [
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)"
+      ],
+      "code": "501",
+      "summary": "عدم تشخیص شعله",
+      "possible_causes": [],
+      "safe_checks": [
+        "کد خطا و مدل کامل دستگاه را ثبت کنید.",
+        "اگر خطا تکرار می‌شود، دستگاه را خاموش کرده و با سرویس‌کار مجاز تماس بگیرید."
+      ],
+      "technician_checks": [
+        "عیب‌یابی مطابق دفترچه سرویس همان مدل و نسخه منطقه‌ای"
+      ],
+      "safety": "بررسی احتراق، گاز و تشخیص شعله فقط توسط تکنسین صلاحیت‌دار انجام شود.",
+      "source_url": "https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf",
+      "source_title": "ARISTON CLAS ONE / CLAS SYSTEM ONE User's Manual",
+      "source_page": "صفحه چاپی 9، جدول Operation shutdown error table",
+      "source_scope": "نسخه UK/IE این مدل‌ها؛ برای نسخه‌های بازار ایران تطبیق پلاک و دفترچه لازم است",
+      "status": "verified_from_official_manual"
     }
   ]
 }
