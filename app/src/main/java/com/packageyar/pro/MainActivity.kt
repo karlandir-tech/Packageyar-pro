@@ -167,22 +167,31 @@ class MainActivity : Activity() {
                 body.addView(warning("این راهنما فقط بررسی اولیه است. بازکردن محفظه احتراق، کار با گاز و اندازه‌گیری برق شهر باید توسط تکنسین صلاحیت‌دار انجام شود."))
             }
             "راهنمای تعمیر قطعات" -> {
-                listOf("پمپ سیرکولاسیون", "شیر سه‌طرفه", "سنسور NTC", "فن و پرشر سوئیچ هوا", "الکترود جرقه و تشخیص شعله", "مبدل حرارتی").forEach {
-                    body.addView(optionCard(it, "شرح عملکرد و روش بررسی") {
-                        Toast.makeText(this, "راهنمای تأییدشده این قطعه در حال آماده‌سازی است", Toast.LENGTH_SHORT).show()
-                    })
+                val guides = loadRepairGuides()
+                val brands = guides.map { it.optString("brand") }.distinct()
+                brands.forEach { brand ->
+                    body.addView(text(brand, 15, gold, true))
+                    guides.filter { it.optString("brand") == brand }.forEach { guide ->
+                        body.addView(optionCard(guide.optString("title"), guide.optString("category") + " • " + guide.optString("summary").take(90)) {
+                            showRepairGuide(guide)
+                        })
+                    }
                 }
+                if (guides.isEmpty()) body.addView(warning("بانک راهنمای تعمیر قطعات بارگذاری نشد."))
             }
             "نقشه و شماتیک برد" -> {
-                body.addView(infoCard("کتابخانه شماتیک", "نقشه‌ها باید بر اساس برند، مدل و شماره برد دسته‌بندی و تأیید شوند."))
-                body.addView(warning("از اتصال‌کوتاه‌کردن پایه‌ها یا اعمال ولتاژ آزمایشی بدون نقشه معتبر خودداری کنید."))
+                val guides = loadRepairGuides().filter { it.optString("category") == "تعمیر برد" }
+                guides.forEach { guide ->
+                    body.addView(optionCard(guide.optString("title"), guide.optString("summary").take(110)) { showRepairGuide(guide) })
+                }
+                body.addView(infoCard("وضعیت نقشه‌ها", "فایل آموزشی فعلی، بلوک‌بندی عمومی برد و توضیحات آموزشی دارد؛ هنوز شماتیک اختصاصی با شماره برد مشخص در بانک ثبت نشده است."))
+                body.addView(warning("نقشه بلوکی جایگزین شماتیک اختصاصی نیست. کار روی بخش اولیه برق شهر و خازن‌ها فقط برای تعمیرکار آموزش‌دیده و با تجهیزات ایمن مجاز است."))
             }
             "آموزش تصویری تعمیرات" -> {
-                listOf("اصول ایمنی پیش از سرویس", "شناخت قطعات پکیج دیواری", "روش صحیح اندازه‌گیری", "عیب‌یابی برد الکترونیکی").forEach {
-                    body.addView(optionCard(it, "محتوای آموزشی در حال تولید") {
-                        Toast.makeText(this, "این آموزش هنوز منتشر نشده است", Toast.LENGTH_SHORT).show()
-                    })
+                loadRepairGuides().filter { it.optString("category") == "تعمیر برد" || it.optString("category") == "شناخت دستگاه" }.forEach { guide ->
+                    body.addView(optionCard(guide.optString("title"), guide.optString("summary").take(110)) { showRepairGuide(guide) })
                 }
+                body.addView(infoCard("منابع تصویری", "تصاویر و نقشه‌های صفحات PDF در حال دسته‌بندی هستند؛ این نسخه فعلاً محتوای متنی استخراج‌شده را نمایش می‌دهد."))
             }
             "ابزارهای محاسباتی" -> {
                 body.addView(infoCard("ابزارهای فنی", "ماشین‌حساب‌های اندازه‌گیری و محاسبات تخصصی در نسخه‌های بعدی اضافه می‌شوند."))
@@ -199,6 +208,40 @@ class MainActivity : Activity() {
         }
         body.addView(actionButton("بازگشت به صفحه اصلی") { showHome() })
         scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun loadRepairGuides(): List<org.json.JSONObject> {
+        return try {
+            val json = assets.open("repair_guides.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val entries = org.json.JSONObject(json).getJSONArray("guides")
+            (0 until entries.length()).map { entries.getJSONObject(it) }
+        } catch (_: Exception) { emptyList() }
+    }
+
+    private fun showRepairGuide(guide: org.json.JSONObject) {
+        root.removeAllViews()
+        root.addView(header(guide.optString("title"), guide.optString("brand") + " • " + guide.optString("category"), true))
+        val body = column(14)
+        body.addView(infoCard("خلاصه عملکرد و عیب", guide.optString("summary")))
+        val symptoms = guide.optJSONArray("symptoms")
+        if (symptoms != null) {
+            body.addView(text("علائم مرتبط", 14, gold, true))
+            for (i in 0 until symptoms.length()) body.addView(text("• " + symptoms.optString(i), 12, ink, false))
+        }
+        val models = guide.optJSONArray("models")
+        if (models != null) body.addView(text("مدل‌های مرجع: " + (0 until models.length()).joinToString("، ") { models.optString(it) }, 11, muted, false))
+        val steps = guide.optJSONArray("diagnostic_steps")
+        if (steps != null) {
+            body.addView(text("مراحل بررسی", 14, gold, true))
+            for (i in 0 until steps.length()) body.addView(infoCard("مرحله " + (i + 1), steps.optString(i)))
+        }
+        body.addView(infoCard("راهنمای اقدام", guide.optString("repair_guidance")))
+        body.addView(warning(guide.optString("safety")))
+        body.addView(text("منبع: " + guide.optString("source"), 10, muted, false))
+        body.addView(text("وضعیت داده: استخراج‌شده از منبع؛ تطبیق با مدل و نسخه قطعه الزامی است.", 10, muted, false))
+        body.addView(actionButton("بازگشت به راهنماها") { showSection("راهنمای تعمیر قطعات") })
+        val scroll = ScrollView(this); scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
