@@ -194,10 +194,56 @@ class MainActivity : Activity() {
                 body.addView(infoCard("منابع تصویری", "تصاویر و نقشه‌های صفحات PDF در حال دسته‌بندی هستند؛ این نسخه فعلاً محتوای متنی استخراج‌شده را نمایش می‌دهد."))
             }
             "ابزارهای محاسباتی" -> {
-                body.addView(infoCard("ابزارهای فنی", "ماشین‌حساب‌های اندازه‌گیری و محاسبات تخصصی در نسخه‌های بعدی اضافه می‌شوند."))
-                listOf("محاسبه تبدیل واحدها", "محاسبه مقاومت و ولتاژ", "ثبت مقادیر اندازه‌گیری").forEach {
-                    body.addView(optionCard(it, "ابزار در حال توسعه") {})
+                body.addView(infoCard("ماشین‌حساب قانون اهم", "با واردکردن ولتاژ و جریان، مقاومت و توان تقریبی را محاسبه کنید. فقط برای مدار کم‌ولتاژِ جداشده از برق شهر و اندازه‌گیری معتبر استفاده شود."))
+                val voltageInput = EditText(this).apply {
+                    hint = "ولتاژ بر حسب ولت (V)"
+                    inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    textSize = 14f
+                    isSingleLine = true
+                    setPadding(14, 12, 14, 12)
+                    background = rounded(white, 12, gold, 1)
                 }
+                val currentInput = EditText(this).apply {
+                    hint = "جریان بر حسب آمپر (A)"
+                    inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    textSize = 14f
+                    isSingleLine = true
+                    setPadding(14, 12, 14, 12)
+                    background = rounded(white, 12, gold, 1)
+                }
+                body.addView(voltageInput)
+                body.addView(currentInput)
+                body.addView(actionButton("محاسبه مقاومت و توان") {
+                    val v = voltageInput.text.toString().toDoubleOrNull()
+                    val i = currentInput.text.toString().toDoubleOrNull()
+                    body.findViewWithTag<View>("ohm_result")?.let { body.removeView(it) }
+                    val result = column(8).apply { tag = "ohm_result" }
+                    if (v == null || i == null || v <= 0.0 || i <= 0.0) {
+                        result.addView(warning("ولتاژ و جریان باید عددی بزرگ‌تر از صفر باشند."))
+                    } else {
+                        result.addView(infoCard("مقاومت محاسبه‌شده", String.format(java.util.Locale.US, "%.3f Ω", v / i)))
+                        result.addView(infoCard("توان محاسبه‌شده", String.format(java.util.Locale.US, "%.3f W", v * i)))
+                        result.addView(text("فرمول‌ها: R = V ÷ I   و   P = V × I", 12, muted, false))
+                    }
+                    body.addView(result)
+                })
+                body.addView(infoCard("تبدیل فشار", "هر ۱ bar برابر ۱۰۰ kPa است."))
+                val barInput = EditText(this).apply {
+                    hint = "فشار بر حسب bar"
+                    inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                    textSize = 14f
+                    isSingleLine = true
+                    setPadding(14, 12, 14, 12)
+                    background = rounded(white, 12, gold, 1)
+                }
+                body.addView(barInput)
+                body.addView(actionButton("تبدیل به kPa") {
+                    val value = barInput.text.toString().toDoubleOrNull()
+                    body.findViewWithTag<View>("pressure_result")?.let { body.removeView(it) }
+                    val resultView: View = if (value == null || value < 0.0) warning("فشار معتبر وارد کنید.") else infoCard("نتیجه", String.format(java.util.Locale.US, "%.2f kPa", value * 100.0))
+                    body.addView(LinearLayout(this).apply { tag = "pressure_result"; addView(resultView) })
+                })
+                body.addView(warning("هشدار ایمنی: این ماشین‌حساب مجوز اندازه‌گیری روی برد روشن یا برق شهر نیست. محاسبات، جایگزین نقشه و دستورالعمل سازنده نمی‌شوند."))
             }
             "سوابق تعمیرات" -> body.addView(infoCard("هنوز گزارشی ثبت نشده است", "پس از فعال‌شدن فرم ثبت سرویس، گزارش تعمیرات خود را اینجا ذخیره می‌کنید."))
             "علاقه‌مندی‌ها" -> body.addView(infoCard("فهرست علاقه‌مندی‌ها خالی است", "راهنماها و آموزش‌های منتخب شما در این قسمت نمایش داده می‌شوند."))
