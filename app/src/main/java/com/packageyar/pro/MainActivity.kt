@@ -16,12 +16,12 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private val navy = Color.rgb(13, 25, 47)
-    private val blue = Color.rgb(37, 105, 170)
-    private val gold = Color.rgb(218, 174, 88)
-    private val ink = Color.rgb(31, 43, 61)
-    private val muted = Color.rgb(112, 124, 141)
-    private val pale = Color.rgb(244, 247, 251)
-    private val white = Color.WHITE
+    private val blue = Color.rgb(218, 174, 88)
+    private val gold = Color.rgb(242, 198, 104)
+    private val ink = Color.rgb(226, 232, 242)
+    private val muted = Color.rgb(166, 178, 196)
+    private val pale = Color.rgb(8, 16, 31)
+    private val white = Color.rgb(21, 35, 58)
     private lateinit var root: LinearLayout
 
     private data class Section(val title: String, val subtitle: String, val icon: String)
@@ -66,7 +66,7 @@ class MainActivity : Activity() {
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(14, 15, 14, 15)
-                background = rounded(white, 16, Color.rgb(230, 235, 242), 1)
+                background = rounded(white, 16, Color.rgb(74, 88, 110), 1)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { showSection(section.title) }
@@ -111,7 +111,7 @@ class MainActivity : Activity() {
                     textSize = 14f
                     isSingleLine = true
                     setPadding(14, 12, 14, 12)
-                    background = rounded(white, 12, Color.LTGRAY, 1)
+                    background = rounded(white, 12, Color.rgb(74, 88, 110), 1)
                 }
                 body.addView(input)
                 body.addView(actionButton("جستجو") {
@@ -243,7 +243,7 @@ class MainActivity : Activity() {
     private fun optionCard(title: String, subtitle: String, click: () -> Unit): View {
         val box = column(5).apply {
             setPadding(16, 14, 16, 14)
-            background = rounded(white, 13, Color.rgb(230, 235, 242), 1)
+            background = rounded(white, 13, Color.rgb(74, 88, 110), 1)
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
@@ -256,7 +256,7 @@ class MainActivity : Activity() {
     private fun infoCard(title: String, detail: String): View {
         val box = column(8).apply {
             setPadding(18, 18, 18, 18)
-            background = rounded(white, 14, Color.rgb(230, 235, 242), 1)
+            background = rounded(white, 14, Color.rgb(74, 88, 110), 1)
             addView(text("✦", 24, gold, true))
             addView(text(title, 16, navy, true))
             addView(text(detail, 12, muted, false))
@@ -281,7 +281,7 @@ class MainActivity : Activity() {
         return Button(this).apply {
             text = title
             textSize = 14f
-            setTextColor(white)
+            setTextColor(navy)
             background = rounded(blue, 12)
             isAllCaps = false
             setOnClickListener { click() }
