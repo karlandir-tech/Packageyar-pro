@@ -245,8 +245,28 @@ class MainActivity : Activity() {
                 })
                 body.addView(warning("هشدار ایمنی: این ماشین‌حساب مجوز اندازه‌گیری روی برد روشن یا برق شهر نیست. محاسبات، جایگزین نقشه و دستورالعمل سازنده نمی‌شوند."))
             }
-            "سوابق تعمیرات" -> body.addView(infoCard("هنوز گزارشی ثبت نشده است", "پس از فعال‌شدن فرم ثبت سرویس، گزارش تعمیرات خود را اینجا ذخیره می‌کنید."))
-            "علاقه‌مندی‌ها" -> body.addView(infoCard("فهرست علاقه‌مندی‌ها خالی است", "راهنماها و آموزش‌های منتخب شما در این قسمت نمایش داده می‌شوند."))
+            "سوابق تعمیرات" -> {
+                body.addView(infoCard("تاریخچه بازدید راهنماها", "راهنماهایی که در این دستگاه باز کرده‌اید، به‌صورت محلی نگهداری می‌شوند."))
+                val ids = getHistoryIds()
+                val guides = loadRepairGuides().filter { ids.contains(it.optString("id")) }
+                guides.forEach { guide ->
+                    body.addView(optionCard(guide.optString("title"), guide.optString("brand") + " • " + guide.optString("category")) { showRepairGuide(guide) })
+                }
+                if (guides.isEmpty()) body.addView(infoCard("تاریخچه خالی است", "با بازکردن راهنماهای تعمیر، آخرین موارد اینجا ثبت می‌شوند."))
+                body.addView(actionButton("پاک‌کردن تاریخچه") {
+                    getSharedPreferences("packageyar_local", MODE_PRIVATE).edit().remove("history_ids").apply()
+                    showSection("سوابق تعمیرات")
+                })
+            }
+            "علاقه‌مندی‌ها" -> {
+                body.addView(infoCard("راهنماهای ذخیره‌شده", "موارد منتخب شما روی همین گوشی ذخیره می‌شوند و بدون اینترنت در دسترس هستند."))
+                val ids = getFavoriteIds()
+                val guides = loadRepairGuides().filter { ids.contains(it.optString("id")) }
+                guides.forEach { guide ->
+                    body.addView(optionCard(guide.optString("title"), guide.optString("brand") + " • " + guide.optString("category")) { showRepairGuide(guide) })
+                }
+                if (guides.isEmpty()) body.addView(infoCard("فهرست خالی است", "از داخل هر راهنما دکمه افزودن به علاقه‌مندی‌ها را بزنید."))
+            }
             "پروفایل و اشتراک" -> {
                 body.addView(infoCard("حساب کاربری", "مدیریت اطلاعات کاربر و وضعیت اشتراک در این بخش قرار می‌گیرد."))
                 body.addView(warning("امکانات اشتراک و پرداخت هنوز فعال نشده‌اند."))
@@ -255,6 +275,27 @@ class MainActivity : Activity() {
         body.addView(actionButton("بازگشت به صفحه اصلی") { showHome() })
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun getFavoriteIds(): Set<String> =
+        getSharedPreferences("packageyar_local", MODE_PRIVATE).getStringSet("favorite_ids", emptySet())?.toSet() ?: emptySet()
+
+    private fun getHistoryIds(): List<String> =
+        getSharedPreferences("packageyar_local", MODE_PRIVATE).getString("history_ids", "")
+            ?.split("|")?.filter { it.isNotBlank() } ?: emptyList()
+
+    private fun saveFavorite(id: String) {
+        val ids = getFavoriteIds().toMutableSet()
+        if (ids.contains(id)) ids.remove(id) else ids.add(id)
+        getSharedPreferences("packageyar_local", MODE_PRIVATE).edit().putStringSet("favorite_ids", ids).apply()
+    }
+
+    private fun recordGuideHistory(id: String) {
+        val ids = getHistoryIds().toMutableList()
+        ids.remove(id)
+        ids.add(0, id)
+        getSharedPreferences("packageyar_local", MODE_PRIVATE).edit()
+            .putString("history_ids", ids.take(30).joinToString("|")).apply()
     }
 
     private fun loadRepairGuides(): List<org.json.JSONObject> {
@@ -266,9 +307,16 @@ class MainActivity : Activity() {
     }
 
     private fun showRepairGuide(guide: org.json.JSONObject) {
+        recordGuideHistory(guide.optString("id"))
         root.removeAllViews()
         root.addView(header(guide.optString("title"), guide.optString("brand") + " • " + guide.optString("category"), true))
         val body = column(14)
+        val guideId = guide.optString("id")
+        val favoriteLabel = if (getFavoriteIds().contains(guideId)) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها"
+        body.addView(actionButton(favoriteLabel) {
+            saveFavorite(guideId)
+            showRepairGuide(guide)
+        })
         body.addView(infoCard("خلاصه عملکرد و عیب", guide.optString("summary")))
         val symptoms = guide.optJSONArray("symptoms")
         if (symptoms != null) {
