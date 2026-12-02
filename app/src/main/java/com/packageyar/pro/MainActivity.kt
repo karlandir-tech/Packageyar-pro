@@ -54,47 +54,10 @@ class MainActivity : Activity() {
 
     private fun showHome() {
         root.removeAllViews()
-        root.addView(header("پکیج‌یار هوشمند", "دستیار تخصصی تعمیر و عیب‌یابی پکیج", false))
-        val scroll = ScrollView(this)
-        val body = column(18)
-        body.addView(text("سلام، به پکیج‌یار خوش آمدید", 20, ink, true))
-        body.addView(text("ابزار موردنظر را انتخاب کنید", 13, muted, false))
-        val grid = column(10)
-        sections.forEach { section ->
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(14, 15, 14, 15)
-                background = rounded(white, 16, gold, 1)
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { showSection(section.title) }
-            }
-            val icon = TextView(this).apply {
-                text = section.icon
-                textSize = 23f
-                gravity = Gravity.CENTER
-                setTextColor(gold)
-                background = rounded(navy, 12, gold, 1)
-            }
-            card.addView(icon, LinearLayout.LayoutParams(48, 48))
-            val labels = column(4).apply {
-                setPadding(12, 0, 0, 0)
-                addView(text(section.title, 15, ink, true))
-                addView(text(section.subtitle, 11, muted, false))
-            }
-            card.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-            card.addView(text("‹", 25, gold, true))
-            grid.addView(card)
-        }
-        body.addView(grid)
-        body.addView(text("پکیج‌یار PRO  •  نسخه پایه در حال توسعه", 11, muted, false).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 8)
-        })
-        scroll.addView(body)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(
+            PremiumHome.build(this) { selectedSection -> showSection(selectedSection) },
+            LinearLayout.LayoutParams(-1, -1)
+        )
     }
 
     private fun showSection(title: String) {
