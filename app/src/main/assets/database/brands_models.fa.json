@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "language": "fa",
+  "brands": [
+    {
+      "name": "بوتان",
+      "models": [
+        "Parma Digital",
+        "Perla",
+        "Perla Pro RSi",
+        "Perla Pro i",
+        "Verona",
+        "Bita Sealed",
+        "Bita Open",
+        "Roma",
+        "CV424S"
+      ],
+      "note": "کدهای خطا باید بین مدل دیجیتال، مدل چراغی، محفظه باز و بسته تفکیک شوند.",
+      "source": "https://minagar.ir/product/manual-botan-boilers/"
+    },
+    {
+      "name": "ایران رادیاتور",
+      "models": [
+        "L24FF",
+        "L24CF",
+        "L28FF",
+        "L28CF",
+        "L36FF",
+        "K24CF",
+        "K24FF",
+        "M24CF",
+        "M24FF",
+        "E24CF",
+        "E24FF",
+        "M28FF",
+        "ECO22FF",
+        "ECO24FF"
+      ],
+      "note": "سری‌های دیجیتال و چراغی نباید با یک جدول مشترک عیب‌یابی شوند.",
+      "source": "https://minagar.ir/product/manual-iran-radiator-boilers/"
+    },
+    {
+      "name": "لورچ",
+      "models": [
+        "مدل دقیق باید از پلاک دستگاه ثبت شود"
+      ],
+      "note": "جدول خطا تا دریافت دفترچه هر مدل موقت و نیازمند بازبینی است.",
+      "source": "https://iraniju.ir/lorch-package/"
+    },
+    {
+      "name": "آریستون",
+      "models": [
+        "مدل دقیق باید از پلاک دستگاه ثبت شود"
+      ],
+      "note": "در انتظار دفترچه‌های مدل‌محور."
+    },
+    {
+      "name": "بوش",
+      "models": [
+        "مدل دقیق باید از پلاک دستگاه ثبت شود"
+      ],
+      "note": "در انتظار دفترچه‌های مدل‌محور."
+    },
+    {
+      "name": "بایکان",
+      "models": [
+        "مدل دقیق باید از پلاک دستگاه ثبت شود"
+      ],
+      "note": "در انتظار دفترچه‌های مدل‌محور."
+    }
+  ]
+}
