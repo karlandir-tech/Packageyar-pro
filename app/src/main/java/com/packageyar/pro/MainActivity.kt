@@ -198,7 +198,7 @@ class MainActivity : Activity() {
 
     private fun searchErrorDatabase(query: String): List<org.json.JSONObject> {
         return try {
-            val json = assets.open("database/error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val json = assets.open("error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             val entries = org.json.JSONObject(json).getJSONArray("entries")
             val normalized = query.trim().uppercase()
             val found = mutableListOf<org.json.JSONObject>()
