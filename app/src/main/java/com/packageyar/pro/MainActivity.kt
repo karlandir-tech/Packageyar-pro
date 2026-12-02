@@ -109,7 +109,7 @@ class MainActivity : Activity() {
                 val input = EditText(this).apply {
                     hint = "مثلاً کد نمایش‌داده‌شده روی دستگاه"
                     textSize = 14f
-                    singleLine = true
+                    isSingleLine = true
                     setPadding(14, 12, 14, 12)
                     background = rounded(white, 12, Color.LTGRAY, 1)
                 }
