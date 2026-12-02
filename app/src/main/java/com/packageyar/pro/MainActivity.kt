@@ -126,6 +126,8 @@ class MainActivity : Activity() {
                     } else {
                         results.forEach { item ->
                             resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", item.optString("summary")))
+                            val models = item.optJSONArray("compatible_models")
+                            if (models != null) resultBox.addView(text("مدل‌های مرجع: " + (0 until models.length()).joinToString("، ") { models.optString(it) }, 11, muted, false))
                             val causes = item.optJSONArray("possible_causes")
                             if (causes != null) {
                                 resultBox.addView(text("علت‌های احتمالی", 14, ink, true))
@@ -136,7 +138,9 @@ class MainActivity : Activity() {
                                 resultBox.addView(text("بررسی‌های اولیه ایمن", 14, ink, true))
                                 for (i in 0 until checks.length()) resultBox.addView(text("• ${checks.optString(i)}", 12, ink, false))
                             }
+                            if (item.optString("solution").isNotBlank()) resultBox.addView(infoCard("راه‌حل و اقدام پیشنهادی", item.optString("solution")))
                             resultBox.addView(warning(item.optString("safety")))
+                            if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: ${item.optString(\"source\")}", 10, muted, false))
                             resultBox.addView(text("وضعیت داده: ${if (item.optString("status") == "verified") "تأییدشده" else "نیازمند تطبیق با دفترچه مدل"}", 11, muted, false))
                         }
                     }
