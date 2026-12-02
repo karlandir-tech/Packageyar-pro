@@ -115,7 +115,32 @@ class MainActivity : Activity() {
                 }
                 body.addView(input)
                 body.addView(actionButton("جستجو") {
-                    Toast.makeText(this, "بانک کدهای خطا در حال تکمیل و اعتبارسنجی است", Toast.LENGTH_LONG).show()
+                    val query = input.text.toString().trim()
+                    body.findViewWithTag<View>("error_results")?.let { body.removeView(it) }
+                    val results = searchErrorDatabase(query)
+                    val resultBox = column(10).apply { tag = "error_results" }
+                    if (query.isBlank()) {
+                        resultBox.addView(warning("ابتدا کد خطا را وارد کنید."))
+                    } else if (results.isEmpty()) {
+                        resultBox.addView(infoCard("نتیجه‌ای پیدا نشد", "کد را همراه با برند و مدل دقیق دستگاه بررسی کنید. ممکن است این کد هنوز در بانک اطلاعات ثبت نشده باشد."))
+                    } else {
+                        results.forEach { item ->
+                            resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", item.optString("summary")))
+                            val causes = item.optJSONArray("possible_causes")
+                            if (causes != null) {
+                                resultBox.addView(text("علت‌های احتمالی", 14, navy, true))
+                                for (i in 0 until causes.length()) resultBox.addView(text("• ${causes.optString(i)}", 12, ink, false))
+                            }
+                            val checks = item.optJSONArray("safe_checks")
+                            if (checks != null) {
+                                resultBox.addView(text("بررسی‌های اولیه ایمن", 14, navy, true))
+                                for (i in 0 until checks.length()) resultBox.addView(text("• ${checks.optString(i)}", 12, ink, false))
+                            }
+                            resultBox.addView(warning(item.optString("safety")))
+                            resultBox.addView(text("وضعیت داده: ${if (item.optString("status") == "verified") "تأییدشده" else "نیازمند تطبیق با دفترچه مدل"}", 11, muted, false))
+                        }
+                    }
+                    body.addView(resultBox)
                 })
             }
             "انتخاب برند و مدل پکیج" -> {
@@ -169,6 +194,23 @@ class MainActivity : Activity() {
         body.addView(actionButton("بازگشت به صفحه اصلی") { showHome() })
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun searchErrorDatabase(query: String): List<org.json.JSONObject> {
+        return try {
+            val json = assets.open("database/error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val entries = org.json.JSONObject(json).getJSONArray("entries")
+            val normalized = query.trim().uppercase()
+            val found = mutableListOf<org.json.JSONObject>()
+            for (i in 0 until entries.length()) {
+                val item = entries.getJSONObject(i)
+                val code = item.optString("code").uppercase()
+                if (code.split("/").any { it.trim() == normalized } || code == normalized) found.add(item)
+            }
+            found
+        } catch (_: Exception) {
+            emptyList()
+        }
     }
 
     private fun sectionIntro(title: String): String = when (title) {
