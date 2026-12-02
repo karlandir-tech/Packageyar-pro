@@ -149,21 +149,22 @@ class MainActivity : Activity() {
                 })
             }
             "انتخاب برند و مدل پکیج" -> {
-                body.addView(text("انتخاب برند", 16, ink, true))
-                listOf("ایران رادیاتور", "بوتان", "لورچ", "آریستون", "بوش", "بایکان", "برندهای دیگر").forEach {
-                    body.addView(optionCard(it, "برای مشاهده مدل‌ها انتخاب کنید") {
-                        Toast.makeText(this, "اطلاعات مدل‌های $it در حال تکمیل است", Toast.LENGTH_SHORT).show()
-                    })
+                body.addView(text("برندهای دارای اطلاعات ثبت‌شده", 16, ink, true))
+                val entries = loadErrorEntries()
+                val brands = entries.map { it.optString("brand") }.filter { it.isNotBlank() }.distinct().sorted()
+                if (brands.isEmpty()) body.addView(warning("بانک اطلاعات بارگذاری نشد؛ فایل بانک خطا را بررسی کنید."))
+                brands.forEach { brand ->
+                    val count = entries.count { it.optString("brand") == brand }
+                    body.addView(optionCard(brand, "$count کد خطای ثبت‌شده • مشاهده مدل‌ها") { showBrandModels(brand) })
                 }
+                body.addView(text("برندهای دیگر پس از افزودن دفترچه رسمی و داده تأییدشده نمایش داده می‌شوند.", 11, muted, false))
             }
             "عیب‌یابی هوشمند" -> {
-                body.addView(text("از کدام بخش دستگاه نشانه یا ایراد مشاهده می‌کنید؟", 15, ink, true))
-                listOf("دستگاه روشن نمی‌شود", "آب گرم مصرفی مشکل دارد", "رادیاتورها گرم نمی‌شوند", "فشار مدار افت می‌کند", "صدای غیرعادی یا نشتی مشاهده می‌شود").forEach {
-                    body.addView(optionCard(it, "برای ادامه مسیر بررسی انتخاب کنید") {
-                        Toast.makeText(this, "مرحله بعدی عیب‌یابی به‌زودی اضافه می‌شود", Toast.LENGTH_SHORT).show()
-                    })
+                body.addView(text("نشانه اصلی دستگاه را انتخاب کنید", 15, ink, true))
+                listOf("دستگاه روشن نمی‌شود", "آب گرم مصرفی مشکل دارد", "رادیاتورها گرم نمی‌شوند", "فشار مدار افت می‌کند", "صدای غیرعادی یا نشتی مشاهده می‌شود").forEach { symptom ->
+                    body.addView(optionCard(symptom, "مشاهده مراحل بررسی اولیه") { showDiagnosticGuide(symptom) })
                 }
-                body.addView(warning("هشدار ایمنی: حفاظت‌های گاز، شعله، دود و دما را هرگز حذف یا دور نزنید."))
+                body.addView(warning("این راهنما فقط بررسی اولیه است. بازکردن محفظه احتراق، کار با گاز و اندازه‌گیری برق شهر باید توسط تکنسین صلاحیت‌دار انجام شود."))
             }
             "راهنمای تعمیر قطعات" -> {
                 listOf("پمپ سیرکولاسیون", "شیر سه‌طرفه", "سنسور NTC", "فن و پرشر سوئیچ هوا", "الکترود جرقه و تشخیص شعله", "مبدل حرارتی").forEach {
@@ -198,6 +199,76 @@ class MainActivity : Activity() {
         }
         body.addView(actionButton("بازگشت به صفحه اصلی") { showHome() })
         scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun loadErrorEntries(): List<org.json.JSONObject> {
+        return try {
+            val json = assets.open("error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val entries = org.json.JSONObject(json).getJSONArray("entries")
+            (0 until entries.length()).map { entries.getJSONObject(it) }
+        } catch (_: Exception) { emptyList() }
+    }
+
+    private fun showBrandModels(brand: String) {
+        root.removeAllViews()
+        root.addView(header("مدل‌های " + brand, "انتخاب مدل برای مشاهده کدهای ثبت‌شده", true))
+        val body = column(14)
+        val entries = loadErrorEntries().filter { it.optString("brand") == brand }
+        val models = entries.flatMap { item ->
+            val a = item.optJSONArray("compatible_models")
+            if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
+        }.distinct().sorted()
+        models.forEach { model ->
+            val count = entries.count { item ->
+                val a = item.optJSONArray("compatible_models")
+                a != null && (0 until a.length()).any { a.optString(it) == model }
+            }
+            body.addView(optionCard(model, "$count کد خطای مرتبط") { showModelErrors(brand, model) })
+        }
+        if (models.isEmpty()) body.addView(infoCard("مدلی ثبت نشده", "برای این برند هنوز مدل سازگار در بانک اطلاعات وارد نشده است."))
+        body.addView(actionButton("بازگشت به برندها") { showSection("انتخاب برند و مدل پکیج") })
+        val scroll = ScrollView(this); scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun showModelErrors(brand: String, model: String) {
+        root.removeAllViews()
+        root.addView(header(model, "$brand • کدهای ثبت‌شده", true))
+        val body = column(12)
+        val entries = loadErrorEntries().filter { item ->
+            if (item.optString("brand") != brand) false else {
+                val a = item.optJSONArray("compatible_models")
+                a != null && (0 until a.length()).any { a.optString(it) == model }
+            }
+        }
+        entries.forEach { item ->
+            body.addView(infoCard(item.optString("code"), item.optString("summary")))
+            body.addView(text(item.optString("solution"), 12, muted, false))
+            body.addView(text("منبع: " + item.optString("source"), 10, muted, false))
+            body.addView(warning(item.optString("safety")))
+        }
+        if (entries.isEmpty()) body.addView(infoCard("کدی ثبت نشده", "برای این مدل هنوز کد خطای مستندی در بانک وجود ندارد."))
+        body.addView(actionButton("بازگشت به مدل‌ها") { showBrandModels(brand) })
+        val scroll = ScrollView(this); scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun showDiagnosticGuide(symptom: String) {
+        root.removeAllViews()
+        root.addView(header(symptom, "مراحل بررسی اولیه", true))
+        val body = column(14)
+        val steps = when (symptom) {
+            "دستگاه روشن نمی‌شود" -> listOf("نمایشگر و چراغ‌های دستگاه را بررسی و وضعیت را ثبت کنید.", "وجود برق ورودی و وضعیت کلید اصلی را فقط از بیرون دستگاه بررسی کنید.", "فشار مدار را از روی گیج بخوانید و با محدوده درج‌شده در دفترچه همان مدل مقایسه کنید.", "اگر فیوز می‌پرد، بوی سوختگی وجود دارد یا دستگاه آثار آب‌خوردگی دارد، روشن‌سازی مجدد نکنید.")
+            "آب گرم مصرفی مشکل دارد" -> listOf("مشخص کنید آب گرم کاملاً قطع است یا دما نوسان دارد.", "بررسی کنید مشکل در همه شیرهای آب گرم وجود دارد یا فقط یک شیر.", "کد خطا و فشار مدار را ثبت کنید.", "بررسی فلومتر، NTC، شیر سه‌راهه و مبدل به مدل و نقشه سرویس نیاز دارد.")
+            "رادیاتورها گرم نمی‌شوند" -> listOf("بررسی کنید دستگاه درخواست گرمایش را نشان می‌دهد یا خیر.", "دمای تنظیمی و فشار نمایش‌داده‌شده را ثبت کنید.", "مشخص کنید همه رادیاتورها سردند یا فقط برخی از آن‌ها.", "بررسی پمپ، هواگرفتگی و شیرهای مدار باید طبق دستورالعمل همان مدل انجام شود.")
+            "فشار مدار افت می‌کند" -> listOf("فشار را در حالت سرد ثبت و پس از چند ساعت دوباره مقایسه کنید.", "بدون بازکردن قاب، اطراف رادیاتورها، اتصالات قابل مشاهده و زیر دستگاه را از نظر رطوبت بررسی کنید.", "اگر فشار مرتب افت می‌کند، شیر پرکن را باز رها نکنید و علت نشتی یا ایراد منبع انبساط را بررسی تخصصی کنید.", "مدار داغ را تخلیه یا باز نکنید.")
+            else -> listOf("دستگاه را خاموش کنید و محل صدا یا نشتی را از بیرون مشخص کنید.", "در صورت نشتی آب، خطر رسیدن آب به قطعات برقی را جدی بگیرید.", "در صورت بوی گاز، از کلید برق و شعله استفاده نکنید؛ محل را ترک و با امداد گاز تماس بگیرید.", "برای صدای پمپ، فن یا جوشش، بررسی تخصصی و تطبیق با مدل لازم است.")
+        }
+        steps.forEachIndexed { index, step -> body.addView(infoCard("مرحله " + (index + 1), step)) }
+        body.addView(warning("هرگز پرشرسوئیچ، ترموستات حدی، سنسور دود یا حفاظت شعله را پل نزنید."))
+        body.addView(actionButton("بازگشت به عیب‌یابی") { showSection("عیب‌یابی هوشمند") })
+        val scroll = ScrollView(this); scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
