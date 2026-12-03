@@ -114,13 +114,18 @@ class MainActivity : Activity() {
             "انتخاب برند و مدل پکیج" -> {
                 body.addView(text("برندهای دارای اطلاعات ثبت‌شده", 16, ink, true))
                 val entries = loadErrorEntries()
-                val brands = entries.map { it.optString("brand") }.filter { it.isNotBlank() }.distinct().sorted()
-                if (brands.isEmpty()) body.addView(warning("بانک اطلاعات بارگذاری نشد؛ فایل بانک خطا را بررسی کنید."))
-                brands.forEach { brand ->
-                    val count = entries.count { it.optString("brand") == brand }
-                    body.addView(optionCard(brand, "$count کد خطای ثبت‌شده • مشاهده مدل‌ها") { showBrandModels(brand) })
+                val brands = loadBrandCatalog()
+                if (brands.isEmpty()) {
+                    body.addView(warning("فهرست برندها بارگذاری نشد؛ فایل brands_models.fa.json را بررسی کنید."))
+                } else {
+                    brands.forEach { item ->
+                        val brand = item.optString("name")
+                        val count = entries.count { it.optString("brand") == brand }
+                        val modelCount = item.optJSONArray("models")?.length() ?: 0
+                        body.addView(optionCard(brand, "$modelCount مدل در فهرست • $count کد خطای ثبت‌شده") { showBrandModels(brand) })
+                    }
                 }
-                body.addView(text("برندهای دیگر پس از افزودن دفترچه رسمی و داده تأییدشده نمایش داده می‌شوند.", 11, muted, false))
+                body.addView(infoCard("راهنمای اعتبار اطلاعات", "وجود نام برند یا مدل به معنی وجود بانک خطای کامل نیست. فقط کدهای دارای منبع در نتایج نمایش داده می‌شوند."))
             }
             "عیب‌یابی هوشمند" -> {
                 body.addView(text("نشانه اصلی دستگاه را انتخاب کنید", 15, ink, true))
@@ -310,15 +315,29 @@ class MainActivity : Activity() {
         } catch (_: Exception) { emptyList() }
     }
 
+    private fun loadBrandCatalog(): List<org.json.JSONObject> {
+        return try {
+            val json = assets.open("database/brands_models.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val entries = org.json.JSONObject(json).getJSONArray("brands")
+            (0 until entries.length()).map { entries.getJSONObject(it) }
+        } catch (_: Exception) { emptyList() }
+    }
+
     private fun showBrandModels(brand: String) {
         root.removeAllViews()
         root.addView(header("مدل‌های " + brand, "انتخاب مدل برای مشاهده کدهای ثبت‌شده", true))
         val body = column(14)
         val entries = loadErrorEntries().filter { it.optString("brand") == brand }
-        val models = entries.flatMap { item ->
-            val a = item.optJSONArray("compatible_models")
-            if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
-        }.distinct().sorted()
+        val catalogModels = loadBrandCatalog().firstOrNull { it.optString("name") == brand }
+            ?.optJSONArray("models")
+        val models = ((if (catalogModels == null) emptyList() else
+            (0 until catalogModels.length()).map { catalogModels.optString(it) }) +
+            entries.flatMap { item ->
+                val a = item.optJSONArray("compatible_models")
+                if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
+            }).filter { it.isNotBlank() }.distinct().sorted()
+        val note = loadBrandCatalog().firstOrNull { it.optString("name") == brand }?.optString("note").orEmpty()
+        if (note.isNotBlank()) body.addView(infoCard("نکته تطبیق مدل", note))
         models.forEach { model ->
             val count = entries.count { item ->
                 val a = item.optJSONArray("compatible_models")
@@ -376,17 +395,32 @@ class MainActivity : Activity() {
         return try {
             val json = assets.open("error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             val entries = org.json.JSONObject(json).getJSONArray("entries")
-            val normalized = query.trim().uppercase()
+            val normalized = normalizeSearchCode(query)
             val found = mutableListOf<org.json.JSONObject>()
             for (i in 0 until entries.length()) {
                 val item = entries.getJSONObject(i)
-                val code = item.optString("code").uppercase()
-                if (code.split("/").any { it.trim() == normalized } || code == normalized) found.add(item)
+                val code = normalizeSearchCode(item.optString("code"))
+                val variants = code.split("/", ",", "،", "|").map { normalizeSearchCode(it) }.filter { it.isNotBlank() }
+                if (normalized.isNotBlank() && (variants.any { it == normalized } || code == normalized)) found.add(item)
             }
             found
         } catch (_: Exception) {
             emptyList()
         }
+    }
+
+    private fun normalizeSearchCode(value: String): String {
+        val persian = "۰۱۲۳۴۵۶۷۸۹"
+        val arabic = "٠١٢٣٤٥٦٧٨٩"
+        return value.trim().map { ch ->
+            when {
+                ch in persian -> ('0'.code + persian.indexOf(ch)).toChar()
+                ch in arabic -> ('0'.code + arabic.indexOf(ch)).toChar()
+                ch == 'ك' -> 'ک'
+                ch == 'ي' -> 'ی'
+                else -> ch
+            }
+        }.joinToString("").uppercase().replace(" ", "").replace("-", "")
     }
 
     private fun sectionIntro(title: String): String = when (title) {
