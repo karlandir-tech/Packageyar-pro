@@ -70,6 +70,9 @@ class MainActivity : Activity() {
             "جستجوی کد خطا" -> {
                 body.addView(text("کد خطا را وارد کنید", 14, ink, true))
                 val input = EditText(this).apply {
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(Color.rgb(174, 190, 211))
+                    textCursorDrawable = null
                     hint = "مثلاً کد نمایش‌داده‌شده روی دستگاه"
                     textSize = 14f
                     isSingleLine = true
@@ -164,6 +167,9 @@ class MainActivity : Activity() {
             "ابزارهای محاسباتی" -> {
                 body.addView(infoCard("ماشین‌حساب قانون اهم", "با واردکردن ولتاژ و جریان، مقاومت و توان تقریبی را محاسبه کنید. فقط برای مدار کم‌ولتاژِ جداشده از برق شهر و اندازه‌گیری معتبر استفاده شود."))
                 val voltageInput = EditText(this).apply {
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(Color.rgb(174, 190, 211))
+                    textCursorDrawable = null
                     hint = "ولتاژ بر حسب ولت (V)"
                     inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
                     textSize = 14f
@@ -172,6 +178,9 @@ class MainActivity : Activity() {
                     background = rounded(white, 12, gold, 1)
                 }
                 val currentInput = EditText(this).apply {
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(Color.rgb(174, 190, 211))
+                    textCursorDrawable = null
                     hint = "جریان بر حسب آمپر (A)"
                     inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
                     textSize = 14f
@@ -197,6 +206,9 @@ class MainActivity : Activity() {
                 })
                 body.addView(infoCard("تبدیل فشار", "هر ۱ bar برابر ۱۰۰ kPa است."))
                 val barInput = EditText(this).apply {
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(Color.rgb(174, 190, 211))
+                    textCursorDrawable = null
                     hint = "فشار بر حسب bar"
                     inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
                     textSize = 14f
@@ -239,6 +251,9 @@ class MainActivity : Activity() {
                 val prefs = getSharedPreferences("packageyar_local", MODE_PRIVATE)
                 body.addView(infoCard("پروفایل تعمیرکار", "اطلاعات زیر فقط روی همین گوشی ذخیره می‌شود و برای استفاده آفلاین در دسترس است."))
                 val nameInput = EditText(this).apply {
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(Color.rgb(174, 190, 211))
+                    textCursorDrawable = null
                     hint = "نام و نام خانوادگی"
                     setText(prefs.getString("profile_name", ""))
                     textSize = 14f
@@ -247,6 +262,9 @@ class MainActivity : Activity() {
                     background = rounded(white, 12, gold, 1)
                 }
                 val phoneInput = EditText(this).apply {
+                    setTextColor(Color.WHITE)
+                    setHintTextColor(Color.rgb(174, 190, 211))
+                    textCursorDrawable = null
                     hint = "شماره تماس (اختیاری)"
                     setText(prefs.getString("profile_phone", ""))
                     inputType = android.text.InputType.TYPE_CLASS_PHONE
@@ -506,7 +524,12 @@ class MainActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(14, 13, 14, 13)
-            background = rounded(white, 15, Color.rgb(122, 94, 48), 1)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(25, 45, 72), Color.rgb(15, 29, 50))).apply {
+                cornerRadius = 18f
+                setStroke(1, Color.rgb(151, 116, 55))
+            }
+            elevation = 5f
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
@@ -531,7 +554,12 @@ class MainActivity : Activity() {
     private fun infoCard(title: String, detail: String): View {
         val box = column(8).apply {
             setPadding(18, 18, 18, 18)
-            background = rounded(white, 14, gold, 1)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(29, 49, 76), Color.rgb(15, 29, 50))).apply {
+                cornerRadius = 18f
+                setStroke(1, Color.rgb(151, 116, 55))
+            }
+            elevation = 4f
             addView(text("✦", 24, gold, true))
             addView(text(title, 16, ink, true))
             addView(text(detail, 12, muted, false))
@@ -545,7 +573,11 @@ class MainActivity : Activity() {
             textSize = 12f
             setTextColor(gold)
             setPadding(14, 13, 14, 13)
-            background = rounded(Color.rgb(48, 37, 25), 12, gold, 1)
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.rgb(64, 46, 27), Color.rgb(39, 34, 31))).apply {
+                cornerRadius = 15f
+                setStroke(1, Color.rgb(185, 139, 62))
+            }
             textDirection = View.TEXT_DIRECTION_RTL
             gravity = Gravity.RIGHT
         }
