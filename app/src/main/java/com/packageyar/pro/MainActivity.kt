@@ -340,7 +340,7 @@ class MainActivity : Activity() {
         if (note.isNotBlank()) body.addView(infoCard("نکته تطبیق مدل", note))
         models.forEach { model ->
             val count = entries.count { item ->
-                val a = item.optJSONArray("compatible_models")
+                val a = item.optJSONArray("compatible_models") ?: item.optJSONArray("models")
                 a != null && (0 until a.length()).any { a.optString(it) == model }
             }
             body.addView(optionCard(model, "$count کد خطای مرتبط") { showModelErrors(brand, model) })
@@ -357,7 +357,7 @@ class MainActivity : Activity() {
         val body = column(12)
         val entries = loadErrorEntries().filter { item ->
             if (item.optString("brand") != brand) false else {
-                val a = item.optJSONArray("compatible_models")
+                val a = item.optJSONArray("compatible_models") ?: item.optJSONArray("models")
                 a != null && (0 until a.length()).any { a.optString(it) == model }
             }
         }
