@@ -236,8 +236,36 @@ class MainActivity : Activity() {
                 if (guides.isEmpty()) body.addView(infoCard("فهرست خالی است", "از داخل هر راهنما دکمه افزودن به علاقه‌مندی‌ها را بزنید."))
             }
             "پروفایل و اشتراک" -> {
-                body.addView(infoCard("حساب کاربری", "مدیریت اطلاعات کاربر و وضعیت اشتراک در این بخش قرار می‌گیرد."))
-                body.addView(warning("امکانات اشتراک و پرداخت هنوز فعال نشده‌اند."))
+                val prefs = getSharedPreferences("packageyar_local", MODE_PRIVATE)
+                body.addView(infoCard("پروفایل تعمیرکار", "اطلاعات زیر فقط روی همین گوشی ذخیره می‌شود و برای استفاده آفلاین در دسترس است."))
+                val nameInput = EditText(this).apply {
+                    hint = "نام و نام خانوادگی"
+                    setText(prefs.getString("profile_name", ""))
+                    textSize = 14f
+                    isSingleLine = true
+                    setPadding(14, 12, 14, 12)
+                    background = rounded(white, 12, gold, 1)
+                }
+                val phoneInput = EditText(this).apply {
+                    hint = "شماره تماس (اختیاری)"
+                    setText(prefs.getString("profile_phone", ""))
+                    inputType = android.text.InputType.TYPE_CLASS_PHONE
+                    textSize = 14f
+                    isSingleLine = true
+                    setPadding(14, 12, 14, 12)
+                    background = rounded(white, 12, gold, 1)
+                }
+                body.addView(nameInput)
+                body.addView(phoneInput)
+                body.addView(actionButton("ذخیره اطلاعات پروفایل") {
+                    prefs.edit()
+                        .putString("profile_name", nameInput.text.toString().trim())
+                        .putString("profile_phone", phoneInput.text.toString().trim())
+                        .apply()
+                    Toast.makeText(this, "اطلاعات پروفایل روی دستگاه ذخیره شد.", Toast.LENGTH_SHORT).show()
+                })
+                body.addView(infoCard("وضعیت اشتراک", "نسخه فعلی: آزمایشی و آفلاین"))
+                body.addView(warning("پرداخت، فعال‌سازی اشتراک و همگام‌سازی حساب هنوز به سرور متصل نیستند؛ در این نسخه هیچ پرداخت یا اشتراک فعالی ادعا نمی‌شود."))
             }
         }
         body.addView(actionButton("بازگشت به صفحه اصلی") { showHome() })
