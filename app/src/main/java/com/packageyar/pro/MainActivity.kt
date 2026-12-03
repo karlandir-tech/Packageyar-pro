@@ -64,8 +64,7 @@ class MainActivity : Activity() {
         root.removeAllViews()
         root.addView(header(title, "پکیج‌یار هوشمند", true))
         val scroll = ScrollView(this)
-        val body = column(16)
-        body.addView(sectionIntroCard(title, sectionIntro(title)))
+        val body = column(8)
         when (title) {
             "جستجوی کد خطا" -> {
                 body.addView(text("کد خطا را وارد کنید", 14, ink, true))
@@ -499,7 +498,7 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(20, 17, 20, 22)
+            setPadding(18, 10, 18, 12)
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(35, 62, 96), Color.rgb(11, 25, 46))).apply {
                 cornerRadii = floatArrayOf(0f,0f,0f,0f,26f,26f,26f,26f)
@@ -537,8 +536,8 @@ class MainActivity : Activity() {
                 setOnClickListener { showHome() }
             })
         }
-        box.addView(text(title, 23, Color.WHITE, true).apply { setPadding(0, 12, 0, 0) })
-        box.addView(text(subtitle, 11, Color.rgb(218, 190, 132), false).apply { setPadding(0, 5, 0, 0) })
+        box.addView(text(title, 20, Color.WHITE, true).apply { setPadding(0, 8, 0, 0) })
+        box.addView(text(subtitle, 10, Color.rgb(190, 204, 222), false).apply { setPadding(0, 3, 0, 0) })
         return box
     }
 
@@ -547,34 +546,25 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(15, 15, 15, 15)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(34, 57, 86), Color.rgb(16, 31, 53))).apply {
-                cornerRadius = 20f
-                setStroke(1, Color.rgb(133, 105, 61))
+            setPadding(10, 9, 8, 9)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(17, 31, 51))
+                cornerRadius = 11f
+                setStroke(1, Color.rgb(55, 72, 94))
             }
-            elevation = 4f
             isClickable = true
             isFocusable = true
             setOnClickListener { click() }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 11 }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 4 }
         }
-        box.addView(TextView(this).apply {
-            text = "✦"
-            textSize = 21f
-            gravity = Gravity.CENTER
-            setTextColor(gold)
-            background = rounded(Color.rgb(12, 26, 46), 13, gold, 1)
-        }, LinearLayout.LayoutParams(46, 46))
         val labels = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(13, 0, 0, 0)
             addView(text(title, 14, Color.WHITE, true))
-            addView(text(subtitle, 11, Color.rgb(190, 203, 222), false).apply { setPadding(0, 5, 0, 0) })
+            if (subtitle.isNotBlank()) addView(text(subtitle, 10, Color.rgb(174, 190, 211), false).apply { setPadding(0, 2, 0, 0) })
         }
         box.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        box.addView(text("‹", 27, gold, true))
+        box.addView(text("‹", 22, gold, true))
         return box
     }
 
@@ -582,36 +572,34 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(18, 17, 18, 17)
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(30, 51, 78), Color.rgb(14, 28, 49))).apply {
-                cornerRadius = 19f
-                setStroke(1, Color.rgb(104, 91, 67))
+            setPadding(12, 10, 12, 10)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(21, 37, 59))
+                cornerRadius = 10f
+                setStroke(1, Color.rgb(65, 81, 102))
             }
-            elevation = 3f
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 5 }
         }
-        box.addView(text("✦  اطلاعات فنی", 10, gold, true))
-        box.addView(text(title, 15, Color.WHITE, true).apply { setPadding(0, 7, 0, 7) })
-        box.addView(text(detail, 12, Color.rgb(207, 218, 233), false))
+        box.addView(text(title, 14, Color.WHITE, true))
+        if (detail.isNotBlank()) box.addView(text(detail, 12, Color.rgb(205, 216, 231), false).apply { setPadding(0, 4, 0, 0) })
         return box
     }
 
     private fun warning(message: String): View {
         return TextView(this).apply {
             text = "⚠  $message"
-            textSize = 12f
+            textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.rgb(255, 218, 151))
-            setPadding(16, 15, 16, 15)
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(75, 49, 28), Color.rgb(43, 35, 31))).apply {
-                cornerRadius = 17f
-                setStroke(1, Color.rgb(192, 139, 62))
+            setPadding(11, 9, 11, 9)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(55, 39, 31))
+                cornerRadius = 9f
+                setStroke(1, Color.rgb(139, 99, 51))
             }
             textDirection = View.TEXT_DIRECTION_RTL
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 11 }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 5 }
         }
     }
 
@@ -638,7 +626,7 @@ class MainActivity : Activity() {
         orientation = LinearLayout.VERTICAL
         layoutDirection = View.LAYOUT_DIRECTION_RTL
         gravity = Gravity.RIGHT
-        setPadding(18, spacing + 5, 18, 28)
+        setPadding(12, spacing, 12, 18)
     }
 
     private fun text(value: String, size: Int, color: Int, bold: Boolean): TextView =
