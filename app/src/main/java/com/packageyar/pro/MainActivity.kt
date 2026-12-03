@@ -120,11 +120,22 @@ class MainActivity : Activity() {
                 if (brands.isEmpty()) {
                     body.addView(warning("فهرست برندها بارگذاری نشد؛ فایل brands_models.fa.json را بررسی کنید."))
                 } else {
-                    brands.forEach { item ->
-                        val brand = item.optString("name")
-                        val count = entries.count { it.optString("brand") == brand }
-                        val modelCount = item.optJSONArray("models")?.length() ?: 0
-                        body.addView(optionCard(brand, "$modelCount مدل در فهرست • $count کد خطای ثبت‌شده") { showBrandModels(brand) })
+                    brands.chunked(2).forEach { pair ->
+                        val row = LinearLayout(this).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            layoutDirection = View.LAYOUT_DIRECTION_RTL
+                        }
+                        pair.forEachIndexed { index, item ->
+                            val brand = item.optString("name")
+                            val count = entries.count { it.optString("brand") == brand }
+                            val modelCount = item.optJSONArray("models")?.length() ?: 0
+                            row.addView(brandTile(brand, modelCount, count) { showBrandModels(brand) },
+                                LinearLayout.LayoutParams(0, 142, 1f).apply {
+                                    if (index == 1) marginStart = 10
+                                })
+                        }
+                        if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 142, 1f))
+                        body.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 10 })
                     }
                 }
                 body.addView(infoCard("راهنمای اعتبار اطلاعات", "وجود نام برند یا مدل به معنی وجود بانک خطای کامل نیست. فقط کدهای دارای منبع در نتایج نمایش داده می‌شوند."))
@@ -383,12 +394,23 @@ class MainActivity : Activity() {
             }).filter { it.isNotBlank() }.distinct().sorted()
         val note = loadBrandCatalog().firstOrNull { it.optString("name") == brand }?.optString("note").orEmpty()
         if (note.isNotBlank()) body.addView(infoCard("نکته تطبیق مدل", note))
-        models.forEach { model ->
-            val count = entries.count { item ->
-                val a = item.optJSONArray("compatible_models") ?: item.optJSONArray("models")
-                a != null && (0 until a.length()).any { a.optString(it) == model }
+        models.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            body.addView(optionCard(model, "$count کد خطای مرتبط") { showModelErrors(brand, model) })
+            pair.forEachIndexed { index, model ->
+                val count = entries.count { item ->
+                    val a = item.optJSONArray("compatible_models") ?: item.optJSONArray("models")
+                    a != null && (0 until a.length()).any { a.optString(it) == model }
+                }
+                row.addView(modelTile(model, count) { showModelErrors(brand, model) },
+                    LinearLayout.LayoutParams(0, 108, 1f).apply {
+                        if (index == 1) marginStart = 10
+                    })
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, 108, 1f))
+            body.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 9 })
         }
         if (models.isEmpty()) body.addView(infoCard("مدلی ثبت نشده", "برای این برند هنوز مدل سازگار در بانک اطلاعات وارد نشده است."))
         body.addView(actionButton("بازگشت به برندها") { showSection("انتخاب برند و مدل پکیج") })
@@ -539,6 +561,81 @@ class MainActivity : Activity() {
         box.addView(text(title, 20, Color.WHITE, true).apply { setPadding(0, 8, 0, 0) })
         box.addView(text(subtitle, 10, Color.rgb(190, 204, 222), false).apply { setPadding(0, 3, 0, 0) })
         return box
+    }
+
+    /** کارت برند با نشان تصویری تایپوگرافیک؛ لوگوی رسمی فقط پس از دریافت فایل تأییدشده جایگزین می‌شود. */
+    private fun brandTile(name: String, modelCount: Int, errorCount: Int, click: () -> Unit): View {
+        val initials = when (name) {
+            "ایران رادیاتور" -> "IR"
+            "بوتان" -> "BUT"
+            "آریستون" -> "AR"
+            "بوش" -> "BOSCH"
+            "لورچ" -> "L"
+            "بایکان" -> "B"
+            else -> name.take(2)
+        }
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(9, 12, 9, 10)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(27, 47, 73), Color.rgb(14, 29, 49))).apply {
+                cornerRadius = 18f
+                setStroke(1, Color.rgb(153, 116, 55))
+            }
+            isClickable = true
+            isFocusable = true
+            elevation = 2f
+            setOnClickListener { click() }
+        }
+        val logo = TextView(this).apply {
+            text = initials
+            textSize = if (initials.length > 3) 13f else 18f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(20, 34, 53))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 222, 151), Color.rgb(210, 160, 72))).apply {
+                cornerRadius = 15f
+                setStroke(1, Color.rgb(255, 232, 183))
+            }
+        }
+        tile.addView(logo, LinearLayout.LayoutParams(58, 48))
+        tile.addView(text(name, 13, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 9, 0, 3)
+        })
+        tile.addView(text("$modelCount مدل  •  $errorCount خطا", 9, Color.rgb(178, 193, 214), false).apply {
+            gravity = Gravity.CENTER
+        })
+        tile.addView(text("مشاهده مدل‌ها  ‹", 10, Color.rgb(242, 198, 104), true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 6, 0, 0)
+        })
+        return tile
+    }
+
+    private fun modelTile(model: String, errorCount: Int, click: () -> Unit): View {
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(8, 10, 8, 9)
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(19, 37, 61))
+                cornerRadius = 15f
+                setStroke(1, Color.rgb(91, 104, 124))
+            }
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { click() }
+        }
+        tile.addView(text("▦", 19, Color.rgb(242, 198, 104), true).apply { gravity = Gravity.CENTER })
+        tile.addView(text(model, 12, Color.WHITE, true).apply { gravity = Gravity.CENTER; setPadding(0, 5, 0, 3) })
+        tile.addView(text(if (errorCount == 0) "اطلاعات خطا ثبت نشده" else "$errorCount کد خطای مستند", 9,
+            Color.rgb(177, 191, 210), false).apply { gravity = Gravity.CENTER })
+        return tile
     }
 
     private fun optionCard(title: String, subtitle: String, click: () -> Unit): View {
