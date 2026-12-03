@@ -643,25 +643,41 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(10, 9, 8, 9)
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(17, 31, 51))
-                cornerRadius = 11f
-                setStroke(1, Color.rgb(55, 72, 94))
+            setPadding(12, 12, 10, 12)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(27, 46, 72), Color.rgb(15, 29, 49))).apply {
+                cornerRadius = 16f
+                setStroke(1, Color.rgb(104, 83, 49))
             }
             isClickable = true
             isFocusable = true
+            elevation = 2f
             setOnClickListener { click() }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 4 }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
         }
+        val icon = TextView(this).apply {
+            text = "›"
+            textSize = 23f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(19, 31, 49))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(255, 224, 157), Color.rgb(207, 153, 62))).apply {
+                cornerRadius = 12f
+            }
+        }
+        box.addView(icon, LinearLayout.LayoutParams(36, 36))
         val labels = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(10, 0, 0, 0)
             addView(text(title, 14, Color.WHITE, true))
-            if (subtitle.isNotBlank()) addView(text(subtitle, 10, Color.rgb(174, 190, 211), false).apply { setPadding(0, 2, 0, 0) })
+            if (subtitle.isNotBlank()) addView(text(subtitle, 10, Color.rgb(180, 195, 216), false).apply {
+                setPadding(0, 4, 0, 0)
+            })
         }
         box.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        box.addView(text("‹", 22, gold, true))
+        box.addView(text("●", 8, gold, true))
         return box
     }
 
@@ -669,16 +685,18 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(12, 10, 12, 10)
-            background = GradientDrawable().apply {
-                setColor(Color.rgb(21, 37, 59))
-                cornerRadius = 10f
-                setStroke(1, Color.rgb(65, 81, 102))
+            setPadding(14, 12, 14, 12)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(25, 43, 68), Color.rgb(16, 31, 52))).apply {
+                cornerRadius = 14f
+                setStroke(1, Color.rgb(76, 91, 112))
             }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 5 }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 8 }
         }
-        box.addView(text(title, 14, Color.WHITE, true))
-        if (detail.isNotBlank()) box.addView(text(detail, 12, Color.rgb(205, 216, 231), false).apply { setPadding(0, 4, 0, 0) })
+        box.addView(text(title, 13, gold, true))
+        if (detail.isNotBlank()) box.addView(text(detail, 12, Color.rgb(216, 225, 238), false).apply {
+            setPadding(0, 6, 0, 0)
+        })
         return box
     }
 
