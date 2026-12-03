@@ -89,7 +89,7 @@ class MainActivity : Activity() {
                     } else {
                         results.forEach { item ->
                             resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", item.optString("summary")))
-                            val models = item.optJSONArray("compatible_models")
+                            val models = (item.optJSONArray("compatible_models") ?: item.optJSONArray("models"))
                             if (models != null) resultBox.addView(text("مدل‌های مرجع: " + (0 until models.length()).joinToString("، ") { models.optString(it) }, 11, muted, false))
                             val causes = item.optJSONArray("possible_causes")
                             if (causes != null) {
@@ -104,7 +104,7 @@ class MainActivity : Activity() {
                             if (item.optString("solution").isNotBlank()) resultBox.addView(infoCard("راه‌حل و اقدام پیشنهادی", item.optString("solution")))
                             resultBox.addView(warning(item.optString("safety")))
                             if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: " + item.optString("source"), 10, muted, false))
-                            val verificationLabel = if (item.optString("status") == "verified") "تأییدشده" else "نیازمند تطبیق با دفترچه مدل"
+                            val verificationLabel = if (item.optString("status").startsWith("verified")) "تأییدشده" else "نیازمند تطبیق با دفترچه مدل"
                             resultBox.addView(text("وضعیت داده: $verificationLabel", 11, muted, false))
                         }
                     }
@@ -333,7 +333,7 @@ class MainActivity : Activity() {
         val models = ((if (catalogModels == null) emptyList() else
             (0 until catalogModels.length()).map { catalogModels.optString(it) }) +
             entries.flatMap { item ->
-                val a = item.optJSONArray("compatible_models")
+                val a = item.optJSONArray("compatible_models") ?: item.optJSONArray("models")
                 if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
             }).filter { it.isNotBlank() }.distinct().sorted()
         val note = loadBrandCatalog().firstOrNull { it.optString("name") == brand }?.optString("note").orEmpty()
