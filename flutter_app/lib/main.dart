@@ -224,7 +224,7 @@ class HomePage extends StatelessWidget {
               title: 'سوابق تعمیرات', subtitle: 'سوابق ذخیره‌شده تعمیرکار'))),
         ],
       ),
-      const SectionTitle('بانک اطلاعات تخصصی', action: 'مشاهده همه',
+      SectionTitle('بانک اطلاعات تخصصی', action: 'مشاهده همه',
         onAction: () => pushPage(context, const BrandPage())),
       const FeatureStrip(icon: Icons.local_fire_department_rounded,
         title: 'برندها و مدل‌های پکیج', subtitle: 'انتخاب دستگاه و مشاهده کدهای خطا'),
