@@ -58,45 +58,62 @@ class MainActivity : Activity() {
 
     private var pendingPhone: String = ""
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density + 0.5f).toInt()
+
     private fun authPage(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(24, 34, 24, 28)
+            setPadding(dp(24), dp(28), dp(24), dp(30))
             setBackgroundColor(pale)
         }
     }
 
     private fun authLogo(page: LinearLayout, title: String, subtitle: String) {
-        page.addView(View(this), LinearLayout.LayoutParams(1, 18))
+        page.addView(View(this), LinearLayout.LayoutParams(1, dp(18)))
         val emblem = TextView(this).apply {
             text = "♨"
-            textSize = 48f
+            textSize = 42f
             gravity = Gravity.CENTER
             setTextColor(gold)
-            background = rounded(white, 28, gold, 2)
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(37, 58, 84), Color.rgb(17, 31, 51))).apply {
+                cornerRadius = dp(30).toFloat()
+                setStroke(dp(2), gold)
+            }
+            elevation = dp(7).toFloat()
         }
-        page.addView(emblem, LinearLayout.LayoutParams(112, 112).apply { bottomMargin = 18 })
-        page.addView(text(title, 25, ink, true).apply { gravity = Gravity.CENTER; textSize = 23f })
-        page.addView(text(subtitle, 12, muted, false).apply {
+        page.addView(emblem, LinearLayout.LayoutParams(dp(104), dp(104)).apply { bottomMargin = dp(22) })
+        page.addView(text(title, 25, ink, true).apply {
             gravity = Gravity.CENTER
-            setPadding(0, 7, 0, 26)
+            textSize = 25f
+            setPadding(0, 0, 0, dp(4))
+        })
+        page.addView(text(subtitle, 14, muted, false).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(7), dp(8), dp(28))
         })
     }
 
     private fun authField(hintText: String, numeric: Boolean = false): EditText {
         return EditText(this).apply {
             hint = hintText
-            textSize = 14f
+            textSize = 17f
             setTextColor(Color.WHITE)
-            setHintTextColor(muted)
+            setHintTextColor(Color.rgb(166, 180, 201))
             if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER
             isSingleLine = true
             gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
-            setPadding(16, 13, 16, 13)
-            background = rounded(white, 13, Color.rgb(82, 101, 128), 1)
-            layoutParams = LinearLayout.LayoutParams(-1, 54).apply { bottomMargin = 13 }
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(28, 46, 70), Color.rgb(19, 34, 55))).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), Color.rgb(104, 126, 153))
+            }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(66)).apply { bottomMargin = dp(17) }
+            minHeight = dp(66)
         }
     }
 
