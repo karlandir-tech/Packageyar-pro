@@ -1,0 +1,45 @@
+name: Build PackageYar PRO APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - flutter-migration
+    paths:
+      - 'flutter_app/**'
+      - '.github/workflows/flutter-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android project
+        run: |
+          flutter create --platforms=android --org ir.packageyarpro --project-name packageyar_pro build_workspace
+          cp flutter_app/pubspec.yaml build_workspace/pubspec.yaml
+          rm -rf build_workspace/lib
+          cp -R flutter_app/lib build_workspace/lib
+
+      - name: Get dependencies
+        working-directory: build_workspace
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: build_workspace
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: packageyar-pro-release-apk
+          path: build_workspace/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
