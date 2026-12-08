@@ -49,7 +49,160 @@ class MainActivity : Activity() {
             setBackgroundColor(pale)
         }
         setContentView(root)
-        showHome()
+        if (getSharedPreferences("packageyar_profile", MODE_PRIVATE).getBoolean("profile_complete", false)) {
+            showHome()
+        } else {
+            showWelcome()
+        }
+    }
+
+    private var pendingPhone: String = ""
+
+    private fun authPage(): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(24, 34, 24, 28)
+            setBackgroundColor(pale)
+        }
+    }
+
+    private fun authLogo(page: LinearLayout, title: String, subtitle: String) {
+        page.addView(View(this), LinearLayout.LayoutParams(1, 18))
+        val emblem = TextView(this).apply {
+            text = "♨"
+            textSize = 48f
+            gravity = Gravity.CENTER
+            setTextColor(gold)
+            background = rounded(white, 28, gold, 2)
+        }
+        page.addView(emblem, LinearLayout.LayoutParams(112, 112).apply { bottomMargin = 18 })
+        page.addView(text(title, 25, ink, true).apply { gravity = Gravity.CENTER; textSize = 23f })
+        page.addView(text(subtitle, 12, muted, false).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 7, 0, 26)
+        })
+    }
+
+    private fun authField(hintText: String, numeric: Boolean = false): EditText {
+        return EditText(this).apply {
+            hint = hintText
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setHintTextColor(muted)
+            if (numeric) inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            isSingleLine = true
+            gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            setPadding(16, 13, 16, 13)
+            background = rounded(white, 13, Color.rgb(82, 101, 128), 1)
+            layoutParams = LinearLayout.LayoutParams(-1, 54).apply { bottomMargin = 13 }
+        }
+    }
+
+    private fun showWelcome() {
+        root.removeAllViews()
+        val page = authPage()
+        authLogo(page, "پکیج‌یار هوشمند", "دستیار تخصصی تعمیرکاران پکیج")
+        page.addView(actionButton("ورود با شماره موبایل") { showPhoneLogin() })
+        page.addView(secondaryAuthButton("ساخت حساب کاربری") { showPhoneLogin() })
+        page.addView(text("نسخه آزمایشی آفلاین • بدون نیاز به اینترنت", 10, muted, false).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 18, 0, 0)
+        })
+        page.addView(text("با ادامه، وارد محیط آزمایشی برنامه می‌شوید.", 10, muted, false).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 0)
+        })
+        root.addView(ScrollView(this).apply { addView(page) }, LinearLayout.LayoutParams(-1, -1))
+    }
+
+    private fun showPhoneLogin() {
+        root.removeAllViews()
+        val page = authPage()
+        authLogo(page, "ورود به پکیج‌یار", "شماره موبایل خود را وارد کنید")
+        val phone = authField("مثلاً 09123456789", true)
+        page.addView(phone)
+        page.addView(actionButton("ادامه") {
+            val value = phone.text.toString().filter { it.isDigit() }
+            if (value.length !in 10..11) {
+                Toast.makeText(this, "شماره موبایل را صحیح وارد کنید.", Toast.LENGTH_SHORT).show()
+            } else {
+                pendingPhone = value
+                showOtpScreen()
+            }
+        })
+        page.addView(secondaryAuthButton("بازگشت") { showWelcome() })
+        page.addView(warning("ارسال پیامک در این نسخه هنوز به سرویس پیامکی متصل نیست؛ مرحله بعد صرفاً برای آزمایش رابط کاربری است."))
+        root.addView(ScrollView(this).apply { addView(page) }, LinearLayout.LayoutParams(-1, -1))
+    }
+
+    private fun showOtpScreen() {
+        root.removeAllViews()
+        val page = authPage()
+        authLogo(page, "کد تأیید", "کد شش‌رقمی را وارد کنید")
+        page.addView(text("شماره ثبت‌شده: $pendingPhone", 12, muted, false).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 18)
+        })
+        val code = authField("کد آزمایشی: 123456", true)
+        page.addView(code)
+        page.addView(actionButton("تأیید کد") {
+            if (code.text.toString().trim() == "123456") {
+                showProfileSetup()
+            } else {
+                Toast.makeText(this, "کد آزمایشی صحیح نیست. 123456 را وارد کنید.", Toast.LENGTH_LONG).show()
+            }
+        })
+        page.addView(secondaryAuthButton("ویرایش شماره") { showPhoneLogin() })
+        page.addView(warning("این کد فقط برای تست مسیر ورود است و پیامک واقعی ارسال نشده است."))
+        root.addView(ScrollView(this).apply { addView(page) }, LinearLayout.LayoutParams(-1, -1))
+    }
+
+    private fun showProfileSetup() {
+        root.removeAllViews()
+        val page = authPage()
+        authLogo(page, "تکمیل پروفایل", "اطلاعات اولیه را وارد کنید تا محیط برنامه آماده شود")
+        val name = authField("نام و نام خانوادگی")
+        val city = authField("شهر محل فعالیت")
+        val level = authField("سطح تجربه: مبتدی، متوسط یا حرفه‌ای")
+        page.addView(name)
+        page.addView(city)
+        page.addView(level)
+        page.addView(actionButton("ذخیره و ورود به برنامه") {
+            val fullName = name.text.toString().trim()
+            if (fullName.isBlank()) {
+                Toast.makeText(this, "لطفاً نام خود را وارد کنید.", Toast.LENGTH_SHORT).show()
+            } else {
+                getSharedPreferences("packageyar_profile", MODE_PRIVATE).edit()
+                    .putBoolean("profile_complete", true)
+                    .putString("name", fullName)
+                    .putString("phone", pendingPhone)
+                    .putString("city", city.text.toString().trim())
+                    .putString("experience", level.text.toString().trim())
+                    .apply()
+                showHome()
+            }
+        })
+        page.addView(secondaryAuthButton("ورود آزمایشی بدون تکمیل پروفایل") {
+            getSharedPreferences("packageyar_profile", MODE_PRIVATE).edit()
+                .putBoolean("profile_complete", true).putString("name", "کاربر مهمان").apply()
+            showHome()
+        })
+        root.addView(ScrollView(this).apply { addView(page) }, LinearLayout.LayoutParams(-1, -1))
+    }
+
+    private fun secondaryAuthButton(title: String, click: () -> Unit): View {
+        return Button(this).apply {
+            text = title
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(ink)
+            background = rounded(Color.TRANSPARENT, 15, gold, 1)
+            minimumHeight = 48
+            setOnClickListener { click() }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 4; bottomMargin = 10 }
+        }
     }
 
     private fun showHome() {
