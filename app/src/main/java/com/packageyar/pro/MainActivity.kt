@@ -212,13 +212,22 @@ class MainActivity : Activity() {
     private fun secondaryAuthButton(title: String, click: () -> Unit): View {
         return Button(this).apply {
             text = title
-            textSize = 13f
+            textSize = 15f
             isAllCaps = false
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(ink)
-            background = rounded(Color.TRANSPARENT, 15, gold, 1)
-            minimumHeight = 48
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(20, 36, 58))
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), gold)
+            }
+            minimumHeight = dp(58)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             setOnClickListener { click() }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 4; bottomMargin = 10 }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(58)).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(12)
+            }
         }
     }
 
@@ -891,19 +900,23 @@ class MainActivity : Activity() {
     private fun actionButton(title: String, click: () -> Unit): View {
         return Button(this).apply {
             text = title
-            textSize = 14f
+            textSize = 16f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.rgb(19, 31, 49))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                intArrayOf(Color.rgb(255, 215, 132), Color.rgb(211, 157, 63))).apply {
-                cornerRadius = 15f
-                setStroke(1, Color.rgb(255, 226, 165))
+                intArrayOf(Color.rgb(255, 222, 157), Color.rgb(211, 157, 63))).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), Color.rgb(255, 232, 183))
             }
             isAllCaps = false
-            minimumHeight = 52
-            elevation = 3f
+            minimumHeight = dp(62)
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+            elevation = dp(4).toFloat()
             setOnClickListener { click() }
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = 5; bottomMargin = 9 }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(62)).apply {
+                topMargin = dp(8)
+                bottomMargin = dp(13)
+            }
         }
     }
 
