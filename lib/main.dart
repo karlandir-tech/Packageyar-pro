@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const PackageYarApp());
 
-const Color ink = Color(0xFF0A1024);
-const Color panel = Color(0xFF121B33);
-const Color panel2 = Color(0xFF192440);
+const Color ink = Color(0xFF101A30);
+const Color panel = Color(0xFF1A2945);
+const Color panel2 = Color(0xFF243653);
 const Color champagne = Color(0xFFE3C77A);
 const Color softText = Color(0xFFAAB5CA);
-const Color line = Color(0xFF293550);
+const Color line = Color(0xFF344765);
 const Color green = Color(0xFF65C7A2);
 
 class PackageYarApp extends StatelessWidget {
@@ -200,7 +200,7 @@ class _HeroCard extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: const LinearGradient(
         begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF263655), Color(0xFF151F39), Color(0xFF111A31)],
+        colors: [Color(0xFF304768), Color(0xFF1D2D4A), Color(0xFF192741)],
       ),
       borderRadius: BorderRadius.circular(23),
       border: Border.all(color: champagne.withValues(alpha: .38)),
@@ -435,7 +435,7 @@ class ProfileScreen extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(18, 8, 18, 18),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF253451), panel]),
+          gradient: const LinearGradient(colors: [Color(0xFF304768), panel]),
           borderRadius: BorderRadius.circular(19),
           border: Border.all(color: line),
         ),
