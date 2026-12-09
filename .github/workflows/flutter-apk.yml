@@ -19,6 +19,11 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Generate Android platform files when missing
+        run: |
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            flutter create --platforms=android --org com.packageyar .
+          fi
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze Flutter project
