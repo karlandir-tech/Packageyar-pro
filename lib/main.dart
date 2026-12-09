@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const PackageYarApp());
 
-const Color ink = Color(0xFF101A30);
-const Color panel = Color(0xFF1A2945);
-const Color panel2 = Color(0xFF243653);
+const Color ink = Color(0xFF14213A);
+const Color panel = Color(0xFF202F4B);
+const Color panel2 = Color(0xFF2A3D5C);
 const Color champagne = Color(0xFFE3C77A);
 const Color softText = Color(0xFFAAB5CA);
 const Color line = Color(0xFF344765);
@@ -118,6 +118,10 @@ const List<Feature> features = [
   Feature('آموزش تصویری', 'آموزش‌های مرحله‌به‌مرحله تعمیراتی', Icons.play_circle_outline_rounded, 'آموزش'),
   Feature('ابزارهای محاسباتی', 'محاسبات کاربردی و ابزار اندازه‌گیری', Icons.calculate_outlined, 'ابزار'),
   Feature('علاقه‌مندی‌ها', 'دسترسی سریع به موارد ذخیره‌شده', Icons.bookmark_border_rounded, 'ذخیره‌ها'),
+  Feature('ثبت گزارش تعمیر', 'ثبت جزئیات و نتیجه هر سرویس', Icons.note_add_outlined, 'گزارش کار'),
+  Feature('تست و اندازه‌گیری', 'راهنمای ابزار و روش‌های سنجش', Icons.tune_rounded, 'اندازه‌گیری'),
+  Feature('منابع فنی', 'مراجع و مستندات قابل استناد', Icons.library_books_outlined, 'مستندات'),
+  Feature('پنل مدیریت', 'مدیریت و انتشار محتوای بانک', Icons.admin_panel_settings_outlined, 'مدیریت محتوا'),
 ];
 
 class HomeScreen extends StatelessWidget {
@@ -150,7 +154,7 @@ class HomeScreen extends StatelessWidget {
                 crossAxisCount: 2,
                 mainAxisSpacing: 11,
                 crossAxisSpacing: 11,
-                childAspectRatio: 1.28,
+                childAspectRatio: 1.16,
               ),
             ),
           ),
