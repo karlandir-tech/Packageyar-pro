@@ -452,13 +452,13 @@ class _DatabaseStatusCard extends StatelessWidget {
 }
 
 const List<String> packageBrands = [
+  'BUTAN بوتان',
+  'IRANRADIATOR ایران رادیاتور',
+  'LORCH لورچ',
   'ISATIS ایساتیس',
   'NOVAFLORIDA نوافلوریدا',
   'POLAR پلاد',
-  'BUTAN بوتان',
-  'IRANRADIATOR ایران رادیاتور',
   'TACHI تاچی',
-  'LORCH لورچ',
   'GOLDIRAN گلدیران',
   'BOSCH بوش',
   'ERROLI فرولی',
