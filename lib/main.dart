@@ -457,6 +457,19 @@ const List<String> packageBrands = [
   'IRANRADIATOR ایران رادیاتور',
   'LORCH لورچ',
   'ISATIS ایساتیس',
+  'AIRFEL',
+  'BAYMAK بایماک',
+  'FALKE فالکه',
+  'SILVER ALZAN سیلور الزان',
+  'MERCURY مرکوری',
+  'DUO THERM',
+  'RAY INTERNATIONAL',
+  'FONDITAL فوندیتال',
+  'UNICAL یونیکال',
+  'SAUNIER DUVAL سونیه دوال',
+  'BAYKAN بایکان',
+  'BYKAN VISTA',
+  'ZASS زاس',
   'NOVAFLORIDA نوافلوریدا',
   'POLAR پلاد',
   'TACHI تاچی',
@@ -999,13 +1012,26 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
             if (_isBrandPage) ...[
               const _SectionHeading(title: 'برندهای قابل انتخاب', action: 'فهرست اولیه'),
               const SizedBox(height: 10),
-              for (final brand in visibleBrands)
-                _ModuleEntryTile(
-                  entry: _ModuleEntry(brand, 'مشاهده مدل‌ها و اطلاعات مرتبط', Icons.local_fire_department_outlined),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => _BrandModelsScreen(brand: brand),
-                  )),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: visibleBrands.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 11,
+                  crossAxisSpacing: 11,
+                  childAspectRatio: 1.18,
                 ),
+                itemBuilder: (context, index) {
+                  final brand = visibleBrands[index];
+                  return _BrandLogoCard(
+                    brand: brand,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => _BrandModelsScreen(brand: brand),
+                    )),
+                  );
+                },
+              ),
             ] else ...[
               Wrap(spacing: 7, runSpacing: 7, children: [
                 for (final filter in const ['همه', 'تأییدشده', 'نیازمند بررسی'])
@@ -1029,6 +1055,109 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
             const SizedBox(height: 15),
             const _SafetyNote(),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+String? _brandLogoAsset(String brand) {
+  final value = brand.toUpperCase();
+  const logos = <String, String>{
+    'IRANRADIATOR': 'iran_radiator.webp',
+    'LORCH': 'lorch.webp',
+    'ISATIS': 'eysatis.webp',
+    'TACHI': 'tachi.webp',
+    'GOLDIRAN': 'goldiran.webp',
+    'BOSCH': 'bosch.webp',
+    'ARISTON': 'ariston.webp',
+    'MARS': 'mars.webp',
+    'CHAUFFAGEKAR': 'chauffagekar.webp',
+    'BAXI': 'baxi.webp',
+    'CHAPPEE': 'chappee.webp',
+    'GARMIRAN': 'garmiran.webp',
+    'ALZAN': 'alzan.webp',
+    'NOTA': 'nota.webp',
+    'VIESSMANN': 'viessmann.webp',
+    'DEMIRDOKUM': 'demirdokum.webp',
+    'AMATIS': 'amatis.webp',
+    'WESTEN': 'westen.webp',
+    'NOVAFLORIDA': 'fondital.webp',
+    'ERROLI': 'ferroli.webp',
+    'IMERGAS': 'immergas.webp',
+    'VAILLANT': 'vaillant.webp',
+    'BIYCAN': 'baykan.webp',
+    'SONIER': 'saunier_duval.webp',
+    'AIRFEL': 'airfel.webp',
+    'BAYMAK': 'baymak.webp',
+    'FALKE': 'falke.webp',
+    'DEM RAD': 'demrad.webp',
+    'DUO': 'duo_therm.webp',
+    'RADIANT': 'ray_international.webp',
+    'MERCURY': 'mercury.webp',
+    'TAVAN': 'tavan.webp',
+    'MAGARM': 'magarm.webp',
+    'SILVER': 'silver_alzan.webp',
+    'ZASS': 'zass.webp',
+    'FONDITAL': 'fondital.webp',
+    'BYKAN': 'bykan_vista.webp',
+  };
+  for (final entry in logos.entries) {
+    if (value.contains(entry.key)) return 'assets/brands/${entry.value}';
+  }
+  return null;
+}
+
+class _BrandLogoCard extends StatelessWidget {
+  final String brand;
+  final VoidCallback onTap;
+  const _BrandLogoCard({required this.brand, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = _brandLogoAsset(brand);
+    return Material(
+      color: panel,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: champagne.withValues(alpha: .30)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Center(
+                  child: asset == null
+                      ? Icon(Icons.local_fire_department_rounded, color: champagne, size: 38)
+                      : Image.asset(
+                          asset,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Icon(
+                            Icons.local_fire_department_rounded,
+                            color: champagne,
+                            size: 38,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                brand,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text('مشاهده مدل‌ها', style: TextStyle(color: softText, fontSize: 9)),
+            ],
+          ),
         ),
       ),
     );
