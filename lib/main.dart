@@ -964,11 +964,28 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
               const SizedBox(height: 18),
               DropdownButtonFormField<String>(
                 value: _language,
-                dropdownColor: panel,
-                decoration: const InputDecoration(labelText: 'زبان گفتار و پاسخ صوتی'),
+                dropdownColor: const Color(0xFF17253E),
+                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                iconEnabledColor: const Color(0xFFE3C77A),
+                decoration: InputDecoration(
+                  labelText: 'زبان گفتار و پاسخ صوتی',
+                  labelStyle: const TextStyle(color: Color(0xFFE8EDF6), fontSize: 12, fontWeight: FontWeight.w600),
+                  floatingLabelStyle: const TextStyle(color: Color(0xFFE3C77A), fontSize: 12, fontWeight: FontWeight.w700),
+                  filled: true,
+                  fillColor: const Color(0xFF0E172B),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: Colors.white.withValues(alpha: .28)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: Color(0xFFE3C77A), width: 1.3),
+                  ),
+                ),
                 items: const [
-                  DropdownMenuItem(value: 'fa-IR', child: Text('فارسی')),
-                  DropdownMenuItem(value: 'en-US', child: Text('English')),
+                  DropdownMenuItem(value: 'fa-IR', child: Text('فارسی', style: TextStyle(color: Colors.white))),
+                  DropdownMenuItem(value: 'en-US', child: Text('English', style: TextStyle(color: Colors.white))),
                 ],
                 onChanged: (value) { if (value != null) _changeLanguage(value); },
               ),
