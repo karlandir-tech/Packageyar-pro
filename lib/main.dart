@@ -734,57 +734,290 @@ class FeatureScreen extends StatelessWidget {
   const FeatureScreen({super.key, required this.feature});
 
   @override
+  Widget build(BuildContext context) => _ModuleLandingScreen(feature: feature);
+}
+
+class _ModuleEntry {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  const _ModuleEntry(this.title, this.subtitle, this.icon);
+}
+
+class _ModuleLandingScreen extends StatelessWidget {
+  final Feature feature;
+  const _ModuleLandingScreen({super.key, required this.feature});
+
+  List<_ModuleEntry> get entries {
+    switch (feature.tag) {
+      case 'عیب‌یابی':
+        return const [
+          _ModuleEntry('انتخاب برند', 'تعیین سازنده دستگاه', Icons.grid_view_rounded),
+          _ModuleEntry('انتخاب مدل', 'انتخاب مدل و نسل دستگاه', Icons.devices_other_rounded),
+          _ModuleEntry('انتخاب نشانه خرابی', 'شرح علائم مشاهده‌شده', Icons.troubleshoot_rounded),
+          _ModuleEntry('نتیجه عیب‌یابی', 'علت‌های احتمالی و مسیر بررسی', Icons.fact_check_outlined),
+          _ModuleEntry('راهنمای بررسی مرحله‌ای', 'ثبت نتیجه هر مرحله', Icons.checklist_rounded),
+        ];
+      case 'بانک دستگاه‌ها':
+        return const [
+          _ModuleEntry('بانک برندها', 'فهرست سازندگان پکیج', Icons.grid_view_rounded),
+          _ModuleEntry('مدل‌های هر برند', 'مدل، ظرفیت و نسل دستگاه', Icons.devices_rounded),
+          _ModuleEntry('کدهای خطای دستگاه', 'خطاها بر اساس برند و مدل', Icons.error_outline_rounded),
+          _ModuleEntry('مشخصات فنی', 'اطلاعات و مستندات هر مدل', Icons.article_outlined),
+        ];
+      case 'قطعات':
+        return const [
+          _ModuleEntry('دسته‌بندی قطعات', 'قطعات مکانیکی، برقی و کنترلی', Icons.category_outlined),
+          _ModuleEntry('شناخت قطعه', 'ساختار و وظیفه قطعه', Icons.precision_manufacturing_outlined),
+          _ModuleEntry('روش تست و اندازه‌گیری', 'شرایط و ابزار آزمون', Icons.electrical_services_outlined),
+          _ModuleEntry('عیب‌یابی و تعویض', 'نشانه‌ها و نکات سرویس', Icons.handyman_outlined),
+        ];
+      case 'تعمیر برد':
+        return const [
+          _ModuleEntry('بانک بردها', 'بردهای مرتبط با برند و مدل', Icons.memory_rounded),
+          _ModuleEntry('نقشه و شماتیک', 'نقشه‌ها و مسیرهای مدار', Icons.schema_outlined),
+          _ModuleEntry('شناخت قطعات برد', 'قطعات و بخش‌های الکترونیکی', Icons.developer_board_outlined),
+          _ModuleEntry('راهنمای تعمیر', 'فرآیند بررسی و تعمیر ایمن', Icons.build_circle_outlined),
+        ];
+      case 'آموزش':
+        return const [
+          _ModuleEntry('آموزش‌های پایه', 'مفاهیم و اصول کار پکیج', Icons.school_outlined),
+          _ModuleEntry('آموزش سرویس', 'بازدید و نگهداری دوره‌ای', Icons.cleaning_services_outlined),
+          _ModuleEntry('آموزش تعمیرات', 'آموزش‌های تخصصی مرحله‌ای', Icons.handyman_outlined),
+          _ModuleEntry('ویدئوها و تصاویر', 'محتوای چندرسانه‌ای آموزشی', Icons.play_circle_outline_rounded),
+        ];
+      case 'ابزار':
+        return const [
+          _ModuleEntry('محاسبات کاربردی', 'ابزارهای محاسباتی تعمیرکار', Icons.calculate_outlined),
+          _ModuleEntry('ابزار اندازه‌گیری', 'راهنمای استفاده از ابزارها', Icons.speed_rounded),
+          _ModuleEntry('تبدیل واحدها', 'واحدهای متداول فنی', Icons.swap_horiz_rounded),
+          _ModuleEntry('جدول‌های مرجع', 'جداول و مقادیر مستند', Icons.table_chart_outlined),
+        ];
+      case 'ذخیره‌ها':
+        return const [
+          _ModuleEntry('خطاهای ذخیره‌شده', 'کدها و راهنماهای نشان‌شده', Icons.bookmark_added_outlined),
+          _ModuleEntry('آموزش‌های ذخیره‌شده', 'مطالب منتخب شما', Icons.video_library_outlined),
+          _ModuleEntry('قطعات منتخب', 'دسترسی سریع به قطعات', Icons.build_outlined),
+        ];
+      case 'گزارش کار':
+        return const [
+          _ModuleEntry('ثبت تعمیر جدید', 'ساخت پرونده سرویس', Icons.note_add_outlined),
+          _ModuleEntry('اطلاعات مشتری', 'مشخصات و راه تماس', Icons.person_search_outlined),
+          _ModuleEntry('شرح ایراد و اقدامات', 'ثبت عیب، کار انجام‌شده و نتیجه', Icons.edit_note_rounded),
+          _ModuleEntry('گزارش‌های قبلی', 'جستجو و مشاهده سوابق', Icons.history_rounded),
+        ];
+      case 'اندازه‌گیری':
+        return const [
+          _ModuleEntry('مولتی‌متر', 'راهنمای انتخاب حالت و اندازه‌گیری', Icons.electrical_services_outlined),
+          _ModuleEntry('ابزارهای فشارسنجی', 'معرفی ابزار و کاربرد', Icons.speed_rounded),
+          _ModuleEntry('جدول مقادیر مرجع', 'مقادیر مستند بر اساس قطعه', Icons.table_chart_outlined),
+          _ModuleEntry('نکات ایمنی', 'اصول کار ایمن با تجهیزات', Icons.health_and_safety_outlined),
+        ];
+      case 'مستندات':
+        return const [
+          _ModuleEntry('دفترچه‌های راهنما', 'مستندات سازندگان', Icons.menu_book_outlined),
+          _ModuleEntry('نقشه‌های فنی', 'نقشه و دیاگرام دستگاه', Icons.account_tree_outlined),
+          _ModuleEntry('برگه‌های اطلاعات قطعه', 'دیتاشیت و مشخصات قطعات', Icons.description_outlined),
+          _ModuleEntry('منابع و مراجع', 'منبع و تاریخ اعتبار هر مطلب', Icons.source_outlined),
+        ];
+      case 'مدیریت محتوا':
+        return const [
+          _ModuleEntry('ورود اطلاعات بانک', 'ورود برند، مدل، خطا و راهکار', Icons.input_rounded),
+          _ModuleEntry('بررسی و تأیید داده‌ها', 'کنترل منبع و صحت محتوا', Icons.fact_check_outlined),
+          _ModuleEntry('مدیریت نسخه‌ها', 'انتشار به‌روزرسانی بانک', Icons.cloud_upload_outlined),
+          _ModuleEntry('پشتیبان‌گیری و بازیابی', 'مدیریت نسخه آفلاین', Icons.backup_outlined),
+        ];
+      default:
+        return const [
+          _ModuleEntry('شروع کار', 'ورود به بخش و مشاهده راهنما', Icons.play_arrow_rounded),
+          _ModuleEntry('فهرست اطلاعات', 'مرور محتوای دسته‌بندی‌شده', Icons.list_alt_rounded),
+          _ModuleEntry('راهنمای استفاده', 'توضیحات و نکات کاربردی', Icons.help_outline_rounded),
+        ];
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(
-        title: Text(feature.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        bottom: PreferredSize(preferredSize: const Size.fromHeight(1), child: Container(height: 1, color: line)),
+      appBar: AppBar(title: Text(feature.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF17253E), Color(0xFF0E172B)]),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: champagne.withValues(alpha: .38)),
+            ),
+            child: Row(children: [
+              Container(width: 48, height: 48, decoration: BoxDecoration(color: champagne.withValues(alpha: .14), borderRadius: BorderRadius.circular(14)), child: Icon(feature.icon, color: champagne, size: 27)),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(feature.title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 5),
+                Text(feature.subtitle, style: const TextStyle(color: Color(0xFFC0CADD), fontSize: 10, height: 1.6)),
+              ])),
+            ]),
+          ),
+          const SizedBox(height: 17),
+          const _SectionHeading(title: 'بخش‌های این ماژول', action: 'دسترسی داخلی'),
+          const SizedBox(height: 10),
+          for (final entry in entries)
+            _ModuleEntryTile(
+              entry: entry,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => _ModuleSectionScreen(feature: feature, entry: entry),
+              )),
+            ),
+          const SizedBox(height: 12),
+          const _NoticeCard(
+            title: 'آماده دریافت بانک اطلاعات',
+            detail: 'ساختار صفحات و مسیرهای داخلی آماده‌سازی شده است. اطلاعات فنی پس از دریافت و بررسی مستندات وارد می‌شوند؛ در این نسخه محتوای تعمیراتی ساختگی نمایش داده نمی‌شود.',
+            icon: Icons.storage_rounded,
+          ),
+          const SizedBox(height: 12),
+          const _SafetyNote(),
+        ],
       ),
+    ),
+  );
+}
+
+class _ModuleEntryTile extends StatelessWidget {
+  final _ModuleEntry entry;
+  final VoidCallback onTap;
+  const _ModuleEntryTile({required this.entry, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(bottom: 9),
+    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
+    child: ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: champagne.withValues(alpha: .12), borderRadius: BorderRadius.circular(13)), child: Icon(entry.icon, color: champagne, size: 22)),
+      title: Text(entry.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+      subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(entry.subtitle, style: TextStyle(color: softText, fontSize: 10))),
+      trailing: Icon(Icons.chevron_left_rounded, color: softText),
+    ),
+  );
+}
+
+class _ModuleSectionScreen extends StatefulWidget {
+  final Feature feature;
+  final _ModuleEntry entry;
+  const _ModuleSectionScreen({required this.feature, required this.entry});
+
+  @override
+  State<_ModuleSectionScreen> createState() => _ModuleSectionScreenState();
+}
+
+class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
+  final TextEditingController _search = TextEditingController();
+  String _filter = 'همه';
+
+  bool get _isBrandPage => widget.entry.title == 'بانک برندها' || widget.entry.title == 'انتخاب برند';
+  bool get _isEmptyCatalog => widget.entry.title.contains('مدل') || widget.entry.title.contains('کد') || widget.entry.title.contains('بردها');
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brands = const ['ایران‌رادیاتور', 'بوتان', 'لورچ', 'آریستون'];
+    final visibleBrands = brands.where((name) => name.contains(_search.text.trim())).toList();
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.entry.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+          children: [
+            Text(widget.entry.subtitle, style: TextStyle(color: softText, fontSize: 11)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _search,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: _isBrandPage ? 'جستجوی نام برند...' : 'جستجو در این بخش...',
+                prefixIcon: Icon(Icons.search_rounded, color: champagne),
+                suffixIcon: IconButton(onPressed: () { _search.clear(); setState(() {}); }, icon: Icon(Icons.close_rounded, color: softText)),
+              ),
+            ),
+            const SizedBox(height: 13),
+            if (_isBrandPage) ...[
+              const _SectionHeading(title: 'برندهای قابل انتخاب', action: 'فهرست اولیه'),
+              const SizedBox(height: 10),
+              for (final brand in visibleBrands)
+                _ModuleEntryTile(
+                  entry: _ModuleEntry(brand, 'مشاهده مدل‌ها و اطلاعات مرتبط', Icons.local_fire_department_outlined),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => _BrandModelsScreen(brand: brand),
+                  )),
+                ),
+            ] else ...[
+              Wrap(spacing: 7, runSpacing: 7, children: [
+                for (final filter in const ['همه', 'تأییدشده', 'نیازمند بررسی'])
+                  ChoiceChip(
+                    label: Text(filter, style: TextStyle(fontSize: 10, color: _filter == filter ? ink : softText)),
+                    selected: _filter == filter,
+                    onSelected: (_) => setState(() => _filter = filter),
+                    selectedColor: champagne,
+                    backgroundColor: panel,
+                    side: BorderSide(color: _filter == filter ? champagne : line),
+                    showCheckmark: false,
+                  ),
+              ]),
+              const SizedBox(height: 20),
+              _NoticeCard(
+                title: _isEmptyCatalog ? 'اطلاعات این فهرست هنوز بارگذاری نشده' : 'قالب این بخش آماده است',
+                detail: 'پس از دریافت فایل‌ها و مستندات شما، موارد این صفحه با جستجو، فیلتر و صفحه جزئیات اختصاصی نمایش داده می‌شوند. تا آن زمان نتیجه یا مقدار فنی حدس‌زده‌شده ارائه نمی‌شود.',
+                icon: Icons.inventory_2_outlined,
+              ),
+            ],
+            const SizedBox(height: 15),
+            const _SafetyNote(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BrandModelsScreen extends StatelessWidget {
+  final String brand;
+  const _BrandModelsScreen({required this.brand});
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(title: Text(brand, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(18), children: [
         Container(
-          padding: const EdgeInsets.all(17),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [const Color(0xFF17253E), panel]),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: line),
-          ),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)),
           child: Row(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(feature.icon, color: champagne, size: 27)),
-            const SizedBox(width: 12),
+            Icon(Icons.devices_other_rounded, color: champagne, size: 28),
+            const SizedBox(width: 11),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(feature.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Text(feature.subtitle, style: TextStyle(color: softText, fontSize: 10)),
+              Text('مدل‌های $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 5),
+              Text('ظرفیت، نسل دستگاه و نسخه برد در این فهرست قرار می‌گیرد.', style: TextStyle(color: softText, fontSize: 10)),
             ])),
           ]),
         ),
         const SizedBox(height: 18),
-        _ReadAloudButton(text: '${feature.title}. ${feature.subtitle}. ساختار این بخش آماده است. اطلاعات فنی پس از بررسی منبع بارگذاری می‌شوند.'),
-        const SizedBox(height: 12),
         const _NoticeCard(
-          title: 'ساختار این بخش آماده است',
-          detail: 'در مرحله بارگذاری داده‌ها، محتوای واقعی و تأییدشده به این صفحه متصل می‌شود. فعلاً هیچ کد خطا یا دستور تعمیر ساختگی نمایش داده نمی‌شود.',
-          icon: Icons.layers_outlined,
+          title: 'بانک مدل‌ها در انتظار ورود اطلاعات',
+          detail: 'نام مدل‌ها، ظرفیت‌ها و نسخه‌های برد را از فایل‌های شما استخراج و پس از تطبیق منبع در این صفحه ثبت می‌کنیم.',
+          icon: Icons.add_to_photos_outlined,
         ),
-        const SizedBox(height: 12),
-        ExpansionTile(
-          tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-          collapsedBackgroundColor: panel,
-          backgroundColor: panel,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: line)),
-          collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: line)),
-          leading: Icon(Icons.verified_outlined, color: champagne),
-          title: Text('استاندارد اعتبارسنجی اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(15, 0, 15, 15),
-              child: Text('هر داده فنی همراه برند، مدل، نسخه برد، منبع و وضعیت تأیید ثبت خواهد شد. داده‌های تأییدنشده از راهنمای قطعی تعمیر جدا می‌مانند.', style: TextStyle(color: softText, fontSize: 11, height: 1.8)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        const _SafetyNote(),
       ]),
     ),
   );
