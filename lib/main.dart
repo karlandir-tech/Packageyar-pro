@@ -868,7 +868,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     setState(() {
       _available = available;
       _status = available
-          ? 'آماده دریافت گفتار \${_language == 'fa-IR' ? 'فارسی' : 'انگلیسی'}'
+          ? "آماده دریافت گفتار ${_language == 'fa-IR' ? 'فارسی' : 'انگلیسی'}"
           : 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.';
     });
   }
