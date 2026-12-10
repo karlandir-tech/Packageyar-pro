@@ -158,7 +158,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int index = 0;
-  late final List<Widget> pages = [
+  List<Widget> get pages => [
     HomeScreen(onOpen: openFeature, onSearch: () => setState(() => index = 1)),
     const ErrorSearchScreen(),
     const HistoryScreen(),
