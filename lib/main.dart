@@ -267,13 +267,13 @@ class _HomeHeader extends StatelessWidget {
       Container(
         width: 46, height: 46,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [champagne, Color(0xFF9B7940)]),
+          gradient: LinearGradient(colors: [champagne, Color(0xFF9B7940)]),
           borderRadius: BorderRadius.circular(15),
         ),
         child: Icon(Icons.local_fire_department_rounded, color: ink, size: 29),
       ),
       const SizedBox(width: 11),
-      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('پکیج‌یار', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -.5)),
         Text('دستیار تخصصی تعمیرکاران', style: TextStyle(color: softText, fontSize: 11)),
       ])),
@@ -348,7 +348,7 @@ class _SearchLauncher extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
-      child: const Row(children: [
+      child: Row(children: [
         Icon(Icons.search_rounded, color: champagne),
         SizedBox(width: 11),
         Expanded(child: Text('جستجوی برند، مدل یا کد خطا...', style: TextStyle(color: softText, fontSize: 12))),
@@ -415,7 +415,7 @@ class _DatabaseStatusCard extends StatelessWidget {
     child: Row(children: [
       Container(width: 38, height: 38, decoration: BoxDecoration(color: green.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.cloud_done_outlined, color: green)),
       const SizedBox(width: 11),
-      const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ساختار آماده دریافت بانک آفلاین', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
         SizedBox(height: 4),
         Text('اطلاعات فنی پس از بررسی منبع بارگذاری می‌شوند.', style: TextStyle(color: softText, fontSize: 10)),
@@ -510,7 +510,7 @@ class HistoryScreen extends StatelessWidget {
           ),
         ]),
       ),
-      Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: const [
+      Expanded(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.folder_open_rounded, color: champagne, size: 54),
         SizedBox(height: 13),
         Text('هنوز گزارشی ثبت نشده است', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
@@ -533,14 +533,14 @@ class ProfileScreen extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(18, 8, 18, 18),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF17253E), panel]),
+          gradient: LinearGradient(colors: [Color(0xFF17253E), panel]),
           borderRadius: BorderRadius.circular(19),
           border: Border.all(color: line),
         ),
         child: Row(children: [
           Container(width: 52, height: 52, decoration: BoxDecoration(color: champagne.withValues(alpha: .15), borderRadius: BorderRadius.circular(17)), child: Icon(Icons.person_rounded, color: champagne, size: 29)),
           const SizedBox(width: 12),
-          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('کاربر پکیج‌یار', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             SizedBox(height: 4),
             Text('برای تکمیل پروفایل وارد شوید', style: TextStyle(color: softText, fontSize: 10)),
@@ -556,7 +556,7 @@ class ProfileScreen extends StatelessWidget {
           child: Row(children: [
             Icon(Icons.workspace_premium_rounded, color: champagne, size: 30),
             const SizedBox(width: 12),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('اشتراک حرفه‌ای', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               SizedBox(height: 4),
               Text('دسترسی کامل به ابزارها و بانک تخصصی', style: TextStyle(color: softText, fontSize: 10)),
@@ -722,7 +722,7 @@ class FeatureScreen extends StatelessWidget {
           collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: line)),
           leading: Icon(Icons.verified_outlined, color: champagne),
           title: Text('استاندارد اعتبارسنجی اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-          children: const [
+          children: [
             Padding(
               padding: EdgeInsets.fromLTRB(15, 0, 15, 15),
               child: Text('هر داده فنی همراه برند، مدل، نسخه برد، منبع و وضعیت تأیید ثبت خواهد شد. داده‌های تأییدنشده از راهنمای قطعی تعمیر جدا می‌مانند.', style: TextStyle(color: softText, fontSize: 11, height: 1.8)),
@@ -762,7 +762,7 @@ class _SafetyNote extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(color: const Color(0xFF30271B), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF6D5730))),
-    child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Icon(Icons.shield_outlined, color: champagne, size: 21),
       SizedBox(width: 9),
       Expanded(child: Text('راهنماهای ایمنی هرگز شامل حذف یا دور زدن حفاظت‌های گاز، شعله، دود و دما نخواهند بود.', style: TextStyle(color: Color(0xFFE8D8B4), fontSize: 10, height: 1.7))),
