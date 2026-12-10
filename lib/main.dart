@@ -383,7 +383,7 @@ class _FeatureCard extends StatelessWidget {
   const _FeatureCard({required this.feature, required this.onTap});
   @override
   Widget build(BuildContext context) => Material(
-    color: panel,
+    color: const Color(0xFF101A30),
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       onTap: onTap,
@@ -415,12 +415,12 @@ class _FeatureCard extends StatelessWidget {
               child: Icon(feature.icon, color: champagne, size: 22),
             ),
             const Spacer(),
-            Icon(Icons.arrow_outward_rounded, color: softText, size: 15),
+            Icon(Icons.arrow_outward_rounded, color: const Color(0xFFAAB5CA), size: 15),
           ]),
           const Spacer(),
-          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: const Color(0xFFF4ECD8), fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(feature.tag, style: TextStyle(color: softText, fontSize: 10)),
+          Text(feature.tag, style: TextStyle(color: const Color(0xFFAAB5CA), fontSize: 10)),
         ]),
       ),
     ),
