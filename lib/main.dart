@@ -7,9 +7,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 void main() => runApp(const PackageYarApp());
 
 bool _lightPalette = false;
-Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF2A3D5C);
-Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B);
-Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF17253E);
+Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF243650);
+Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF17243A);
+Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF1D2D47);
 Color get champagne => _lightPalette ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A);
 Color get softText => _lightPalette ? const Color(0xFF647084) : const Color(0xFFAAB5CA);
 Color get line => _lightPalette ? const Color(0xFFDCE3ED) : const Color(0xFF344765);
@@ -475,7 +475,7 @@ const List<String> packageBrands = [
   'TACHI تاچی',
   'GOLDIRAN گلدیران',
   'BOSCH بوش',
-  'ERROLI فرولی',
+  'FERROLI فرولی',
   'BARRELLI بارلی',
   'ARISTON آریستون',
   'مکس لیت، پلاتینکس',
@@ -1082,12 +1082,11 @@ String? _brandLogoAsset(String brand) {
     'DEMIRDOKUM': 'demirdokum.webp',
     'AMATIS': 'amatis.webp',
     'WESTEN': 'westen.webp',
-    'NOVAFLORIDA': 'fondital.webp',
-    'ERROLI': 'ferroli.webp',
+    'FERROLI': 'ferroli.webp',
     'IMERGAS': 'immergas.webp',
     'VAILLANT': 'vaillant.webp',
     'BIYCAN': 'baykan.webp',
-    'SONIER': 'saunier_duval.webp',
+    'SAUNIER': 'saunier_duval.webp',
     'AIRFEL': 'airfel.webp',
     'BAYMAK': 'baymak.webp',
     'FALKE': 'falke.webp',
@@ -1133,17 +1132,47 @@ class _BrandLogoCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Center(
-                  child: asset == null
-                      ? Icon(Icons.local_fire_department_rounded, color: champagne, size: 38)
-                      : Image.asset(
-                          asset,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => Icon(
-                            Icons.local_fire_department_rounded,
-                            color: champagne,
-                            size: 38,
+                  child: Container(
+                    width: double.infinity,
+                    height: 88,
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F8FA),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: asset == null
+                        ? Center(
+                            child: Text(
+                              brand.split(' ').first.toUpperCase(),
+                              maxLines: 2,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFF243650),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: .3,
+                              ),
+                            ),
+                          )
+                        : Image.asset(
+                            asset,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => Center(
+                              child: Text(
+                                brand.split(' ').first.toUpperCase(),
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF243650),
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
