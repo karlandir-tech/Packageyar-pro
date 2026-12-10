@@ -693,7 +693,7 @@ class FeatureScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF17253E), panel]),
+            gradient: LinearGradient(colors: [const Color(0xFF17253E), panel]),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: line),
           ),
