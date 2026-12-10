@@ -1,65 +1,157 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const PackageYarApp());
 
-const Color ink = Color(0xFF2A3D5C);
-const Color panel = Color(0xFF0E172B);
-const Color panel2 = Color(0xFF17253E);
-const Color champagne = Color(0xFFE3C77A);
-const Color softText = Color(0xFFAAB5CA);
-const Color line = Color(0xFF344765);
-const Color green = Color(0xFF65C7A2);
+bool _lightPalette = false;
+Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF2A3D5C);
+Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B);
+Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF17253E);
+Color get champagne => _lightPalette ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A);
+Color get softText => _lightPalette ? const Color(0xFF647084) : const Color(0xFFAAB5CA);
+Color get line => _lightPalette ? const Color(0xFFDCE3ED) : const Color(0xFF344765);
+Color get green => _lightPalette ? const Color(0xFF16845D) : const Color(0xFF65C7A2);
 
-class PackageYarApp extends StatelessWidget {
+class PackageYarApp extends StatefulWidget {
   const PackageYarApp({super.key});
+  @override
+  State<PackageYarApp> createState() => _PackageYarAppState();
+}
+
+class _PackageYarAppState extends State<PackageYarApp> with WidgetsBindingObserver {
+  ThemeMode _themeMode = ThemeMode.dark;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('app_theme_mode') ?? 'dark';
+    if (!mounted) return;
+    setState(() => _themeMode = _modeFromString(saved));
+    _syncPalette();
+  }
+
+  ThemeMode _modeFromString(String value) {
+    switch (value) {
+      case 'light': return ThemeMode.light;
+      case 'system': return ThemeMode.system;
+      default: return ThemeMode.dark;
+    }
+  }
+
+  String _modeToString(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.light: return 'light';
+      case ThemeMode.system: return 'system';
+      case ThemeMode.dark: return 'dark';
+    }
+  }
+
+  Future<void> _setThemeMode(ThemeMode mode) async {
+    setState(() => _themeMode = mode);
+    _syncPalette();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_theme_mode', _modeToString(mode));
+  }
+
+  void _syncPalette() {
+    final brightness = _themeMode == ThemeMode.system
+        ? WidgetsBinding.instance.platformDispatcher.platformBrightness
+        : (_themeMode == ThemeMode.light ? Brightness.light : Brightness.dark);
+    _lightPalette = brightness == Brightness.light;
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (_themeMode == ThemeMode.system) {
+      setState(_syncPalette);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  ThemeData _buildTheme(Brightness brightness) {
+    final light = brightness == Brightness.light;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+      brightness: brightness,
+      surface: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      scaffoldBackgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF2A3D5C),
+      colorScheme: scheme.copyWith(
+        primary: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+        secondary: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF2A3D5C),
+        foregroundColor: light ? const Color(0xFF17253E) : Colors.white,
+        centerTitle: false,
+        elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+        indicatorColor: (light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A)).withValues(alpha: .16),
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(
+          color: light ? const Color(0xFF334155) : const Color(0xFFAAB5CA),
+          fontSize: 11,
+        )),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+        hintStyle: TextStyle(color: light ? const Color(0xFF647084) : const Color(0xFFAAB5CA), fontSize: 13),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A), width: 1.3),
+        ),
+      ),
+      cardColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+      dividerColor: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: champagne,
-      brightness: Brightness.dark,
-      surface: panel,
-    );
+    _syncPalette();
     return MaterialApp(
       title: 'پکیج‌یار PRO',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: ink,
-        colorScheme: scheme.copyWith(primary: champagne, secondary: champagne),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: ink,
-          foregroundColor: Colors.white,
-          centerTitle: false,
-          elevation: 0,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: panel,
-          hintStyle: const TextStyle(color: softText, fontSize: 13),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: line),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: line),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: champagne, width: 1.3),
-          ),
-        ),
+      theme: _buildTheme(Brightness.light),
+      darkTheme: _buildTheme(Brightness.dark),
+      themeMode: _themeMode,
+      home: MainShell(
+        themeMode: _themeMode,
+        onThemeChanged: _setThemeMode,
       ),
-      home: const MainShell(),
     );
   }
 }
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  const MainShell({super.key, required this.themeMode, required this.onThemeChanged});
   @override
   State<MainShell> createState() => _MainShellState();
 }
@@ -70,7 +162,7 @@ class _MainShellState extends State<MainShell> {
     HomeScreen(onOpen: openFeature, onSearch: () => setState(() => index = 1)),
     const ErrorSearchScreen(),
     const HistoryScreen(),
-    const ProfileScreen(),
+    ProfileScreen(themeMode: widget.themeMode, onThemeChanged: widget.onThemeChanged),
   ];
 
   void openFeature(Feature feature) {
@@ -178,7 +270,7 @@ class _HomeHeader extends StatelessWidget {
           gradient: const LinearGradient(colors: [champagne, Color(0xFF9B7940)]),
           borderRadius: BorderRadius.circular(15),
         ),
-        child: const Icon(Icons.local_fire_department_rounded, color: ink, size: 29),
+        child: Icon(Icons.local_fire_department_rounded, color: ink, size: 29),
       ),
       const SizedBox(width: 11),
       const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -187,7 +279,7 @@ class _HomeHeader extends StatelessWidget {
       ])),
       IconButton(
         onPressed: () => _message(context, 'اعلان‌ها', 'در حال حاضر اعلان جدیدی وجود ندارد.'),
-        icon: const Icon(Icons.notifications_none_rounded, color: champagne),
+        icon: Icon(Icons.notifications_none_rounded, color: champagne),
         style: IconButton.styleFrom(backgroundColor: panel, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
       ),
     ]),
@@ -215,12 +307,12 @@ class _HeroCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
           decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(8)),
-          child: const Text('SMART DIAGNOSIS', style: TextStyle(color: champagne, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .7)),
+          child: Text('SMART DIAGNOSIS', style: TextStyle(color: champagne, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .7)),
         ),
         const SizedBox(height: 12),
-        const Text('عیب‌یابی هوشمند', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+        Text('عیب‌یابی هوشمند', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
         const SizedBox(height: 5),
-        const Text('از نشانه خرابی تا مسیر بررسی و تعمیر', style: TextStyle(color: Color(0xFFC0CADD), fontSize: 11, height: 1.6)),
+        Text('از نشانه خرابی تا مسیر بررسی و تعمیر', style: TextStyle(color: Color(0xFFC0CADD), fontSize: 11, height: 1.6)),
         const SizedBox(height: 15),
         FilledButton(
           onPressed: onTap,
@@ -229,7 +321,7 @@ class _HeroCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
           ),
-          child: const Text('شروع عیب‌یابی', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          child: Text('شروع عیب‌یابی', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
         ),
       ])),
       const SizedBox(width: 8),
@@ -240,7 +332,7 @@ class _HeroCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: champagne.withValues(alpha: .18)),
         ),
-        child: const Icon(Icons.settings_suggest_rounded, size: 54, color: champagne),
+        child: Icon(Icons.settings_suggest_rounded, size: 54, color: champagne),
       ),
     ]),
   );
@@ -274,8 +366,8 @@ class _SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
     child: Row(children: [
-      Expanded(child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
-      Text(action, style: const TextStyle(color: champagne, fontSize: 10, fontWeight: FontWeight.w600)),
+      Expanded(child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+      Text(action, style: TextStyle(color: champagne, fontSize: 10, fontWeight: FontWeight.w600)),
     ]),
   );
 }
@@ -302,12 +394,12 @@ class _FeatureCard extends StatelessWidget {
               child: Icon(feature.icon, color: champagne, size: 22),
             ),
             const Spacer(),
-            const Icon(Icons.arrow_outward_rounded, color: softText, size: 15),
+            Icon(Icons.arrow_outward_rounded, color: softText, size: 15),
           ]),
           const Spacer(),
-          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(feature.tag, style: const TextStyle(color: softText, fontSize: 10)),
+          Text(feature.tag, style: TextStyle(color: softText, fontSize: 10)),
         ]),
       ),
     ),
@@ -321,14 +413,14 @@ class _DatabaseStatusCard extends StatelessWidget {
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
     child: Row(children: [
-      Container(width: 38, height: 38, decoration: BoxDecoration(color: green.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.cloud_done_outlined, color: green)),
+      Container(width: 38, height: 38, decoration: BoxDecoration(color: green.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)), child: Icon(Icons.cloud_done_outlined, color: green)),
       const SizedBox(width: 11),
       const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('ساختار آماده دریافت بانک آفلاین', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
         SizedBox(height: 4),
         Text('اطلاعات فنی پس از بررسی منبع بارگذاری می‌شوند.', style: TextStyle(color: softText, fontSize: 10)),
       ])),
-      const Icon(Icons.chevron_left_rounded, color: softText),
+      Icon(Icons.chevron_left_rounded, color: softText),
     ]),
   );
 }
@@ -357,8 +449,8 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
             hintText: 'مثلاً E01 یا کد خطا...',
-            prefixIcon: const Icon(Icons.search_rounded, color: champagne),
-            suffixIcon: IconButton(onPressed: controller.clear, icon: const Icon(Icons.close_rounded, color: softText)),
+            prefixIcon: Icon(Icons.search_rounded, color: champagne),
+            suffixIcon: IconButton(onPressed: controller.clear, icon: Icon(Icons.close_rounded, color: softText)),
           ),
           onSubmitted: (_) => setState(() {}),
         ),
@@ -388,11 +480,11 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 76, height: 76, decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(24)), child: const Icon(Icons.manage_search_rounded, color: champagne, size: 38)),
+            Container(width: 76, height: 76, decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(24)), child: Icon(Icons.manage_search_rounded, color: champagne, size: 38)),
             const SizedBox(height: 17),
-            const Text('بانک کدهای خطا آماده بارگذاری است', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            Text('بانک کدهای خطا آماده بارگذاری است', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
             const SizedBox(height: 7),
-            const Text('در این مرحله فقط ساختار جستجو طراحی شده است. پس از ورود داده‌های تأییدشده، نتیجه‌ها بر اساس برند و مدل نمایش داده می‌شوند.', textAlign: TextAlign.center, style: TextStyle(color: softText, fontSize: 11, height: 1.8)),
+            Text('در این مرحله فقط ساختار جستجو طراحی شده است. پس از ورود داده‌های تأییدشده، نتیجه‌ها بر اساس برند و مدل نمایش داده می‌شوند.', textAlign: TextAlign.center, style: TextStyle(color: softText, fontSize: 11, height: 1.8)),
           ]),
         ),
       )),
@@ -412,8 +504,8 @@ class HistoryScreen extends StatelessWidget {
           const Expanded(child: Text('پرونده‌های من', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold))),
           FilledButton.icon(
             onPressed: () => _message(context, 'ثبت تعمیر جدید', 'فرم ثبت گزارش تعمیر در مرحله بعدی طراحی تکمیل می‌شود.'),
-            icon: const Icon(Icons.add, size: 17),
-            label: const Text('ثبت جدید', style: TextStyle(fontSize: 11)),
+            icon: Icon(Icons.add, size: 17),
+            label: Text('ثبت جدید', style: TextStyle(fontSize: 11)),
             style: FilledButton.styleFrom(backgroundColor: champagne, foregroundColor: ink),
           ),
         ]),
@@ -430,7 +522,9 @@ class HistoryScreen extends StatelessWidget {
 }
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeChanged;
+  const ProfileScreen({super.key, required this.themeMode, required this.onThemeChanged});
   @override
   Widget build(BuildContext context) => SafeArea(
     child: ListView(padding: const EdgeInsets.only(bottom: 24), children: [
@@ -444,14 +538,14 @@ class ProfileScreen extends StatelessWidget {
           border: Border.all(color: line),
         ),
         child: Row(children: [
-          Container(width: 52, height: 52, decoration: BoxDecoration(color: champagne.withValues(alpha: .15), borderRadius: BorderRadius.circular(17)), child: const Icon(Icons.person_rounded, color: champagne, size: 29)),
+          Container(width: 52, height: 52, decoration: BoxDecoration(color: champagne.withValues(alpha: .15), borderRadius: BorderRadius.circular(17)), child: Icon(Icons.person_rounded, color: champagne, size: 29)),
           const SizedBox(width: 12),
           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('کاربر پکیج‌یار', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
             SizedBox(height: 4),
             Text('برای تکمیل پروفایل وارد شوید', style: TextStyle(color: softText, fontSize: 10)),
           ])),
-          TextButton(onPressed: () => _message(context, 'ورود به حساب', 'صفحات ورود با موبایل، کد تأیید و تکمیل پروفایل در مرحله بعد ساخته می‌شوند.'), child: const Text('ورود', style: TextStyle(color: champagne))),
+          TextButton(onPressed: () => _message(context, 'ورود به حساب', 'صفحات ورود با موبایل، کد تأیید و تکمیل پروفایل در مرحله بعد ساخته می‌شوند.'), child: Text('ورود', style: TextStyle(color: champagne))),
         ]),
       ),
       Padding(
@@ -460,32 +554,77 @@ class ProfileScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: champagne.withValues(alpha: .3))),
           child: Row(children: [
-            const Icon(Icons.workspace_premium_rounded, color: champagne, size: 30),
+            Icon(Icons.workspace_premium_rounded, color: champagne, size: 30),
             const SizedBox(width: 12),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('اشتراک حرفه‌ای', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
               SizedBox(height: 4),
               Text('دسترسی کامل به ابزارها و بانک تخصصی', style: TextStyle(color: softText, fontSize: 10)),
             ])),
-            TextButton(onPressed: () => _message(context, 'اشتراک حرفه‌ای', 'صفحه معرفی پلن‌ها و پرداخت در مرحله بعدی اضافه می‌شود.'), child: const Text('مشاهده', style: TextStyle(color: champagne))),
+            TextButton(onPressed: () => _message(context, 'اشتراک حرفه‌ای', 'صفحه معرفی پلن‌ها و پرداخت در مرحله بعدی اضافه می‌شود.'), child: Text('مشاهده', style: TextStyle(color: champagne))),
           ]),
         ),
       ),
       const SizedBox(height: 18),
-      const _ProfileGroup(title: 'حساب کاربری', items: [
+      _ProfileGroup(title: 'حساب کاربری', items: [
         _ProfileItem('ویرایش پروفایل', Icons.manage_accounts_outlined),
         _ProfileItem('امنیت و دستگاه‌ها', Icons.security_outlined),
       ]),
-      const _ProfileGroup(title: 'تنظیمات و پشتیبانی', items: [
+      _ThemeModeTile(themeMode: themeMode, onChanged: onThemeChanged),
+      _ProfileGroup(title: 'تنظیمات و پشتیبانی', items: [
         _ProfileItem('تنظیمات برنامه', Icons.settings_outlined),
         _ProfileItem('به‌روزرسانی برنامه', Icons.system_update_alt_rounded),
         _ProfileItem('درباره پکیج‌یار', Icons.info_outline_rounded),
       ]),
-      const _ProfileGroup(title: 'مدیریت محتوا', items: [
+      _ProfileGroup(title: 'مدیریت محتوا', items: [
         _ProfileItem('پنل مدیریت بانک اطلاعاتی', Icons.admin_panel_settings_outlined),
         _ProfileItem('انتشار نسخه محتوا', Icons.cloud_upload_outlined),
       ]),
     ]),
+  );
+}
+
+class _ThemeModeTile extends StatelessWidget {
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onChanged;
+  const _ThemeModeTile({required this.themeMode, required this.onChanged});
+
+  String get _label {
+    switch (themeMode) {
+      case ThemeMode.light: return 'روشن';
+      case ThemeMode.dark: return 'تاریک';
+      case ThemeMode.system: return 'خودکار (تنظیم گوشی)';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
+      child: Row(children: [
+        Icon(Icons.palette_outlined, color: champagne),
+        const SizedBox(width: 12),
+        const Expanded(child: Text('حالت نمایش', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700))),
+        PopupMenuButton<ThemeMode>(
+          tooltip: 'انتخاب حالت نمایش',
+          initialValue: themeMode,
+          onSelected: onChanged,
+          color: panel,
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: ThemeMode.light, child: Text('روشن')),
+            PopupMenuItem(value: ThemeMode.dark, child: Text('تاریک')),
+            PopupMenuItem(value: ThemeMode.system, child: Text('خودکار (تنظیم گوشی)')),
+          ],
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(_label, style: TextStyle(color: champagne, fontSize: 11, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 4),
+            Icon(Icons.expand_more_rounded, color: champagne, size: 18),
+          ]),
+        ),
+      ]),
+    ),
   );
 }
 
@@ -497,7 +636,7 @@ class _ProfileGroup extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(right: 3, bottom: 8), child: Text(title, style: const TextStyle(color: softText, fontSize: 11, fontWeight: FontWeight.bold))),
+      Padding(padding: const EdgeInsets.only(right: 3, bottom: 8), child: Text(title, style: TextStyle(color: softText, fontSize: 11, fontWeight: FontWeight.bold))),
       Container(
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
         child: Column(children: [
@@ -505,11 +644,11 @@ class _ProfileGroup extends StatelessWidget {
             ListTile(
               dense: true,
               leading: Icon(items[i].icon, color: champagne, size: 21),
-              title: Text(items[i].title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              trailing: const Icon(Icons.chevron_left_rounded, color: softText, size: 19),
+              title: Text(items[i].title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              trailing: Icon(Icons.chevron_left_rounded, color: softText, size: 19),
               onTap: () => _message(context, items[i].title, 'این بخش در مرحله تکمیل اسکلت اپلیکیشن فعال می‌شود.'),
             ),
-            if (i != items.length - 1) const Divider(height: 1, indent: 52, endIndent: 12, color: line),
+            if (i != items.length - 1) Divider(height: 1, indent: 52, endIndent: 12, color: line),
           ],
         ]),
       ),
@@ -531,9 +670,9 @@ class _PageHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 21, 20, 13),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
+      Text(title, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900)),
       const SizedBox(height: 5),
-      Text(subtitle, style: const TextStyle(color: softText, fontSize: 11)),
+      Text(subtitle, style: TextStyle(color: softText, fontSize: 11)),
     ]),
   );
 }
@@ -547,7 +686,7 @@ class FeatureScreen extends StatelessWidget {
     textDirection: TextDirection.rtl,
     child: Scaffold(
       appBar: AppBar(
-        title: Text(feature.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        title: Text(feature.title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         bottom: PreferredSize(preferredSize: const Size.fromHeight(1), child: Container(height: 1, color: line)),
       ),
       body: ListView(padding: const EdgeInsets.all(18), children: [
@@ -562,9 +701,9 @@ class FeatureScreen extends StatelessWidget {
             Container(width: 48, height: 48, decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)), child: Icon(feature.icon, color: champagne, size: 27)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(feature.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              Text(feature.title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
-              Text(feature.subtitle, style: const TextStyle(color: softText, fontSize: 10)),
+              Text(feature.subtitle, style: TextStyle(color: softText, fontSize: 10)),
             ])),
           ]),
         ),
@@ -579,10 +718,10 @@ class FeatureScreen extends StatelessWidget {
           tilePadding: const EdgeInsets.symmetric(horizontal: 14),
           collapsedBackgroundColor: panel,
           backgroundColor: panel,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: line)),
-          collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: line)),
-          leading: const Icon(Icons.verified_outlined, color: champagne),
-          title: const Text('استاندارد اعتبارسنجی اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: line)),
+          collapsedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: line)),
+          leading: Icon(Icons.verified_outlined, color: champagne),
+          title: Text('استاندارد اعتبارسنجی اطلاعات', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           children: const [
             Padding(
               padding: EdgeInsets.fromLTRB(15, 0, 15, 15),
@@ -609,9 +748,9 @@ class _NoticeCard extends StatelessWidget {
       Icon(icon, color: champagne, size: 23),
       const SizedBox(width: 11),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+        Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
         const SizedBox(height: 6),
-        Text(detail, style: const TextStyle(color: softText, fontSize: 11, height: 1.7)),
+        Text(detail, style: TextStyle(color: softText, fontSize: 11, height: 1.7)),
       ])),
     ]),
   );
@@ -636,9 +775,9 @@ void _message(BuildContext context, String title, String detail) {
     context: context,
     builder: (_) => AlertDialog(
       backgroundColor: panel,
-      title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-      content: Text(detail, style: const TextStyle(color: softText, fontSize: 12, height: 1.7)),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('باشه', style: TextStyle(color: champagne)))],
+      title: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+      content: Text(detail, style: TextStyle(color: softText, fontSize: 12, height: 1.7)),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text('باشه', style: TextStyle(color: champagne)))],
     ),
   );
 }
