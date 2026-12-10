@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const PackageYarApp());
 
-const Color ink = Color(0xFF14213A);
-const Color panel = Color(0xFF202F4B);
-const Color panel2 = Color(0xFF2A3D5C);
+const Color ink = Color(0xFF2A3D5C);
+const Color panel = Color(0xFF101A30);
+const Color panel2 = Color(0xFF1A2945);
 const Color champagne = Color(0xFFE3C77A);
 const Color softText = Color(0xFFAAB5CA);
 const Color line = Color(0xFF344765);
@@ -154,7 +154,7 @@ class HomeScreen extends StatelessWidget {
                 crossAxisCount: 2,
                 mainAxisSpacing: 11,
                 crossAxisSpacing: 11,
-                childAspectRatio: 1.16,
+                childAspectRatio: 1.36,
               ),
             ),
           ),
@@ -204,7 +204,7 @@ class _HeroCard extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: const LinearGradient(
         begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF304768), Color(0xFF1D2D4A), Color(0xFF192741)],
+        colors: [Color(0xFF1A2945), Color(0xFF101A30), Color(0xFF101A30)],
       ),
       borderRadius: BorderRadius.circular(23),
       border: Border.all(color: champagne.withValues(alpha: .38)),
@@ -439,7 +439,7 @@ class ProfileScreen extends StatelessWidget {
         margin: const EdgeInsets.fromLTRB(18, 8, 18, 18),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Color(0xFF304768), panel]),
+          gradient: const LinearGradient(colors: [Color(0xFF1A2945), panel]),
           borderRadius: BorderRadius.circular(19),
           border: Border.all(color: line),
         ),
@@ -554,7 +554,7 @@ class FeatureScreen extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF253451), panel]),
+            gradient: const LinearGradient(colors: [Color(0xFF1A2945), panel]),
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: line),
           ),
