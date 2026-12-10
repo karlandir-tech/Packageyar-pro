@@ -451,6 +451,51 @@ class _DatabaseStatusCard extends StatelessWidget {
   );
 }
 
+const List<String> packageBrands = [
+  'ISATIS ایساتیس',
+  'NOVAFLORIDA نوافلوریدا',
+  'POLAR پلاد',
+  'BUTAN بوتان',
+  'IRANRADIATOR ایران رادیاتور',
+  'TACHI تاچی',
+  'LORCH لورچ',
+  'GOLDIRAN گلدیران',
+  'BOSCH بوش',
+  'ERROLI فرولی',
+  'BARRELLI بارلی',
+  'ARISTON آریستون',
+  'مکس لیت، پلاتینکس',
+  'سونیه دوال',
+  'LAMBERT لامبرت',
+  'DEMRAD دمرد',
+  'ITALTERM ایتال ترم',
+  'DEOTERM دئوترم',
+  'MEGATERM (گروه مگا) و ری',
+  'مگاترم (گروه مکروری)',
+  'CHAUFFAGEKAR شوفاژکار',
+  'E.C.A',
+  'RADIANT رادیانت',
+  'MARS مارس',
+  'NAVIEN ناوین',
+  'VAILLANT وایلات',
+  'BIYCAN بایکان',
+  'IMERGAS ایمرگاز',
+  'BAXI باکسی',
+  'GEOMAT گئومات',
+  'MISHEN میشن',
+  'CHAPPEE شاپه',
+  'GARMIRAN گرمیران',
+  'ALEXIA الکسیا',
+  'Roca روکا',
+  'CLASS کلاس',
+  'ALZAN الزان',
+  'NOTA نوتا',
+  'VIESSMANN ویسمن',
+  'DEMIRDOKUM دمیر دوکوم',
+  'AMATIS آماتیس',
+  'WESTEN وستن',
+];
+
 class ErrorSearchScreen extends StatefulWidget {
   const ErrorSearchScreen({super.key});
   @override
@@ -462,7 +507,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
   String category = 'همه';
   final stt.SpeechToText _voiceSearch = stt.SpeechToText();
   bool _voiceSearchListening = false;
-  final categories = const ['همه', 'ایران‌رادیاتور', 'بوتان', 'لورچ', 'آریستون'];
+  final categories = ['همه', ...packageBrands];
 
   Future<void> _startVoiceSearch() async {
     final available = await _voiceSearch.initialize(
@@ -929,7 +974,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final brands = const ['ایران‌رادیاتور', 'بوتان', 'لورچ', 'آریستون'];
+    final brands = packageBrands;
     final visibleBrands = brands.where((name) => name.contains(_search.text.trim())).toList();
     return Directionality(
       textDirection: TextDirection.rtl,
