@@ -385,7 +385,23 @@ class _FeatureCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: line.withValues(alpha: .8))),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: champagne.withValues(alpha: .48), width: 1.0),
+          boxShadow: [
+            BoxShadow(
+              color: champagne.withValues(alpha: .13),
+              blurRadius: 16,
+              spreadRadius: 0.5,
+              offset: const Offset(0, 0),
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .12),
+              blurRadius: 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Container(
