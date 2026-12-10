@@ -455,7 +455,30 @@ class ErrorSearchScreen extends StatefulWidget {
 class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
   final controller = TextEditingController();
   String category = 'همه';
+  final stt.SpeechToText _voiceSearch = stt.SpeechToText();
+  bool _voiceSearchListening = false;
   final categories = const ['همه', 'ایران‌رادیاتور', 'بوتان', 'لورچ', 'آریستون'];
+
+  Future<void> _startVoiceSearch() async {
+    final available = await _voiceSearch.initialize(
+      onStatus: (status) { if (mounted) setState(() => _voiceSearchListening = status == 'listening'); },
+      onError: (_) { if (mounted) setState(() => _voiceSearchListening = false); },
+    );
+    if (!available) { if (mounted) _message(context, 'جستجوی صوتی', 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.'); return; }
+    if (_voiceSearchListening) { await _voiceSearch.stop(); return; }
+    setState(() => _voiceSearchListening = true);
+    await _voiceSearch.listen(
+      localeId: 'fa-IR',
+      listenFor: const Duration(seconds: 30),
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() {
+          controller.text = result.recognizedWords;
+          controller.selection = TextSelection.collapsed(offset: controller.text.length);
+        });
+      },
+    );
+  }
   @override
   void dispose() { controller.dispose(); super.dispose(); }
 
@@ -471,7 +494,10 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
           decoration: InputDecoration(
             hintText: 'مثلاً E01 یا کد خطا...',
             prefixIcon: Icon(Icons.search_rounded, color: champagne),
-            suffixIcon: IconButton(onPressed: controller.clear, icon: Icon(Icons.close_rounded, color: softText)),
+            suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            IconButton(onPressed: _startVoiceSearch, tooltip: 'جستجوی صوتی فارسی', icon: Icon(_voiceSearchListening ? Icons.mic : Icons.mic_none_rounded, color: _voiceSearchListening ? const Color(0xFFB94C4C) : champagne)),
+            IconButton(onPressed: () { controller.clear(); setState(() {}); }, icon: Icon(Icons.close_rounded, color: softText)),
+          ]),
           ),
           onSubmitted: (_) => setState(() {}),
         ),
@@ -969,6 +995,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
             controller: _text,
             minLines: 3,
             maxLines: 6,
+            onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(hintText: 'متن گفتار اینجا نمایش داده می‌شود؛ می‌توانید آن را ویرایش کنید.'),
           ),
           const SizedBox(height: 12),
