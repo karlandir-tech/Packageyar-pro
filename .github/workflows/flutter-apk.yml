@@ -19,6 +19,35 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Verify offline brand logo source files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, sys
+          db = Path("assets/database/brands_models.fa.json")
+          logo_dir = Path("assets/brands")
+          if not db.is_file():
+              print("ERROR: assets/database/brands_models.fa.json is missing.")
+              sys.exit(1)
+          data = json.loads(db.read_text(encoding="utf-8"))
+          keys = set()
+          def walk(value):
+              if isinstance(value, dict):
+                  for k, v in value.items():
+                      if k == "logo_key" and isinstance(v, str) and v.strip():
+                          keys.add(v.strip())
+                      walk(v)
+              elif isinstance(value, list):
+                  for item in value:
+                      walk(item)
+          walk(data)
+          missing = sorted(k for k in keys if not (logo_dir / f"{k}.png").is_file())
+          if len(keys) != 37 or missing:
+              print(f"ERROR: expected 37 logo keys; found {len(keys)}.")
+              print("Missing PNG files:", ", ".join(missing) if missing else "none")
+              sys.exit(1)
+          print(f"Source verification OK: {len(keys)} brand logos found.")
+          PY
       - name: Generate Android platform files when missing
         run: |
           if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
@@ -41,6 +70,33 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build release APK
         run: flutter build apk --release
+      - name: Verify APK contains all 37 offline brand logos
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, zipfile, sys
+          data = json.loads(Path("assets/database/brands_models.fa.json").read_text(encoding="utf-8"))
+          keys = set()
+          def walk(value):
+              if isinstance(value, dict):
+                  for k, v in value.items():
+                      if k == "logo_key" and isinstance(v, str) and v.strip():
+                          keys.add(v.strip())
+                      walk(v)
+              elif isinstance(value, list):
+                  for item in value:
+                      walk(item)
+          walk(data)
+          apk = Path("build/app/outputs/flutter-apk/app-release.apk")
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+          missing = sorted(k for k in keys if f"assets/flutter_assets/assets/brands/{k}.png" not in names)
+          if len(keys) != 37 or missing:
+              print(f"ERROR: APK logo verification failed; expected 37, found {len(keys)} keys.")
+              print("Missing from APK:", ", ".join(missing) if missing else "none")
+              sys.exit(1)
+          print(f"APK verification OK: all {len(keys)} brand logos are bundled.")
+          PY
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
