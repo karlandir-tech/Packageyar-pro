@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:flutter_tts/flutter_tts.dart';
 
 void main() => runApp(const PackageYarApp());
 
@@ -167,7 +169,9 @@ class _MainShellState extends State<MainShell> {
 
   void openFeature(Feature feature) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => FeatureScreen(feature: feature),
+      builder: (_) => feature.tag == 'دستیار صوتی'
+          ? const VoiceAssistantScreen()
+          : FeatureScreen(feature: feature),
     ));
   }
 
@@ -212,6 +216,7 @@ const List<Feature> features = [
   Feature('علاقه‌مندی‌ها', 'دسترسی سریع به موارد ذخیره‌شده', Icons.bookmark_border_rounded, 'ذخیره‌ها'),
   Feature('ثبت گزارش تعمیر', 'ثبت جزئیات و نتیجه هر سرویس', Icons.note_add_outlined, 'گزارش کار'),
   Feature('تست و اندازه‌گیری', 'راهنمای ابزار و روش‌های سنجش', Icons.tune_rounded, 'اندازه‌گیری'),
+  Feature('دستیار صوتی', 'جستجو و راهنمای صوتی فارسی و انگلیسی', Icons.record_voice_over_rounded, 'دستیار صوتی'),
   Feature('منابع فنی', 'مراجع و مستندات قابل استناد', Icons.library_books_outlined, 'مستندات'),
   Feature('پنل مدیریت', 'مدیریت و انتشار محتوای بانک', Icons.admin_panel_settings_outlined, 'مدیریت محتوا'),
 ];
@@ -724,6 +729,8 @@ class FeatureScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 18),
+        _ReadAloudButton(text: '${feature.title}. ${feature.subtitle}. ساختار این بخش آماده است. اطلاعات فنی پس از بررسی منبع بارگذاری می‌شوند.'),
+        const SizedBox(height: 12),
         const _NoticeCard(
           title: 'ساختار این بخش آماده است',
           detail: 'در مرحله بارگذاری داده‌ها، محتوای واقعی و تأییدشده به این صفحه متصل می‌شود. فعلاً هیچ کد خطا یا دستور تعمیر ساختگی نمایش داده نمی‌شود.',
@@ -785,6 +792,279 @@ class _SafetyNote extends StatelessWidget {
     ]),
   );
 }
+
+
+class VoiceAssistantScreen extends StatefulWidget {
+  const VoiceAssistantScreen({super.key});
+  @override
+  State<VoiceAssistantScreen> createState() => _VoiceAssistantScreenState();
+}
+
+class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final FlutterTts _tts = FlutterTts();
+  final TextEditingController _text = TextEditingController();
+  String _language = 'fa-IR';
+  String _status = 'برای شروع، زبان را انتخاب و میکروفون را لمس کنید.';
+  bool _available = false;
+  bool _listening = false;
+  bool _speaking = false;
+  double _speed = .48;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeSpeech();
+    _tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });
+    _tts.setCancelHandler(() { if (mounted) setState(() => _speaking = false); });
+  }
+
+  Future<void> _initializeSpeech() async {
+    final available = await _speech.initialize(
+      onStatus: (status) {
+        if (!mounted) return;
+        setState(() {
+          _listening = status == 'listening';
+          if (status == 'done' || status == 'notListening') {
+            _status = _text.text.trim().isEmpty ? 'گفتاری دریافت نشد؛ دوباره تلاش کنید.' : 'گفتار به متن تبدیل شد.';
+          }
+        });
+      },
+      onError: (error) {
+        if (!mounted) return;
+        setState(() {
+          _listening = false;
+          _status = 'تشخیص گفتار در دسترس نیست: \${error.errorMsg}';
+        });
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _available = available;
+      _status = available
+          ? 'آماده دریافت گفتار \${_language == 'fa-IR' ? 'فارسی' : 'انگلیسی'}'
+          : 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.';
+    });
+  }
+
+  Future<void> _startListening() async {
+    if (!_available) {
+      await _initializeSpeech();
+      if (!_available) return;
+    }
+    await _tts.stop();
+    setState(() { _speaking = false; _text.clear(); _status = 'در حال گوش‌دادن...'; });
+    await _speech.listen(
+      localeId: _language,
+      listenFor: const Duration(seconds: 45),
+      pauseFor: const Duration(seconds: 5),
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() {
+          _text.text = result.recognizedWords;
+          _text.selection = TextSelection.collapsed(offset: _text.text.length);
+          if (result.finalResult) _status = 'گفتار دریافت شد. متن را بررسی کنید.';
+        });
+      },
+    );
+  }
+
+  Future<void> _speakText() async {
+    final value = _text.text.trim();
+    if (value.isEmpty) {
+      setState(() => _status = 'ابتدا گفتار یا متن موردنظر را وارد کنید.');
+      return;
+    }
+    await _tts.stop();
+    await _tts.setLanguage(_language);
+    await _tts.setSpeechRate(_speed);
+    setState(() { _speaking = true; _status = 'در حال پخش صوت...'; });
+    await _tts.speak(value);
+  }
+
+  Future<void> _changeLanguage(String value) async {
+    await _speech.stop();
+    await _tts.stop();
+    setState(() {
+      _language = value;
+      _listening = false;
+      _speaking = false;
+      _status = value == 'fa-IR' ? 'زبان فارسی انتخاب شد.' : 'English language selected.';
+    });
+  }
+
+  @override
+  void dispose() {
+    _speech.stop();
+    _tts.stop();
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('دستیار صوتی پکیج‌یار', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF17253E), Color(0xFF0E172B)]),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: champagne.withValues(alpha: .42)),
+              boxShadow: [BoxShadow(color: champagne.withValues(alpha: .10), blurRadius: 18)],
+            ),
+            child: Column(children: [
+              Row(children: [
+                Icon(Icons.record_voice_over_rounded, color: champagne, size: 25),
+                const SizedBox(width: 9),
+                const Expanded(child: Text('گفت‌وگوی صوتی دو‌زبانه', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(8)),
+                  child: Text('FA / EN', style: TextStyle(color: champagne, fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
+              ]),
+              const SizedBox(height: 18),
+              DropdownButtonFormField<String>(
+                value: _language,
+                dropdownColor: panel,
+                decoration: const InputDecoration(labelText: 'زبان گفتار و پاسخ صوتی'),
+                items: const [
+                  DropdownMenuItem(value: 'fa-IR', child: Text('فارسی')),
+                  DropdownMenuItem(value: 'en-US', child: Text('English')),
+                ],
+                onChanged: (value) { if (value != null) _changeLanguage(value); },
+              ),
+              const SizedBox(height: 20),
+              InkWell(
+                onTap: _listening ? () => _speech.stop() : _startListening,
+                borderRadius: BorderRadius.circular(60),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 94, height: 94,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _listening ? const Color(0xFFB94C4C) : champagne,
+                    boxShadow: [BoxShadow(color: (_listening ? const Color(0xFFB94C4C) : champagne).withValues(alpha: .28), blurRadius: 22, spreadRadius: 3)],
+                  ),
+                  child: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded, color: const Color(0xFF17253E), size: 42),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(_listening ? 'برای پایان لمس کنید' : 'برای صحبت لمس کنید', style: TextStyle(color: champagne, fontWeight: FontWeight.bold, fontSize: 12)),
+              const SizedBox(height: 8),
+              Text(_status, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFC0CADD), fontSize: 11, height: 1.7)),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          Text('متن تشخیص‌داده‌شده', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _text,
+            minLines: 3,
+            maxLines: 6,
+            decoration: const InputDecoration(hintText: 'متن گفتار اینجا نمایش داده می‌شود؛ می‌توانید آن را ویرایش کنید.'),
+          ),
+          const SizedBox(height: 12),
+          Row(children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: _text.text.trim().isEmpty ? null : _speakText,
+                icon: Icon(_speaking ? Icons.volume_up_rounded : Icons.play_arrow_rounded),
+                label: const Text('خواندن متن'),
+                style: FilledButton.styleFrom(backgroundColor: champagne, foregroundColor: const Color(0xFF17253E)),
+              ),
+            ),
+            const SizedBox(width: 9),
+            IconButton.filledTonal(
+              onPressed: () async { await _tts.stop(); if (mounted) setState(() { _speaking = false; _status = 'پخش متوقف شد.'; }); },
+              icon: const Icon(Icons.stop_rounded),
+              tooltip: 'توقف صدا',
+            ),
+          ]),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15), border: Border.all(color: line)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('سرعت خواندن', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+              Slider(
+                value: _speed,
+                min: .25,
+                max: .75,
+                divisions: 10,
+                activeColor: champagne,
+                label: _speed.toStringAsFixed(2),
+                onChanged: (value) => setState(() => _speed = value),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 14),
+          const _NoticeCard(
+            title: 'اتصال به پاسخ‌های فنی',
+            detail: 'موتور دریافت گفتار و خواندن متن در این بخش قرار می‌گیرد. برای پاسخ‌گویی فنی به سؤال‌های آزاد، باید بانک اطلاعات تأییدشده یا سرویس هوش مصنوعی به برنامه متصل شود. جستجوی بانک محلی می‌تواند آفلاین باقی بماند.',
+            icon: Icons.info_outline_rounded,
+          ),
+          const SizedBox(height: 12),
+          const _SafetyNote(),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ReadAloudButton extends StatefulWidget {
+  final String text;
+  const _ReadAloudButton({required this.text});
+  @override
+  State<_ReadAloudButton> createState() => _ReadAloudButtonState();
+}
+
+class _ReadAloudButtonState extends State<_ReadAloudButton> {
+  final FlutterTts _tts = FlutterTts();
+  bool _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tts.setCompletionHandler(() { if (mounted) setState(() => _playing = false); });
+  }
+
+  @override
+  void dispose() { _tts.stop(); super.dispose(); }
+
+  Future<void> _toggle() async {
+    if (_playing) {
+      await _tts.stop();
+      if (mounted) setState(() => _playing = false);
+      return;
+    }
+    await _tts.setLanguage('fa-IR');
+    await _tts.setSpeechRate(.48);
+    if (mounted) setState(() => _playing = true);
+    await _tts.speak(widget.text);
+  }
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: _toggle,
+    icon: Icon(_playing ? Icons.stop_circle_outlined : Icons.volume_up_rounded),
+    label: Text(_playing ? 'توقف خواندن' : 'خواندن صوتی این صفحه'),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: champagne,
+      side: BorderSide(color: champagne.withValues(alpha: .5)),
+      padding: const EdgeInsets.symmetric(vertical: 13),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+    ),
+  );
+}
+
 
 void _message(BuildContext context, String title, String detail) {
   showDialog<void>(
