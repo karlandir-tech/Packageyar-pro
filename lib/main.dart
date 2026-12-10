@@ -383,7 +383,8 @@ class _FeatureCard extends StatelessWidget {
   const _FeatureCard({required this.feature, required this.onTap});
   @override
   Widget build(BuildContext context) => Material(
-    color: const Color(0xFF101A30),
+    // Keep the cards navy in both themes; lift the light-theme shade slightly.
+    color: _lightPalette ? const Color(0xFF1A2944) : const Color(0xFF101A30),
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       onTap: onTap,
@@ -392,16 +393,17 @@ class _FeatureCard extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: champagne.withValues(alpha: .48), width: 1.0),
+          border: Border.all(color: champagne.withValues(alpha: _lightPalette ? .36 : .28), width: 1.0),
           boxShadow: [
+            // A cool navy-blue glow replaces the yellow cast in dark mode.
             BoxShadow(
-              color: champagne.withValues(alpha: .13),
-              blurRadius: 16,
-              spreadRadius: 0.5,
+              color: const Color(0xFF496A9A).withValues(alpha: _lightPalette ? .12 : .20),
+              blurRadius: 15,
+              spreadRadius: 0.4,
               offset: const Offset(0, 0),
             ),
             BoxShadow(
-              color: Colors.black.withValues(alpha: .12),
+              color: Colors.black.withValues(alpha: .14),
               blurRadius: 10,
               offset: const Offset(0, 5),
             ),
@@ -411,16 +413,19 @@ class _FeatureCard extends StatelessWidget {
           Row(children: [
             Container(
               width: 39, height: 39,
-              decoration: BoxDecoration(color: champagne.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: champagne.withValues(alpha: _lightPalette ? .15 : .10),
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: Icon(feature.icon, color: champagne, size: 22),
             ),
             const Spacer(),
-            Icon(Icons.arrow_outward_rounded, color: const Color(0xFFAAB5CA), size: 15),
+            Icon(Icons.arrow_outward_rounded, color: const Color(0xFFD8E2F2), size: 15),
           ]),
           const Spacer(),
-          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: const Color(0xFFF4ECD8), fontSize: 12, fontWeight: FontWeight.w800)),
+          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(feature.tag, style: TextStyle(color: const Color(0xFFAAB5CA), fontSize: 10)),
+          Text(feature.tag, style: const TextStyle(color: Color(0xFFD3DEEF), fontSize: 10, fontWeight: FontWeight.w500)),
         ]),
       ),
     ),
