@@ -59,6 +59,10 @@ class PackageYarDatabase {
   }) {
     final q = _normalize(query);
     return errors.where((entry) {
+      // Do not surface records explicitly marked as conflicting/ambiguous.
+      // They remain in the bundled database for editorial review, but must not
+      // be presented as diagnostic answers to technicians.
+      if (entry['status'] == 'needs_review') return false;
       final entryBrand = (entry['brand'] ?? '').toString();
       if (brand != 'همه' && !_sameBrand(entryBrand, brand)) return false;
       if (q.isEmpty) return true;
