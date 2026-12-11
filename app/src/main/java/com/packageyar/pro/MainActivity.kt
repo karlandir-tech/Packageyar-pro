@@ -293,13 +293,13 @@ class MainActivity : Activity() {
                             if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: " + item.optString("source"), 10, muted, false))
                             val verificationLabel = when {
                                 item.optString("provenance_type") == "official_manual" || item.optString("status").startsWith("verified") -> "تأییدشده با منبع رسمی"
-                                item.optString("provenance_type") == "community" -> "اطلاعات تجربی؛ منبع غیراسمی"
+                                item.optString("provenance_type") == "community" -> "بازبینی‌شده از منابع غیراسمی و تجربه تعمیرکاران؛ تأیید سازنده نیست"
                                 else -> "منبع ثانویه؛ تطبیق مدل الزامی است"
                             }
                             resultBox.addView(text("وضعیت منبع: $verificationLabel", 11, muted, false))
                             val conflicts = item.optJSONArray("unofficial_source_conflicts")
                             if (item.optString("provenance_type") == "community" || (conflicts != null && conflicts.length() > 0)) {
-                                resultBox.addView(actionButton("توضیح منبع و سوابق اطلاعات") { showSourceNotes(item) })
+                                resultBox.addView(actionButton("منبع غیراسمی و توضیحات تکمیلی") { showSourceNotes(item) })
                             }
                         }
                     }
@@ -587,20 +587,30 @@ class MainActivity : Activity() {
                 all.add(item)
             }
             val community = db.optJSONArray("community") ?: org.json.JSONArray()
+            val seenCommunityRecords = mutableSetOf<String>()
             for (i in 0 until community.length()) {
                 val row = community.getJSONArray(i)
+                val modelName = row.optString(0).trim()
+                val code = row.optString(1).trim()
+                val summary = row.optString(2).trim()
+                // Jumper/configuration notes are technical references, not error codes.
+                if (modelName.contains("جامپر", ignoreCase = true) || code.isBlank() || summary.isBlank()) continue
+                // Remove exact duplicate rows while preserving genuinely different notes for the same code.
+                val dedupeKey = listOf(modelName, code, summary)
+                    .joinToString("|") { it.lowercase().replace(Regex("\\s+"), "") }
+                if (!seenCommunityRecords.add(dedupeKey)) continue
                 val item = org.json.JSONObject()
                 item.put("brand", brand)
-                item.put("compatible_models", org.json.JSONArray().put(row.optString(0)))
-                item.put("code", row.optString(1))
-                item.put("summary", row.optString(2))
+                item.put("compatible_models", org.json.JSONArray().put(modelName))
+                item.put("code", code)
+                item.put("summary", summary)
                 item.put("solution", row.optString(3))
                 item.put("unofficial_details", row.optString(3))
                 item.put("unofficial_source_conflicts", row.optJSONArray(4) ?: org.json.JSONArray())
-                item.put("source", "استخراج از APKهای عیب‌یابی ثالث و منابع غیراسمی")
-                item.put("source_note", db.optString("community_note"))
+                item.put("source", "سه فایل مرجع APK و داده‌های تجربی تعمیرکاران؛ منبع غیراسمی")
+                item.put("source_note", "این رکورد از سه فایل مرجع عیب‌یابی استخراج و از نظر ساختار و تکرار بازبینی شده است. برای همین مدل و کد، سند رسمی سازنده در مجموعه منابع احراز نشده؛ بنابراین این توضیح تجربه/منبع غیراسمی است و تأیید سازنده محسوب نمی‌شود. در صورت ناقص بودن شرح، آن را به تفاوت نسخه برد یا تجربه ثبت‌شده منبع نسبت دهید و پیش از اقدام، مدل و برد را تطبیق دهید.")
                 item.put("safety", safety)
-                item.put("status", "community")
+                item.put("status", "reviewed_unofficial")
                 item.put("provenance_type", "community")
                 all.add(item)
             }
@@ -675,7 +685,7 @@ class MainActivity : Activity() {
             body.addView(warning(item.optString("safety")))
             val conflicts = item.optJSONArray("unofficial_source_conflicts")
             if (community || (conflicts != null && conflicts.length() > 0)) {
-                body.addView(actionButton("توضیح منبع و سوابق اطلاعات") { showSourceNotes(item, true) })
+                body.addView(actionButton("منبع غیراسمی و توضیحات تکمیلی") { showSourceNotes(item, true) })
             }
         }
         if (entries.isEmpty()) body.addView(infoCard("کدی ثبت نشده", "برای این مدل هنوز کد خطای مستندی در بانک وجود ندارد."))
@@ -689,7 +699,7 @@ class MainActivity : Activity() {
         root.addView(header("درباره منبع اطلاعات", "${item.optString("brand")} • ${item.optString("code")}", true))
         val body = column(14)
         val official = item.optString("provenance_type") == "official_manual"
-        body.addView(infoCard("نوع منبع", if (official) "شرح اصلی با دفترچه رسمی سازنده تطبیق داده شده است." else "اطلاعات تکمیلی برگرفته از تجربه تعمیرکاران و منابع غیراسمی است؛ این محتوا تأیید سازنده محسوب نمی‌شود."))
+        body.addView(infoCard("نوع منبع", if (official) "شرح اصلی با دفترچه فنی سازنده تطبیق داده شده است." else "این رکورد از فایل‌های مرجع عیب‌یابی و تجربه تعمیرکاران استخراج و از نظر ساختار و تکرار بازبینی شده است؛ منبع آن غیراسمی است و تأیید سازنده محسوب نمی‌شود. اگر توضیح ناقص یا متفاوت بود، ممکن است به تفاوت مدل، نسخه برد یا تجربه ثبت‌شده در منبع مربوط باشد."))
         val note = item.optString("source_note")
         if (note.isNotBlank()) body.addView(infoCard("توضیح", note))
         val details = item.optString("unofficial_details")
