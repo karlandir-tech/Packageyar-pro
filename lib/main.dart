@@ -567,7 +567,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
                 Text('منبع: ${entry['source_title']}'),
                 if ((entry['source_page'] ?? '').toString().isNotEmpty)
                   Text(entry['source_page'].toString()),
-                Text('وضعیت: ${entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'نیازمند تطبیق فنی' : 'نامشخص'}'),
+                Text('وضعیت: ${entry['status'] == 'verified_from_official_source' ? 'منقول از صفحه رسمی سازنده؛ تطبیق مدل لازم است' : entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'استخراج‌شده؛ نیازمند تطبیق فنی' : entry['status'] == 'needs_review' ? 'نیازمند تطبیق با دفترچه' : 'نامشخص'}'),
               ],
             ],
           ),
@@ -685,7 +685,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
                         Text(entry['summary']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
                         if (models.isNotEmpty) Text('مدل: $models',
                           style: TextStyle(color: softText, fontSize: 10)),
-                        Text('وضعیت منبع: ${entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'نیازمند تطبیق فنی' : 'نامشخص'}',
+                        Text('وضعیت منبع: ${entry['status'] == 'verified_from_official_source' ? 'منقول از صفحه رسمی سازنده' : entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'نیازمند تطبیق فنی' : entry['status'] == 'needs_review' ? 'نیازمند تطبیق با دفترچه' : 'نامشخص'}',
                           style: TextStyle(color: softText, fontSize: 10)),
                       ]),
                     ),
@@ -1029,10 +1029,23 @@ class _ModuleLandingScreen extends StatelessWidget {
               )),
             ),
           const SizedBox(height: 12),
-          const _NoticeCard(
-            title: 'آماده دریافت بانک اطلاعات',
-            detail: 'ساختار صفحات و مسیرهای داخلی آماده‌سازی شده است. اطلاعات فنی پس از دریافت و بررسی مستندات وارد می‌شوند؛ در این نسخه محتوای تعمیراتی ساختگی نمایش داده نمی‌شود.',
-            icon: Icons.storage_rounded,
+          FutureBuilder<PackageYarDatabase>(
+            future: PackageYarDatabase.load(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const _NoticeCard(
+                  title: 'در حال بارگذاری بانک آفلاین',
+                  detail: 'اطلاعات فنی از فایل‌های داخلی برنامه خوانده می‌شوند.',
+                  icon: Icons.storage_rounded,
+                );
+              }
+              final db = snapshot.data!;
+              return _NoticeCard(
+                title: 'بانک اطلاعات آفلاین آماده استفاده',
+                detail: '${db.errors.length} رکورد کد خطا، ${db.brands.length} برند و ${db.guides.length} مطلب و راهنمای فنی در برنامه ثبت شده است.',
+                icon: Icons.storage_rounded,
+              );
+            },
           ),
           const SizedBox(height: 12),
           const _SafetyNote(),
