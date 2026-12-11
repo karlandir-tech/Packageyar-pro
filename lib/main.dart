@@ -511,6 +511,161 @@ const List<String> packageBrands = [
   'WESTEN وستن',
 ];
 
+String _statusLabelForEntry(Map<String, dynamic> entry) {
+  final status = (entry['status'] ?? '').toString();
+  if (status == 'verified_from_official_source' ||
+      status == 'verified_from_official_manual') {
+    return 'تأییدشده با منبع/دفترچه رسمی';
+  }
+  if (status == 'community_reference_conflict') {
+    return 'منبع غیررسمی؛ دارای تعارض در مدل یا شرح';
+  }
+  if (status == 'community_reference') {
+    return 'تجربه تعمیرکاران و منابع غیررسمی';
+  }
+  if (status == 'needs_technical_review') return 'نیازمند تطبیق فنی';
+  if (status == 'needs_review') return 'نیازمند بازبینی منبع';
+  return 'وضعیت منبع نامشخص';
+}
+
+bool _isCommunityReference(Map<String, dynamic> entry) {
+  final status = (entry['status'] ?? '').toString();
+  return status.startsWith('community_reference') ||
+      entry['source_class'] == 'technician_and_unofficial' ||
+      entry['source_class'] == 'community_conflict';
+}
+
+Color _communityWarningColor() =>
+    _lightPalette ? const Color(0xFFB42318) : const Color(0xFFFF7777);
+
+void _showCommunitySourceInfo(
+    BuildContext context, Map<String, dynamic> entry) {
+  final urls = (entry['community_reference_urls'] as List? ?? [])
+      .map((value) => value.toString())
+      .where((value) => value.isNotEmpty)
+      .toList();
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: _lightPalette
+                ? [const Color(0xF2F7FAFF), const Color(0xE8E8EEF7)]
+                : [const Color(0xE82A3B55), const Color(0xE8111D31)],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+              color: _communityWarningColor().withValues(alpha: .55)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .24),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(Icons.info_outline_rounded,
+                    color: _communityWarningColor(), size: 25),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    'تجربه تعمیرکاران و منابع غیررسمی',
+                    style: TextStyle(
+                      color: _communityWarningColor(),
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 14),
+              Text(
+                (entry['community_notice'] ??
+                        'این اطلاعات از منابع غیررسمی گردآوری شده و تأییدیه سازنده نیست.')
+                    .toString(),
+                style: TextStyle(
+                    color: _lightPalette
+                        ? const Color(0xFF263449)
+                        : const Color(0xFFF2E8E8),
+                    height: 1.8,
+                    fontSize: 13),
+              ),
+              if ((entry['source_title'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text('منبع استخراج: ${entry['source_title']}',
+                    style: TextStyle(color: softText, fontSize: 11)),
+              ],
+              if ((entry['source_page'] ?? '').toString().isNotEmpty)
+                Text('شناسه/صفحه منبع: ${entry['source_page']}',
+                    style: TextStyle(color: softText, fontSize: 11)),
+              if (urls.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('منابع تکمیلی برای مقایسه',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                for (final url in urls)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: SelectableText(url,
+                        style: TextStyle(
+                            color: _communityWarningColor(), fontSize: 10)),
+                  ),
+              ],
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: champagne,
+                    foregroundColor: ink,
+                  ),
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('متوجه شدم'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _communitySourceButton(
+    BuildContext context, Map<String, dynamic> entry) {
+  if (!_isCommunityReference(entry)) return const SizedBox.shrink();
+  final conflict = entry['status'] == 'community_reference_conflict';
+  return Align(
+    alignment: Alignment.centerRight,
+    child: TextButton.icon(
+      onPressed: () => _showCommunitySourceInfo(context, entry),
+      icon: Icon(Icons.info_outline_rounded,
+          size: 16, color: _communityWarningColor()),
+      label: Text(
+        conflict
+            ? 'منبع غیررسمی؛ تعارض در مدل'
+            : 'درباره منبع غیررسمی این اطلاعات',
+        style: TextStyle(
+          color: _communityWarningColor(),
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
+}
+
 class ErrorSearchScreen extends StatefulWidget {
   const ErrorSearchScreen({super.key});
   @override
@@ -541,7 +696,21 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(entry['summary']?.toString() ?? ''),
+              Text(
+                entry['summary']?.toString() ?? '',
+                style: TextStyle(
+                  color: _isCommunityReference(entry)
+                      ? _communityWarningColor()
+                      : null,
+                  fontWeight: _isCommunityReference(entry)
+                      ? FontWeight.w700
+                      : FontWeight.normal,
+                ),
+              ),
+              if (_isCommunityReference(entry)) ...[
+                const SizedBox(height: 8),
+                _communitySourceButton(context, entry),
+              ],
               if (causes.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -567,7 +736,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
                 Text('منبع: ${entry['source_title']}'),
                 if ((entry['source_page'] ?? '').toString().isNotEmpty)
                   Text(entry['source_page'].toString()),
-                Text('وضعیت: ${entry['status'] == 'verified_from_official_source' ? 'منقول از صفحه رسمی سازنده؛ تطبیق مدل لازم است' : entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'استخراج‌شده؛ نیازمند تطبیق فنی' : entry['status'] == 'needs_review' ? 'نیازمند تطبیق با دفترچه' : 'نامشخص'}'),
+                Text('وضعیت: ${_statusLabelForEntry(entry)}'),
               ],
             ],
           ),
@@ -682,10 +851,24 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(entry['summary']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
+                        Text(
+                          entry['summary']?.toString() ?? '',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: _isCommunityReference(entry)
+                                ? _communityWarningColor()
+                                : null,
+                            fontWeight: _isCommunityReference(entry)
+                                ? FontWeight.w700
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        if (_isCommunityReference(entry))
+                          _communitySourceButton(context, entry),
                         if (models.isNotEmpty) Text('مدل: $models',
                           style: TextStyle(color: softText, fontSize: 10)),
-                        Text('وضعیت منبع: ${entry['status'] == 'verified_from_official_source' ? 'منقول از صفحه رسمی سازنده' : entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'نیازمند تطبیق فنی' : entry['status'] == 'needs_review' ? 'نیازمند تطبیق با دفترچه' : 'نامشخص'}',
+                        Text('وضعیت منبع: ${_statusLabelForEntry(entry)}',
                           style: TextStyle(color: softText, fontSize: 10)),
                       ]),
                     ),
@@ -1117,8 +1300,10 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
         status == 'verified_from_official_manual') {
       return 'منقول از منبع رسمی';
     }
-    if (status == 'needs_technical_review') return 'منبع ثالث؛ نیازمند تطبیق فنی';
-    if (status == 'needs_review') return 'نیازمند تطبیق با دفترچه';
+    if (status == 'community_reference_conflict') return 'منبع غیررسمی؛ تعارض در مدل/شرح';
+    if (status == 'community_reference') return 'تجربه تعمیرکاران و منابع غیررسمی';
+    if (status == 'needs_technical_review') return 'نیازمند تطبیق فنی';
+    if (status == 'needs_review') return 'نیازمند بازبینی منبع';
     return 'نیازمند بازبینی';
   }
 
@@ -1172,7 +1357,21 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(entry['summary']?.toString() ?? ''),
+              Text(
+                entry['summary']?.toString() ?? '',
+                style: TextStyle(
+                  color: _isCommunityReference(entry)
+                      ? _communityWarningColor()
+                      : null,
+                  fontWeight: _isCommunityReference(entry)
+                      ? FontWeight.w700
+                      : FontWeight.normal,
+                ),
+              ),
+              if (_isCommunityReference(entry)) ...[
+                const SizedBox(height: 8),
+                _communitySourceButton(context, entry),
+              ],
               if (models.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text('مدل: $models'),
@@ -1418,10 +1617,25 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                           ),
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 5),
-                            child: Text(
-                              '${entry['summary'] ?? ''}\n${_statusLabel(entry['status']?.toString() ?? '')}',
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${entry['summary'] ?? ''}\n${_statusLabel(entry['status']?.toString() ?? '')}',
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: _isCommunityReference(entry)
+                                        ? _communityWarningColor()
+                                        : null,
+                                    fontWeight: _isCommunityReference(entry)
+                                        ? FontWeight.w700
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                                if (_isCommunityReference(entry))
+                                  _communitySourceButton(context, entry),
+                              ],
                             ),
                           ),
                           trailing:
