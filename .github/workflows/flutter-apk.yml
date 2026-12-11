@@ -78,7 +78,9 @@ jobs:
           PY
       - name: Install dependencies
         run: flutter pub get
-      - name: Run Flutter tests\n        run: flutter test\n      - name: Analyze Flutter project
+      - name: Run Flutter tests
+        run: flutter test
+      - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build release APK
         run: flutter build apk --release
