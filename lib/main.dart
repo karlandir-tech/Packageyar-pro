@@ -835,14 +835,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
-                child: ListTile(
+                child: Material(color: Colors.transparent, child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                   leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(13)), child: Icon(Icons.build_circle_outlined, color: champagne)),
                   title: Text(customer.isEmpty ? 'مشتری ثبت‌نشده' : customer, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                   subtitle: Padding(padding: const EdgeInsets.only(top: 5), child: Text([if (model.isNotEmpty) model, if (date.isNotEmpty) date, (row['issue'] ?? '').toString()].join(' • '), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: softText, fontSize: 10, height: 1.6))),
                   trailing: IconButton(tooltip: 'حذف پرونده', onPressed: () => _confirmDelete(row['id'].toString()), icon: Icon(Icons.delete_outline_rounded, color: softText)),
                   onTap: () => _showRecord(row),
-                ),
+                )),
               );
             },
           );
@@ -1068,13 +1068,13 @@ class _ProfileGroup extends StatelessWidget {
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
         child: Column(children: [
           for (int i = 0; i < items.length; i++) ...[
-            ListTile(
+            Material(color: Colors.transparent, child: ListTile(
               dense: true,
               leading: Icon(items[i].icon, color: champagne, size: 21),
               title: Text(items[i].title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
               trailing: Icon(Icons.chevron_left_rounded, color: softText, size: 19),
               onTap: () => _message(context, items[i].title, 'این بخش در مرحله تکمیل اسکلت اپلیکیشن فعال می‌شود.'),
-            ),
+            )),
             if (i != items.length - 1) Divider(height: 1, indent: 52, endIndent: 12, color: line),
           ],
         ]),
@@ -1269,14 +1269,14 @@ class _ModuleEntryTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 9),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
-    child: ListTile(
+    child: Material(color: Colors.transparent, child: ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: champagne.withValues(alpha: .12), borderRadius: BorderRadius.circular(13)), child: Icon(entry.icon, color: champagne, size: 22)),
       title: Text(entry.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
       subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(entry.subtitle, style: TextStyle(color: softText, fontSize: 10))),
       trailing: Icon(Icons.chevron_left_rounded, color: softText),
-    ),
+    )),
   );
 }
 
@@ -1435,14 +1435,14 @@ class _RepairGuideCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 10),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15), border: Border.all(color: line)),
-    child: ListTile(
+    child: Material(color: Colors.transparent, child: ListTile(
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       leading: Icon(Icons.menu_book_rounded, color: champagne, size: 27),
       title: Text((guide['title'] ?? 'راهنمای تعمیر').toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
       subtitle: Padding(padding: const EdgeInsets.only(top: 5), child: Text('${guide['category'] ?? guide['brand'] ?? 'عمومی'} • $_statusLabel', style: TextStyle(color: softText, fontSize: 10))),
       trailing: Icon(Icons.chevron_left_rounded, color: softText),
-    ),
+    )),
   );
 }
 
@@ -1596,7 +1596,7 @@ class _BrandModelsScreen extends StatelessWidget {
             ])),
             const SizedBox(height: 15),
             if (models.isEmpty) const _NoticeCard(title: 'مدل مستندشده‌ای ثبت نشده', detail: 'برای این برند هنوز مدل قابل استنادی در فایل بانک مدل‌ها وجود ندارد. مدل را از روی پلاک دستگاه ثبت و با دفترچه همان مدل تطبیق دهید.', icon: Icons.info_outline),
-            for (final model in models) Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(13), border: Border.all(color: line)), child: ListTile(dense: true, leading: Icon(Icons.memory_rounded, color: champagne), title: Text(model, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)), subtitle: Text('مدل ثبت‌شده در فهرست اولیه؛ کد خطا فقط با تطبیق نسخه دستگاه معتبر است.', style: TextStyle(color: softText, fontSize: 9)))),
+            for (final model in models) Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(13), border: Border.all(color: line)), child: Material(color: Colors.transparent, child: ListTile(dense: true, leading: Icon(Icons.memory_rounded, color: champagne), title: Text(model, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)), subtitle: Text('مدل ثبت‌شده در فهرست اولیه؛ کد خطا فقط با تطبیق نسخه دستگاه معتبر است.', style: TextStyle(color: softText, fontSize: 9))))),
             if ((entry?['note'] ?? '').toString().isNotEmpty) _NoticeCard(title: 'یادداشت تطبیق', detail: entry!['note'].toString(), icon: Icons.fact_check_outlined),
             const SizedBox(height: 10),
             const _SafetyNote(),
