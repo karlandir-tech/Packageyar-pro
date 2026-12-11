@@ -107,7 +107,6 @@ jobs:
       - name: Configure Maven Central mirror for generated Gradle files
         run: |
           python3 - <<'PY'
-          import re
           from pathlib import Path
           mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }'
           files = [
@@ -118,14 +117,15 @@ jobs:
           for path in files:
               if not path.exists():
                   continue
-              content = path.read_text(encoding="utf-8")
-              if "maven-central.storage-download.googleapis.com" not in content:
-                  content = re.sub(
-                      r"(?m)^([ \\t]*)mavenCentral\\(\\)",
-                      lambda match: f"{match.group(1)}{mirror}\\n{match.group(1)}mavenCentral()",
-                      content,
-                  )
-                  path.write_text(content, encoding="utf-8")
+              lines = path.read_text(encoding="utf-8").splitlines()
+              if not any("maven-central.storage-download.googleapis.com" in line for line in lines):
+                  updated = []
+                  for line in lines:
+                      if line.strip() == "mavenCentral()":
+                          indent = line[:len(line) - len(line.lstrip())]
+                          updated.append(indent + mirror)
+                      updated.append(line)
+                  path.write_text("\n".join(updated) + "\n", encoding="utf-8")
               print(f"Configured Maven mirror in {path}")
           PY
       - name: Add microphone and network permissions
