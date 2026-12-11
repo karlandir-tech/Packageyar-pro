@@ -1452,10 +1452,10 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
       rows = rows.where((x) =>
           x['status'] == 'verified_from_official_source' ||
           x['status'] == 'verified_from_official_manual').toList();
-    } else if (_filter == 'نیازمند بازبینی') {
+    } else if (_filter == 'منابع غیررسمی') {
       rows = rows.where((x) =>
-          x['status'] != 'verified_from_official_source' &&
-          x['status'] != 'verified_from_official_manual').toList();
+          x['status'] == 'community_reference' ||
+          x['status'] == 'community_reference_conflict').toList();
     }
     return rows;
   }
