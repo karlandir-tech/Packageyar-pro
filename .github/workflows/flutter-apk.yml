@@ -6,6 +6,7 @@ on:
     branches: [ "flutter-rebuild" ]
     paths:
       - "PackageYar_PRO_source_v9_database_audit.zip"
+      - ".github/workflows/flutter-apk.yml"
 
 permissions:
   contents: read
