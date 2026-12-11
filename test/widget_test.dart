@@ -6,6 +6,11 @@ import 'package:packageyar_pro/main.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  setUp(() {
+    // A failed asset load in one test must not poison later tests via a cached Future.
+    PackageYarData.resetCacheForTests();
+  });
+
   testWidgets('PackageYar home screen renders', (WidgetTester tester) async {
     // The app reads the saved theme and repair history during startup.
     // Provide the plugin's in-memory implementation so widget tests do not

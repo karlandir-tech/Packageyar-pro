@@ -26,9 +26,26 @@ class PackageYarData {
   static Future<Map<String, dynamic>>? _brands;
   static Future<Map<String, dynamic>>? _guides;
 
-  static Future<Map<String, dynamic>> errors() => _errors ??= _read('assets/database/error_codes.fa.json');
-  static Future<Map<String, dynamic>> brands() => _brands ??= _read('assets/database/brands_models.fa.json');
-  static Future<Map<String, dynamic>> guides() => _guides ??= _read('assets/database/repair_guides.fa.json');
+  static Future<Map<String, dynamic>> errors() => _errors ??= _read('assets/database/error_codes.fa.json').catchError((Object error) {
+    // Do not permanently cache a transient asset-loading failure.
+    _errors = null;
+    throw error;
+  });
+  static Future<Map<String, dynamic>> brands() => _brands ??= _read('assets/database/brands_models.fa.json').catchError((Object error) {
+    _brands = null;
+    throw error;
+  });
+  static Future<Map<String, dynamic>> guides() => _guides ??= _read('assets/database/repair_guides.fa.json').catchError((Object error) {
+    _guides = null;
+    throw error;
+  });
+
+  @visibleForTesting
+  static void resetCacheForTests() {
+    _errors = null;
+    _brands = null;
+    _guides = null;
+  }
 
   static Future<Map<String, dynamic>> _read(String path) async {
     final raw = await rootBundle.loadString(path);
@@ -264,12 +281,22 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int index = 0;
+  final List<bool> _visitedTabs = [true, false, false, false];
+
   List<Widget> get pages => [
-    HomeScreen(onOpen: openFeature, onSearch: () => setState(() => index = 1)),
+    HomeScreen(onOpen: openFeature, onSearch: () => _selectTab(1)),
     const ErrorSearchScreen(),
     const HistoryScreen(),
     ProfileScreen(themeMode: widget.themeMode, onThemeChanged: widget.onThemeChanged),
   ];
+
+  void _selectTab(int value) {
+    if (value < 0 || value >= _visitedTabs.length) return;
+    setState(() {
+      index = value;
+      _visitedTabs[value] = true;
+    });
+  }
 
   void openFeature(Feature feature) {
     Navigator.of(context).push(MaterialPageRoute(
@@ -281,16 +308,26 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final tabPages = pages;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        body: IndexedStack(index: index, children: pages),
+        // Build tabs on first visit instead of eagerly loading every database
+        // while the home screen is opening. Visited tabs remain mounted so
+        // their local search/history state is preserved.
+        body: IndexedStack(
+          index: index,
+          children: [
+            for (var i = 0; i < tabPages.length; i++)
+              _visitedTabs[i] ? tabPages[i] : const SizedBox.shrink(),
+          ],
+        ),
         bottomNavigationBar: NavigationBar(
           height: 70,
           backgroundColor: panel,
           indicatorColor: champagne.withValues(alpha: .16),
           selectedIndex: index,
-          onDestinationSelected: (value) => setState(() => index = value),
+          onDestinationSelected: _selectTab,
           destinations: const [
             NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'خانه'),
             NavigationDestination(icon: Icon(Icons.search_rounded), selectedIcon: Icon(Icons.manage_search_rounded), label: 'جستجوی خطا'),
