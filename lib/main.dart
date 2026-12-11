@@ -1074,9 +1074,24 @@ class _ModuleSectionScreen extends StatefulWidget {
 class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
   final TextEditingController _search = TextEditingController();
   String _filter = 'همه';
+  late final Future<PackageYarDatabase> _databaseFuture;
 
-  bool get _isBrandPage => widget.entry.title == 'بانک برندها' || widget.entry.title == 'انتخاب برند';
-  bool get _isEmptyCatalog => widget.entry.title.contains('مدل') || widget.entry.title.contains('کد') || widget.entry.title.contains('بردها');
+  bool get _isBrandPage =>
+      widget.entry.title == 'بانک برندها' ||
+      widget.entry.title == 'انتخاب برند' ||
+      widget.entry.title.contains('مدل');
+
+  bool get _isErrorPage =>
+      widget.entry.title.contains('کد') ||
+      widget.entry.title.contains('خطا') ||
+      widget.entry.title.contains('عیب‌یابی') ||
+      widget.entry.title.contains('نتیجه عیب');
+
+  @override
+  void initState() {
+    super.initState();
+    _databaseFuture = PackageYarDatabase.load();
+  }
 
   @override
   void dispose() {
@@ -1084,75 +1099,364 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
     super.dispose();
   }
 
+  String _statusLabel(String status) {
+    if (status == 'verified_from_official_source' ||
+        status == 'verified_from_official_manual') {
+      return 'منقول از منبع رسمی';
+    }
+    if (status == 'needs_technical_review') return 'منبع ثالث؛ نیازمند تطبیق فنی';
+    if (status == 'needs_review') return 'نیازمند تطبیق با دفترچه';
+    return 'نیازمند بازبینی';
+  }
+
+  void _showGuideDetails(Map<String, dynamic> guide) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(guide['title']?.toString() ?? 'راهنمای فنی'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if ((guide['summary'] ?? '').toString().isNotEmpty)
+                Text(guide['summary'].toString(),
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              Text(guide['repair_guidance']?.toString() ?? ''),
+              if ((guide['safety'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 14),
+                const Text('نکته ایمنی',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(guide['safety'].toString()),
+              ],
+              const SizedBox(height: 12),
+              Text('دسته: ${guide['category'] ?? 'عمومی'}'),
+              Text('منبع: ${guide['source_title'] ?? guide['source'] ?? 'نامشخص'}'),
+              Text('وضعیت: ${_statusLabel(guide['status']?.toString() ?? '')}'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('بستن'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showErrorDetails(Map<String, dynamic> entry) {
+    final technical = (entry['technician_checks'] as List? ?? []).join('\n\n');
+    final models = (entry['models'] as List? ?? []).join('، ');
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('${entry['brand'] ?? ''} - ${entry['code'] ?? ''}'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(entry['summary']?.toString() ?? ''),
+              if (models.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text('مدل: $models'),
+              ],
+              if (technical.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('شرح و نکات منبع',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(technical),
+              ],
+              if ((entry['safety'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('نکته ایمنی',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(entry['safety'].toString()),
+              ],
+              const SizedBox(height: 12),
+              Text('منبع: ${entry['source_title'] ?? 'نامشخص'}'),
+              if ((entry['source_page'] ?? '').toString().isNotEmpty)
+                Text('شناسه صفحه: ${entry['source_page']}'),
+              Text('وضعیت: ${_statusLabel(entry['status']?.toString() ?? '')}'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('بستن'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Map<String, dynamic>> _filteredGuides(PackageYarDatabase database) {
+    var rows = database.searchGuides(query: _search.text);
+    final tag = widget.feature.tag;
+    if (tag == 'تعمیر برد') {
+      rows = rows.where((x) =>
+          x['category'] == 'تعمیر برد (\$)' ||
+          x['category'] == 'ترفند برد (\$)' ||
+          x['category'] == 'قطعات').toList();
+    } else if (tag == 'قطعات') {
+      rows = rows.where((x) =>
+          x['category'] == 'قطعات' || x['category'] == 'مهارت فنی').toList();
+    } else if (tag == 'آموزش') {
+      rows = rows.where((x) =>
+          x['category'] == 'مهارت فنی' ||
+          x['category'] == 'تجهیزات' ||
+          x['category'] == 'مستندات').toList();
+    } else if (tag == 'ابزار' || tag == 'اندازه‌گیری') {
+      rows = rows.where((x) =>
+          x['category'] == 'تجهیزات' ||
+          x['category'] == 'ترفند برد (\$)').toList();
+    } else if (tag == 'مستندات') {
+      rows = rows.where((x) =>
+          x['category'] == 'مستندات' ||
+          x['category'] == 'تعمیر برد (\$)').toList();
+    }
+    if (_filter == 'منبع رسمی') {
+      rows = rows.where((x) =>
+          x['status'] == 'verified_from_official_source' ||
+          x['status'] == 'verified_from_official_manual').toList();
+    } else if (_filter == 'نیازمند بازبینی') {
+      rows = rows.where((x) =>
+          x['status'] != 'verified_from_official_source' &&
+          x['status'] != 'verified_from_official_manual').toList();
+    }
+    return rows;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final brands = packageBrands;
-    final visibleBrands = brands.where((name) => name.contains(_search.text.trim())).toList();
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: Text(widget.entry.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-          children: [
-            Text(widget.entry.subtitle, style: TextStyle(color: softText, fontSize: 11)),
-            const SizedBox(height: 14),
-            TextField(
-              controller: _search,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: _isBrandPage ? 'جستجوی نام برند...' : 'جستجو در این بخش...',
-                prefixIcon: Icon(Icons.search_rounded, color: champagne),
-                suffixIcon: IconButton(onPressed: () { _search.clear(); setState(() {}); }, icon: Icon(Icons.close_rounded, color: softText)),
-              ),
-            ),
-            const SizedBox(height: 13),
-            if (_isBrandPage) ...[
-              const _SectionHeading(title: 'برندهای قابل انتخاب', action: 'فهرست اولیه'),
-              const SizedBox(height: 10),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: visibleBrands.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 11,
-                  crossAxisSpacing: 11,
-                  childAspectRatio: 1.18,
-                ),
-                itemBuilder: (context, index) {
-                  final brand = visibleBrands[index];
-                  return _BrandLogoCard(
-                    brand: brand,
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => _BrandModelsScreen(brand: brand),
-                    )),
-                  );
-                },
-              ),
-            ] else ...[
-              Wrap(spacing: 7, runSpacing: 7, children: [
-                for (final filter in const ['همه', 'تأییدشده', 'نیازمند بررسی'])
-                  ChoiceChip(
-                    label: Text(filter, style: TextStyle(fontSize: 10, color: _filter == filter ? ink : softText)),
-                    selected: _filter == filter,
-                    onSelected: (_) => setState(() => _filter = filter),
-                    selectedColor: champagne,
-                    backgroundColor: panel,
-                    side: BorderSide(color: _filter == filter ? champagne : line),
-                    showCheckmark: false,
+        appBar: AppBar(
+          title: Text(widget.entry.title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        ),
+        body: FutureBuilder<PackageYarDatabase>(
+          future: _databaseFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return Center(
+                child: Text('بارگذاری بانک اطلاعاتی ناموفق بود: ${snapshot.error ?? ''}'),
+              );
+            }
+            final database = snapshot.data!;
+            final brands = database.brands;
+            final visibleBrands = brands.where((item) {
+              final name = item['name']?.toString() ?? '';
+              final aliases = (item['aliases'] as List? ?? []).join(' ');
+              final query = _search.text.trim().toLowerCase();
+              return query.isEmpty ||
+                  name.toLowerCase().contains(query) ||
+                  aliases.toLowerCase().contains(query);
+            }).toList();
+
+            final errors = _isErrorPage
+                ? database.searchErrors(query: _search.text).where((entry) {
+                    if (_filter == 'منبع رسمی') {
+                      return entry['status'] == 'verified_from_official_source' ||
+                          entry['status'] == 'verified_from_official_manual';
+                    }
+                    if (_filter == 'نیازمند بازبینی') {
+                      return entry['status'] != 'verified_from_official_source' &&
+                          entry['status'] != 'verified_from_official_manual';
+                    }
+                    return true;
+                  }).take(250).toList()
+                : <Map<String, dynamic>>[];
+            final guides = !_isBrandPage && !_isErrorPage
+                ? _filteredGuides(database)
+                : <Map<String, dynamic>>[];
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+              children: [
+                Text(widget.entry.subtitle,
+                    style: TextStyle(color: softText, fontSize: 11)),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: _isBrandPage
+                        ? 'جستجوی نام برند یا مدل...'
+                        : _isErrorPage
+                            ? 'جستجوی کد، برند یا شرح خطا...'
+                            : 'جستجو در مطالب فنی...',
+                    prefixIcon: Icon(Icons.search_rounded, color: champagne),
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        _search.clear();
+                        setState(() {});
+                      },
+                      icon: Icon(Icons.close_rounded, color: softText),
+                    ),
                   ),
-              ]),
-              const SizedBox(height: 20),
-              _NoticeCard(
-                title: _isEmptyCatalog ? 'اطلاعات این فهرست هنوز بارگذاری نشده' : 'قالب این بخش آماده است',
-                detail: 'پس از دریافت فایل‌ها و مستندات شما، موارد این صفحه با جستجو، فیلتر و صفحه جزئیات اختصاصی نمایش داده می‌شوند. تا آن زمان نتیجه یا مقدار فنی حدس‌زده‌شده ارائه نمی‌شود.',
-                icon: Icons.inventory_2_outlined,
-              ),
-            ],
-            const SizedBox(height: 15),
-            const _SafetyNote(),
-          ],
+                ),
+                const SizedBox(height: 13),
+                if (!_isBrandPage) ...[
+                  Wrap(
+                    spacing: 7,
+                    runSpacing: 7,
+                    children: [
+                      for (final filter in const [
+                        'همه',
+                        'منبع رسمی',
+                        'نیازمند بازبینی'
+                      ])
+                        ChoiceChip(
+                          label: Text(filter,
+                              style: TextStyle(
+                                  fontSize: 10,
+                                  color: _filter == filter ? ink : softText)),
+                          selected: _filter == filter,
+                          onSelected: (_) => setState(() => _filter = filter),
+                          selectedColor: champagne,
+                          backgroundColor: panel,
+                          side: BorderSide(
+                              color: _filter == filter ? champagne : line),
+                          showCheckmark: false,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                if (_isBrandPage) ...[
+                  _SectionHeading(
+                      title: 'برندهای ثبت‌شده (${visibleBrands.length})',
+                      action: 'بانک آفلاین'),
+                  const SizedBox(height: 10),
+                  if (visibleBrands.isEmpty)
+                    const _NoticeCard(
+                      title: 'برندی پیدا نشد',
+                      detail: 'عبارت جستجو را تغییر دهید.',
+                      icon: Icons.search_off_rounded,
+                    )
+                  else
+                    GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: visibleBrands.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 11,
+                        crossAxisSpacing: 11,
+                        childAspectRatio: 1.18,
+                      ),
+                      itemBuilder: (context, index) {
+                        final item = visibleBrands[index];
+                        final name = item['name']?.toString() ?? '';
+                        final aliases = (item['aliases'] as List? ?? []);
+                        final latinAlias = aliases.cast<String?>().firstWhere(
+                          (x) => x != null && RegExp(r'[A-Za-z]').hasMatch(x),
+                          orElse: () => null,
+                        );
+                        final cardName = latinAlias == null
+                            ? name
+                            : '$latinAlias $name';
+                        return _BrandLogoCard(
+                          brand: cardName,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => _BrandModelsScreen(brand: cardName),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ] else if (_isErrorPage) ...[
+                  _SectionHeading(
+                      title: 'نتایج کد خطا (${errors.length})',
+                      action: 'بانک آفلاین'),
+                  const SizedBox(height: 9),
+                  if (errors.isEmpty)
+                    const _NoticeCard(
+                      title: 'نتیجه‌ای پیدا نشد',
+                      detail: 'کد، نام برند یا بخشی از شرح خطا را جستجو کنید.',
+                      icon: Icons.search_off_rounded,
+                    )
+                  else
+                    for (final entry in errors)
+                      Card(
+                        color: panel,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          side: BorderSide(color: line),
+                        ),
+                        child: ListTile(
+                          onTap: () => _showErrorDetails(entry),
+                          title: Text(
+                            '${entry['code'] ?? ''}  •  ${entry['brand'] ?? ''}',
+                            style: TextStyle(
+                                color: champagne,
+                                fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(
+                              '${entry['summary'] ?? ''}\n${_statusLabel(entry['status']?.toString() ?? '')}',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          trailing:
+                              Icon(Icons.chevron_left, color: champagne),
+                        ),
+                      ),
+                ] else ...[
+                  _SectionHeading(
+                      title: 'مطالب فنی (${guides.length})',
+                      action: 'بانک آفلاین'),
+                  const SizedBox(height: 9),
+                  if (guides.isEmpty)
+                    const _NoticeCard(
+                      title: 'مطلبی پیدا نشد',
+                      detail: 'عبارت جستجو را تغییر دهید یا بخش دیگری را انتخاب کنید.',
+                      icon: Icons.search_off_rounded,
+                    )
+                  else
+                    for (final guide in guides)
+                      Card(
+                        color: panel,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          side: BorderSide(color: line),
+                        ),
+                        child: ListTile(
+                          onTap: () => _showGuideDetails(guide),
+                          title: Text(guide['title']?.toString() ?? '',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold)),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(
+                              '${guide['summary'] ?? ''}\n${guide['category'] ?? ''} • ${_statusLabel(guide['status']?.toString() ?? '')}',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          trailing:
+                              Icon(Icons.chevron_left, color: champagne),
+                        ),
+                      ),
+                ],
+                const SizedBox(height: 15),
+                const _SafetyNote(),
+              ],
+            );
+          },
         ),
       ),
     );
