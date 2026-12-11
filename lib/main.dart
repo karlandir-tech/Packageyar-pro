@@ -25,12 +25,9 @@ class PackageYarData {
   static Future<Map<String, dynamic>>? _errors;
   static Future<Map<String, dynamic>>? _brands;
   static Future<Map<String, dynamic>>? _guides;
+  static Future<Map<String, dynamic>>? _sourceOnly;
 
-  static Future<Map<String, dynamic>> errors() => _errors ??= _read('assets/database/error_codes.fa.json').catchError((Object error) {
-    // Do not permanently cache a transient asset-loading failure.
-    _errors = null;
-    throw error;
-  });
+  static Future<Map<String, dynamic>> errors() => sourceOnly();
   static Future<Map<String, dynamic>> brands() => _brands ??= _read('assets/database/brands_models.fa.json').catchError((Object error) {
     _brands = null;
     throw error;
@@ -39,12 +36,17 @@ class PackageYarData {
     _guides = null;
     throw error;
   });
+  static Future<Map<String, dynamic>> sourceOnly() => _sourceOnly ??= _read('assets/database/error_codes.sources_only.fa.json').catchError((Object error) {
+    _sourceOnly = null;
+    throw error;
+  });
 
   @visibleForTesting
   static void resetCacheForTests() {
     _errors = null;
     _brands = null;
     _guides = null;
+    _sourceOnly = null;
   }
 
   static Future<Map<String, dynamic>> _read(String path) async {
@@ -52,10 +54,146 @@ class PackageYarData {
     return jsonDecode(raw) as Map<String, dynamic>;
   }
 
+  static String _canonicalBrandKey(Object? value) {
+    var text = normalizeSearchText(value);
+    // When a Persian brand name exists, ignore the optional Latin transliteration
+    // so the same manufacturer in the two APKs is treated as one brand.
+    if (RegExp(r'[\u0600-\u06FF]').hasMatch(text)) {
+      text = text.replaceAll(RegExp(r'[a-z0-9]+'), ' ');
+    }
+    return text.replaceAll(RegExp(r'[^\u0600-\u06FFa-z0-9]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  static String _cleanSourceText(Object? value) => (value ?? '').toString()
+      .replaceAll('\u00a0', ' ')
+      .replaceAll('\r\n', '\n')
+      .replaceAll('\r', '\n')
+      .replaceAll(RegExp(r'[ \t]+'), ' ')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
+
   static Future<List<Map<String, dynamic>>> errorEntries() async {
-    final data = await errors();
-    final rows = data['entries'] as List? ?? const [];
-    return rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    final data = await sourceOnly();
+    final trouble = data['troubleshooting_apk'] as Map? ?? const {};
+    final troubleRows = trouble['records'] as List? ?? const [];
+    final board = data['board_package_apk'] as Map? ?? const {};
+    final boardRows = board['error_records'] as List? ?? const [];
+    final grouped = <String, Map<String, dynamic>>{};
+
+    void addRecord(Map<String, dynamic> row, String sourceName) {
+      final brand = (row['brand'] ?? '').toString().trim();
+      final model = (row['model'] ?? row['family'] ?? '').toString().trim();
+      final code = (row['code'] ?? '').toString().trim();
+      final description = _cleanSourceText(row['description'] ?? row['summary']);
+      if (brand.isEmpty || code.isEmpty) return;
+      final key = '${_canonicalBrandKey(brand)}|${normalizeSearchText(model)}|${normalizeSearchText(code)}';
+      final variant = <String, dynamic>{
+        'source': sourceName,
+        'description': description,
+        'source_page_refs': row['source_page_refs'] ?? (row['source_section_index'] == null ? const [] : ['section_${row['source_section_index']}']),
+      };
+      final existing = grouped[key];
+      if (existing == null) {
+        grouped[key] = <String, dynamic>{
+          'brand': brand, 'code': code, 'family': model,
+          'compatible_models': model.isEmpty ? <String>[] : [model],
+          'summary': description.isEmpty ? 'در فایل منبع برای این کد شرح متنی ثبت نشده است.' : description,
+          'description': description, 'source': sourceName,
+          'source_variants': <Map<String, dynamic>>[variant],
+          'status': 'needs_review',
+          'technical_status': 'استخراج مستقیم از دو APK؛ تطبیق فنی مستقل انجام نشده است.',
+          'editorial_status': 'فقط پاک‌سازی فاصله‌ها و شکست خطوط؛ معنی فنی متن تغییر داده نشده است.',
+        };
+        return;
+      }
+      final variants = existing['source_variants'] as List<Map<String, dynamic>>;
+      if (!variants.any((v) => v['source'] == sourceName && v['description'] == description)) variants.add(variant);
+      final sources = (existing['source'] ?? '').toString().split(' + ');
+      if (!sources.contains(sourceName)) existing['source'] = [...sources, sourceName].join(' + ');
+      // Keep the most informative source text as the primary display, while
+      // retaining every distinct source wording in source_variants.
+      if (description.length > (existing['description'] ?? '').toString().length) {
+        existing['description'] = description;
+        existing['summary'] = description;
+        existing['brand'] = brand;
+      }
+    }
+
+    for (final value in troubleRows.whereType<Map>()) {
+      addRecord(Map<String, dynamic>.from(value), 'عیب‌یابی پکیج');
+    }
+    for (final value in boardRows.whereType<Map>()) {
+      addRecord(Map<String, dynamic>.from(value), 'برد پکیج');
+    }
+    final result = grouped.values.toList();
+    result.sort((a, b) {
+      final brandOrder = _canonicalBrandKey(a['brand']).compareTo(_canonicalBrandKey(b['brand']));
+      if (brandOrder != 0) return brandOrder;
+      final modelOrder = normalizeSearchText(a['family']).compareTo(normalizeSearchText(b['family']));
+      if (modelOrder != 0) return modelOrder;
+      return normalizeSearchText(a['code']).compareTo(normalizeSearchText(b['code']));
+    });
+    return result;
+  }
+
+  static Future<List<Map<String, dynamic>>> sourceModelsForBrand(String brand) async {
+    final rows = await errorEntries();
+    final matches = rows.where((e) => _canonicalBrandKey(e['brand']) == _canonicalBrandKey(brand)).toList();
+    final models = <String>{};
+    var unassignedCount = 0;
+    for (final row in matches) {
+      final model = (row['family'] ?? '').toString().trim();
+      if (model.isNotEmpty) { models.add(model); } else { unassignedCount++; }
+    }
+    final result = models.map((model) => <String, dynamic>{'name': model, 'filter_key': model, 'record_count': matches.where((e) => e['family'] == model).length}).toList();
+    if (unassignedCount > 0) result.add({'name': 'مدل در منبع مشخص نشده • کدهای عمومی برند', 'filter_key': '__unassigned__', 'record_count': unassignedCount});
+    return result..sort((a,b) => (a['name'] as String).compareTo(b['name'] as String));
+  }
+
+  static Future<List<Map<String, dynamic>>> sourceErrorsForModel(String brand, String model) async {
+    final rows = await errorEntries();
+    final b = _canonicalBrandKey(brand), m = normalizeSearchText(model);
+    return rows.where((e) {
+      final eb = _canonicalBrandKey(e['brand']);
+      final modelMatches = model == '__unassigned__' ? normalizeSearchText(e['family']).isEmpty : normalizeSearchText(e['family']) == m;
+      return eb == b && modelMatches;
+    }).toList();
+  }
+
+  static Future<List<Map<String, dynamic>>> boardRepairArticles(String brand) async {
+    final data = await sourceOnly();
+    final board = data['board_package_apk'] as Map? ?? const {};
+    final rows = board['repair_articles'] as List? ?? const [];
+    final needle = normalizeSearchText(brand);
+    return rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((row) {
+      final title = normalizeSearchText(row['title']);
+      final category = normalizeSearchText(row['category']);
+      if (category.contains('عیوب شایع')) return title == needle || title.contains(needle) || needle.contains(title);
+      const useful = ['عیب یابی دستگاه', 'توصیه های ایمنی', 'شیرگاز', 'فلومتر', 'پمپ سیرکولاسیون', 'فن الکتریکی', 'ان تی سی', 'محرک شیر سراهی', 'ریگلاژ پکیج', 'شستشوی مدار'];
+      return useful.contains(title);
+    }).toList();
+  }
+
+  static Future<Map<String, dynamic>?> boardSectionForBrand(String brand) async {
+    final data = await sourceOnly();
+    final board = data['board_package_apk'] as Map? ?? const {};
+    final rows = board['sections'] as List? ?? const [];
+    final needle = normalizeSearchText(brand);
+    for (final value in rows.whereType<Map>()) {
+      final row = Map<String, dynamic>.from(value);
+      final candidate = normalizeSearchText(row['brand']);
+      if (candidate == needle || candidate.contains(needle) || needle.contains(candidate)) {
+        final errorRows = (board['error_records'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => normalizeSearchText(e['brand']) == candidate).map((e) => <String, dynamic>{
+          'brand': e['brand'], 'code': e['code'], 'family': e['model'],
+          'compatible_models': (e['model'] ?? '').toString().isEmpty ? <String>[] : [e['model']],
+          'summary': e['description'], 'description': e['description'], 'source': e['source'],
+          'status': 'needs_review', 'technical_status': 'استخراج از APK برد پکیج؛ تأیید فنی مستقل نشده است.',
+        }).toList();
+        row['error_records'] = errorRows;
+        return row;
+      }
+    }
+    return null;
   }
 
   static Future<List<Map<String, dynamic>>> unresolvedErrorEntries() async {
@@ -71,9 +209,21 @@ class PackageYarData {
   }
 
   static Future<List<Map<String, dynamic>>> guideEntries() async {
-    final data = await guides();
-    final rows = data['guides'] as List? ?? const [];
-    return rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    final data = await sourceOnly();
+    final board = data['board_package_apk'] as Map? ?? const {};
+    final rows = board['repair_articles'] as List? ?? const [];
+    return rows.whereType<Map>().map((e) {
+      final row = Map<String, dynamic>.from(e);
+      final description = (row['description'] ?? '').toString();
+      return <String, dynamic>{
+        'id': 'board-${row['source_template']}-${row['source_section_index']}',
+        'brand': row['category'] == 'عیوب شایع و تعمیر برد' ? row['title'] : 'عمومی',
+        'title': row['title'], 'category': row['category'], 'summary': description.length > 320 ? '${description.substring(0, 320)}…' : description,
+        'symptoms': <String>[], 'models': <String>[], 'diagnostic_steps': <String>[],
+        'repair_guidance': description, 'safety': '', 'source': row['source'],
+        'status': 'source_extracted', 'source_template': row['source_template'],
+      };
+    }).toList();
   }
 
   static bool matchesGuide(Map<String, dynamic> item, String query) {
@@ -751,11 +901,16 @@ class _ErrorRecordCard extends StatelessWidget {
         if ((item['family'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(item['family'].toString(), style: TextStyle(color: softText, fontSize: 10))),
         if ((item['led_green'] ?? item['led_red'] ?? item['lock_state']) != null) Padding(padding: const EdgeInsets.only(top: 7), child: Text('چراغ سبز: ${item['led_green'] ?? '—'}  |  چراغ قرمز: ${item['led_red'] ?? '—'}  |  وضعیت: ${item['lock_state'] ?? '—'}', style: TextStyle(color: softText, fontSize: 10, height: 1.6))),
         const SizedBox(height: 9), Text((item['summary'] ?? '').toString(), style: const TextStyle(color: errorAccent, fontSize: 12, height: 1.8, fontWeight: FontWeight.w600)),
+        _ComponentReferenceGallery(item: item),
         if (models.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('مدل‌های مرجع: $models', style: TextStyle(color: softText, fontSize: 10))),
         if (causes.isNotEmpty) ...[const SizedBox(height: 10), const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in causes) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: const TextStyle(color: errorAccent, fontSize: 11, height: 1.6)))],
         if (checks.isNotEmpty) ...[const SizedBox(height: 10), const Text('بررسی‌های اولیه', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in checks) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: const TextStyle(fontSize: 11, height: 1.5)))],
         if ((item['safety'] ?? '').toString().isNotEmpty) Container(width: double.infinity, margin: const EdgeInsets.only(top: 11), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFF9B3D3D).withValues(alpha: .12), borderRadius: BorderRadius.circular(11)), child: Text('هشدار ایمنی: ${item['safety']}', style: const TextStyle(color: Color(0xFFE7A4A4), fontSize: 10, height: 1.7))),
         if (((item['source_title'] ?? item['source']) ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('منبع: ${item['source_title'] ?? item['source']} • ${item['source_page'] ?? ''}', style: TextStyle(color: softText, fontSize: 9, height: 1.6))),
+        if ((item['source_variants'] as List? ?? const []).length > 1) Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text('این کد در هر دو منبع ثبت شده؛ متن کامل‌تر نمایش داده شده و نسخه‌های دیگر نیز حفظ شده‌اند.', style: TextStyle(color: softText, fontSize: 9, height: 1.6)),
+        ),
         if ((item['solution'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 9), child: Text('اقدام پیشنهادی: ${item['solution']}', style: const TextStyle(color: errorAccent, fontSize: 11, height: 1.8))),
         if (community) Padding(
           padding: const EdgeInsets.only(top: 9),
@@ -766,6 +921,122 @@ class _ErrorRecordCard extends StatelessWidget {
             style: OutlinedButton.styleFrom(foregroundColor: errorAccent, side: BorderSide(color: errorAccent.withValues(alpha: .5)), visualDensity: VisualDensity.compact, textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
           )),
         ),
+      ]),
+    );
+  }
+}
+
+
+Widget _emptyComponentPhoto(String view) => Container(
+  width: double.infinity,
+  color: panel,
+  padding: const EdgeInsets.all(5),
+  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+    Icon(Icons.add_photo_alternate_outlined, color: champagne.withValues(alpha: .75), size: 25),
+    const SizedBox(height: 6),
+    Text(view, style: TextStyle(color: softText, fontSize: 9)),
+    const SizedBox(height: 3),
+    const Text('تصویر در آینده', style: TextStyle(color: errorAccent, fontSize: 8)),
+  ]),
+);
+
+/// Component photo slots are intentionally present before real photographs are supplied.
+/// Add verified images under assets/components/<component-id>/<view>.jpg and update
+/// the asset map below; never substitute a generic photo for a model-specific part.
+class _ComponentReferenceGallery extends StatelessWidget {
+  final Map<String, dynamic> item;
+  const _ComponentReferenceGallery({required this.item});
+
+  static const Map<String, List<String>> _aliases = {
+    'flow_switch': ['فلوسوئیچ', 'فلوسوییچ', 'فلومتر', 'فلومتر آب', 'سنسور جریان آب', 'فلوسوئیچ آب'],
+    'pump': ['پمپ', 'پمپ سیرکول', 'پمپ سیرکولاسیون', 'پمپ آب'],
+    'fan': ['فن', 'موتور فن', 'فن دودکش', 'فن تخلیه'],
+    'gas_valve': ['شیر گاز', 'والو گاز', 'بوبین گاز', 'استپ موتور گاز'],
+    'ntc_sensor': ['ntc', 'ان تی سی', 'سنسور ntc', 'سنسور دما', 'ترمیستور'],
+    'heat_exchanger': ['مبدل', 'مبدل حرارتی', 'مبدل اصلی', 'مبدل ثانویه'],
+    'expansion_vessel': ['منبع انبساط', 'منبع تحت فشار', 'دیافراگم منبع'],
+    'pcb': ['برد', 'برد الکترونیک', 'برد کنترل', 'برد اصلی', 'برد پکیج'],
+    'ignition_electrode': ['الکترود', 'جرقه زن', 'جرقهزن', 'الکترود جرقه'],
+    'flame_sensor': ['یون', 'یونایز', 'آیونایز', 'سنسور شعله', 'الکترود تشخیص شعله'],
+    'pressure_sensor': ['پرشر', 'پرشر سوئیچ', 'پرشرسوئیچ', 'سنسور فشار'],
+    'air_pressure_switch': ['پرشر هوا', 'پرشر دود', 'سوئیچ فشار هوا'],
+    'safety_thermostat': ['ترموستات حد', 'ترموستات ایمنی', 'کلید حرارتی'],
+    'relief_valve': ['شیر اطمینان', 'سوپاپ اطمینان', 'شیر سه بار'],
+    'three_way_valve': ['شیر سه راهه', 'شیر سه‌راهه', 'موتور شیر سه راهه', 'موتور سه راهه'],
+    'automatic_air_vent': ['هواگیر اتومات', 'ایرونت', 'شیر هواگیری اتومات'],
+    'bypass_valve': ['بای پاس', 'بای‌پس', 'شیر بای پس'],
+    'water_pressure_gauge': ['مانومتر', 'گیج فشار', 'فشارسنج'],
+    'filling_valve': ['شیر پرکن', 'دسته پرکن', 'ولو پرکن'],
+    'filter': ['فیلتر', 'صافی', 'فیلتر برگشت'],
+    'water_flow_sensor': ['سنسور آب', 'فلوسنسور', 'توربین آب'],
+    'burner': ['مشعل', 'برنر', 'صفحه مشعل'],
+    'combustion_chamber': ['محفظه احتراق', 'درب محفظه احتراق'],
+    'electrode_cable': ['کابل جرقه', 'سیم جرقه', 'وایر جرقه'],
+    'transformer': ['ترانس', 'ترانس جرقه', 'ترانسفورمر'],
+    'gas_nozzle': ['ژیگلور', 'نازل گاز', 'اوریفیس'],
+    'drain_valve': ['شیر تخلیه', 'تخلیه آب'],
+    'temperature_sensor': ['سنسور شوفاژ', 'سنسور آبگرم', 'حسگر دما'],
+    'coaxial_flue': ['دودکش', 'فلue', 'کواکسیال'],
+  };
+
+  static const Map<String, String> _names = {
+    'flow_switch': 'فلوسوئیچ / فلومتر', 'pump': 'پمپ سیرکولاسیون', 'fan': 'فن',
+    'gas_valve': 'شیر گاز', 'ntc_sensor': 'سنسور NTC', 'heat_exchanger': 'مبدل حرارتی',
+    'expansion_vessel': 'منبع انبساط', 'pcb': 'برد الکترونیکی',
+    'ignition_electrode': 'الکترود جرقه‌زن', 'flame_sensor': 'الکترود یون / تشخیص شعله',
+    'pressure_sensor': 'پرشر سوئیچ', 'air_pressure_switch': 'پرشر هوا / دود',
+    'safety_thermostat': 'ترموستات حد', 'relief_valve': 'شیر اطمینان',
+    'three_way_valve': 'شیر سه‌راهه', 'automatic_air_vent': 'هواگیر اتوماتیک',
+    'bypass_valve': 'شیر بای‌پس', 'water_pressure_gauge': 'مانومتر',
+    'filling_valve': 'شیر پرکن', 'filter': 'فیلتر و صافی', 'water_flow_sensor': 'سنسور جریان آب',
+    'burner': 'مشعل', 'combustion_chamber': 'محفظه احتراق', 'electrode_cable': 'کابل جرقه',
+    'transformer': 'ترانس جرقه', 'gas_nozzle': 'ژیگلور', 'drain_valve': 'شیر تخلیه',
+    'temperature_sensor': 'سنسور دما', 'coaxial_flue': 'دودکش',
+  };
+
+  static const List<String> _views = ['نمای روبه‌رو', 'نمای پشت', 'نمای بغل', 'سوکت و اتصالات'];
+
+  @override
+  Widget build(BuildContext context) {
+    final source = [
+      item['summary'], item['solution'], item['safety'], item['family'],
+      item['description_original'], ...(item['possible_causes'] as List? ?? const []),
+      ...(item['safe_checks'] as List? ?? const []),
+    ].join(' ').toString().toLowerCase();
+    final matched = _aliases.entries.where((entry) => entry.value.any((alias) => source.contains(alias.toLowerCase()))).map((e) => e.key).toSet().toList();
+    final componentIds = matched.isEmpty ? <String>['__pending__'] : matched;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(color: panel2.withValues(alpha: .55), borderRadius: BorderRadius.circular(13), border: Border.all(color: champagne.withValues(alpha: .24))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [const Icon(Icons.photo_library_outlined, color: champagne, size: 17), const SizedBox(width: 7), const Expanded(child: Text('تصاویر مرجع قطعات مرتبط', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800))), Text(matched.isEmpty ? 'نیازمند شناسایی' : '${matched.length} قطعه', style: TextStyle(color: softText, fontSize: 9))]),
+        const SizedBox(height: 5),
+        Text('برای هر قطعه چهار زاویه در نظر گرفته شده است؛ تصاویر واقعی و تأییدشده به‌تدریج اضافه می‌شوند.', style: TextStyle(color: softText, fontSize: 9, height: 1.6)),
+        const SizedBox(height: 9),
+        for (final id in componentIds) ...[
+          Text(id == '__pending__' ? 'قطعه مرتبط با این ایراد' : (_names[id] ?? id), style: const TextStyle(color: champagne, fontSize: 10, fontWeight: FontWeight.w700)),
+          if (id == '__pending__') Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('پس از تکمیل تشخیص قطعه، تصاویر همان قطعه در همین قسمت نمایش داده می‌شود.', style: TextStyle(color: softText, fontSize: 9))),
+          const SizedBox(height: 7),
+          SizedBox(height: 104, child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _views.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 7),
+            itemBuilder: (context, index) => Container(
+              width: 112,
+              decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(10), border: Border.all(color: line)),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: id == '__pending__'
+                    ? _emptyComponentPhoto(_views[index])
+                    : Image.asset('assets/components/$id/${['front', 'back', 'side', 'connectors'][index]}.jpg', fit: BoxFit.cover,
+                        errorBuilder: (context, error, stack) => _emptyComponentPhoto(_views[index])),
+              ),
+            ),
+          )),
+          const SizedBox(height: 10),
+        ],
       ]),
     );
   }
@@ -1604,42 +1875,160 @@ class _BrandModelsScreen extends StatelessWidget {
   final String brand;
   const _BrandModelsScreen({required this.brand});
 
-  String _plainBrand(String value) => value.replaceAll(RegExp(r'^[A-Z0-9 .()_-]+\s+'), '').trim();
-
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text(_plainBrand(brand).isEmpty ? brand : _plainBrand(brand), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+      appBar: AppBar(title: Text(brand, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: PackageYarData.brandEntries(),
+        future: PackageYarData.sourceModelsForBrand(brand),
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری فهرست مدل‌ها: ${snapshot.error}'));
-          final normalized = _plainBrand(brand).toLowerCase();
-          final matches = snapshot.data!.where((entry) {
-            final name = (entry['name'] ?? '').toString().toLowerCase();
-            return name == normalized || normalized.contains(name) || name.contains(normalized);
-          }).toList();
-          final entry = matches.isEmpty ? null : matches.first;
-          final models = (entry?['models'] as List? ?? const []).map((e) => e.toString()).where((e) => !e.contains('مدل دقیق باید')).toList();
+          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری مدل‌ها: ${snapshot.error}'));
+          final models = snapshot.data ?? const <Map<String, dynamic>>[];
           return ListView(padding: const EdgeInsets.all(18), children: [
             Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)), child: Row(children: [
               Icon(Icons.devices_other_rounded, color: champagne, size: 28), const SizedBox(width: 11),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('مدل‌های ${entry?['name'] ?? _plainBrand(brand)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 5), Text('${models.length} مورد در فهرست فعلی', style: TextStyle(color: softText, fontSize: 10)),
+                Text('مدل‌های دارای کد در دو منبع مرجع', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 5), Text('${models.length} مدل/گروه دارای رکورد کد خطا از برد پکیج و عیب‌یابی پکیج', style: TextStyle(color: softText, fontSize: 10)),
               ])),
             ])),
             const SizedBox(height: 15),
-            if (models.isEmpty) const _NoticeCard(title: 'مدل مستندشده‌ای ثبت نشده', detail: 'برای این برند هنوز مدل قابل استنادی در فایل بانک مدل‌ها وجود ندارد. مدل را از روی پلاک دستگاه ثبت و با دفترچه همان مدل تطبیق دهید.', icon: Icons.info_outline),
-            for (final model in models) Container(margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(13), border: Border.all(color: line)), child: Material(color: Colors.transparent, child: ListTile(dense: true, leading: Icon(Icons.memory_rounded, color: champagne), title: Text(model, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)), subtitle: Text('مدل ثبت‌شده در فهرست اولیه؛ کد خطا فقط با تطبیق نسخه دستگاه معتبر است.', style: TextStyle(color: softText, fontSize: 9))))),
-            if ((entry?['note'] ?? '').toString().isNotEmpty) _NoticeCard(title: 'یادداشت تطبیق', detail: entry!['note'].toString(), icon: Icons.fact_check_outlined),
+            if (models.isEmpty) const _NoticeCard(title: 'مدلی با کد خطای استخراج‌شده پیدا نشد', detail: 'در APK عیب‌یابی پکیج برای این نام برند مدلِ دارای رکورد مستقل پیدا نشد. محتوای برد پکیج را در بخش مرجع برند بررسی کنید.', icon: Icons.info_outline),
+            for (final model in models) Container(
+              margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(13), border: Border.all(color: line)),
+              child: Material(color: Colors.transparent, child: ListTile(
+                dense: true, leading: Icon(Icons.memory_rounded, color: champagne),
+                title: Text(model['name'].toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                subtitle: Text('${model['record_count']} رکورد خطا • مشاهده کدها و شرح عیب‌یابی', style: TextStyle(color: softText, fontSize: 9)),
+                trailing: Icon(Icons.chevron_left_rounded, color: champagne),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _ModelErrorsScreen(brand: brand, model: model['filter_key'].toString()))),
+              )),
+            ),
+            const SizedBox(height: 8),
+            FutureBuilder<Map<String, dynamic>?>(
+              future: PackageYarData.boardSectionForBrand(brand),
+              builder: (context, boardSnapshot) {
+                final row = boardSnapshot.data;
+                if (row == null) return const SizedBox.shrink();
+                return Container(
+                  decoration: BoxDecoration(color: panel2, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
+                  child: ListTile(
+                    leading: Icon(Icons.menu_book_rounded, color: champagne),
+                    title: const Text('مطالب مرجع «برد پکیج»', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    subtitle: Text('محتوای استخراج‌شده از همان برند؛ جدا از فهرست کدهای مدل', style: TextStyle(color: softText, fontSize: 9)),
+                    trailing: Icon(Icons.chevron_left_rounded, color: champagne),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            FutureBuilder<List<Map<String, dynamic>>>(
+              future: PackageYarData.boardRepairArticles(brand),
+              builder: (context, articleSnapshot) {
+                final articles = articleSnapshot.data ?? const <Map<String, dynamic>>[];
+                if (articles.isEmpty) return const SizedBox.shrink();
+                return Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  decoration: BoxDecoration(color: panel2, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
+                  child: ListTile(
+                    leading: Icon(Icons.handyman_rounded, color: champagne),
+                    title: const Text('عیوب شایع و روش‌های تعمیر در برد پکیج', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    subtitle: Text('${articles.length} مطلب استخراج‌شده از منبع', style: TextStyle(color: softText, fontSize: 9)),
+                    trailing: Icon(Icons.chevron_left_rounded, color: champagne),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardArticleListScreen(brand: brand, articles: articles))),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 10), const _SafetyNote(),
+          ]);
+        },
+      ),
+    ),
+  );
+}
+
+class _BoardArticleListScreen extends StatelessWidget {
+  final String brand;
+  final List<Map<String, dynamic>> articles;
+  const _BoardArticleListScreen({required this.brand, required this.articles});
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        const _NoticeCard(title: 'مطالب مرجع برد پکیج', detail: 'متن‌ها از صفحات داخلی APK استخراج شده‌اند. این مطالب راهنمای منبع هستند و به‌جای تطبیق مدل و نسخه برد استفاده نمی‌شوند.', icon: Icons.info_outline),
+        const SizedBox(height: 10),
+        for (final article in articles) Container(
+          margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15), border: Border.all(color: line)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text((article['title'] ?? '').toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFE3C77A))),
+            const SizedBox(height: 8),
+            SelectableText((article['description'] ?? '').toString(), style: const TextStyle(fontSize: 11, height: 1.85)),
+            const SizedBox(height: 6),
+            Text('منبع: برد پکیج • ${(article['source_template'] ?? '').toString()}', style: TextStyle(color: softText, fontSize: 9)),
+          ]),
+        ),
+        const _SafetyNote(),
+      ]),
+    ),
+  );
+}
+
+class _ModelErrorsScreen extends StatelessWidget {
+  final String brand, model;
+  const _ModelErrorsScreen({required this.brand, required this.model});
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(title: Text(model == '__unassigned__' ? '$brand • کدهای عمومی برند' : '$brand • $model', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: PackageYarData.sourceErrorsForModel(brand, model),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری کدها: ${snapshot.error}'));
+          final rows = snapshot.data ?? const <Map<String, dynamic>>[];
+          return ListView(padding: const EdgeInsets.all(16), children: [
+            _SectionHeading(title: model == '__unassigned__' ? 'کدهای عمومی برند؛ مدل در منبع مشخص نشده' : 'کدهای خطای $model', action: '${rows.length} رکورد مستقل'),
             const SizedBox(height: 10),
+            if (rows.isEmpty) const _NoticeCard(title: 'کدی برای این مدل ثبت نشده', detail: 'در فایل عیب‌یابی پکیج رکوردی برای این مدل استخراج نشد؛ از تعمیم کدهای مدل دیگر خودداری کنید.', icon: Icons.info_outline),
+            for (final row in rows) _ErrorRecordCard(item: row),
             const _SafetyNote(),
           ]);
         },
       ),
+    ),
+  );
+}
+
+class _BoardBrandReferenceScreen extends StatelessWidget {
+  final String brand;
+  final Map<String, dynamic> section;
+  const _BoardBrandReferenceScreen({required this.brand, required this.section});
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: Scaffold(
+      appBar: AppBar(title: Text('مرجع برد پکیج • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      body: ListView(padding: const EdgeInsets.all(17), children: [
+        const _NoticeCard(title: 'متن استخراج‌شده از APK برد پکیج', detail: 'این بخش متن منبع را حفظ می‌کند. کدهای این متن تا زمانی که مدل دقیق و مرز هر رکورد روشن نباشد، به مدل دیگری نسبت داده نمی‌شوند.', icon: Icons.info_outline),
+        const SizedBox(height: 10),
+        if ((section['error_records'] as List? ?? const []).isNotEmpty) ...[
+          _SectionHeading(title: 'کدهای مستقل استخراج‌شده از برد پکیج', action: '${(section['error_records'] as List).length} کد'),
+          const SizedBox(height: 8),
+          for (final value in (section['error_records'] as List).whereType<Map>()) _ErrorRecordCard(item: Map<String, dynamic>.from(value)),
+          const SizedBox(height: 8),
+        ],
+        Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
+          child: SelectableText((section['description'] ?? '').toString(), style: const TextStyle(fontSize: 12, height: 1.9))),
+        const SizedBox(height: 10), const _SafetyNote(),
+      ]),
     ),
   );
 }

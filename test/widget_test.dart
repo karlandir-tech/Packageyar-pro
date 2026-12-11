@@ -25,33 +25,25 @@ void main() {
 
   test('offline error database is bundled and readable', () async {
     final entries = await PackageYarData.errorEntries();
-    expect(entries.length, 1747);
-    expect(entries.any((entry) => entry['brand'] == 'ایران رادیاتور' && entry['code'] == 'E10'), isTrue);
+    expect(entries.length, 3621);
+    expect(entries.any((entry) => entry['brand'].toString().contains('ایران رادیاتور') && entry['code'] == 'E10'), isTrue);
   });
 
   test('extracted source records are searchable but never marked verified', () async {
     final entries = await PackageYarData.errorEntries();
     final extracted = entries.where((e) => e['status'] == 'needs_review').toList();
-    expect(extracted.length, 638);
+    expect(extracted.length, 3621);
     expect(extracted.every((e) => (e['source'] ?? e['source_url'] ?? '').toString().isNotEmpty), isTrue);
-    expect(extracted.where((e) => (e['safe_checks'] as List).isEmpty).length, 604);
+    expect(extracted.every((e) => e['status'] == 'needs_review'), isTrue);
   });
 
-  test('Botan records are split between manufacturer manuals and disclosed community references', () async {
+  test('two selected APK sources are preserved with explicit source labels', () async {
     final entries = await PackageYarData.errorEntries();
-    final botan = entries.where((e) => e['brand'] == 'بوتان').toList();
-    expect(botan.length, 144);
-    expect(botan.where((e) => e['status'] == 'verified_from_official_manual').length, 34);
-    expect(botan.where((e) => e['status'] == 'community_reference').length, 110);
-    expect(botan.any((e) => e['status'] == 'needs_review'), isFalse);
-    expect(botan.where((e) => e['status'] == 'community_reference').every((e) => (e['provenance_note'] ?? '').toString().isNotEmpty), isTrue);
-  });
-
-  test('unresolved source records are preserved separately', () async {
-    final unresolved = await PackageYarData.unresolvedErrorEntries();
-    expect(unresolved.length, 72);
-    expect(unresolved.every((e) => e['status'] == 'needs_review'), isTrue);
-    expect(unresolved.every((e) => (e['reason'] ?? '').toString().isNotEmpty), isTrue);
+    expect(entries.length, 3621);
+    expect(entries.every((e) => (e['source'] ?? '').toString().isNotEmpty), isTrue);
+    expect(entries.every((e) => e['status'] == 'needs_review'), isTrue);
+    expect(entries.any((e) => e['source'] == 'برد پکیج (APK)'), isTrue);
+    expect(entries.any((e) => e['source'] == 'عیب‌یابی پکیج (APK)'), isTrue);
   });
 
   test('search normalizes Persian digits and Arabic keyboard variants', () {
@@ -72,22 +64,28 @@ void main() {
 
   test('repair guides database is bundled, readable and searchable', () async {
     final guides = await PackageYarData.guideEntries();
-    expect(guides.length, 257);
-    expect(guides.take(16).every((guide) => (guide['safety'] ?? '').toString().isNotEmpty), isTrue);
+    expect(guides.length, 55);
+    expect(guides.every((guide) => guide['source'] == 'برد پکیج (APK)'), isTrue);
     expect(guides.any((guide) => PackageYarData.matchesGuide(guide, 'ایمنی')), isTrue);
   });
 
-  test('all three active offline databases load together', () async {
-    final errors = await PackageYarData.errorEntries();
-    final brands = await PackageYarData.brandEntries();
-    final guides = await PackageYarData.guideEntries();
-    expect(errors.length, 1747);
-    expect(brands.length, 52);
-    expect(guides.length, 257);
-    expect(guides.every((g) => (g['source'] ?? '').toString().isNotEmpty), isTrue);
-    expect(guides.take(16).every((g) => (g['diagnostic_steps'] as List?)?.isNotEmpty == true), isTrue);
-    expect(guides.skip(16).every((g) => (g['repair_guidance'] ?? '').toString().isNotEmpty), isTrue);
-    expect(guides.map((g) => g['status']).toSet(), containsAll({'verified', 'source_extracted', 'needs_review'}));
+  test('source-only database exposes model-linked records and board articles', () async {
+    final botanModels = await PackageYarData.sourceModelsForBrand('بوتان');
+    expect(botanModels.isNotEmpty, isTrue);
+    final firstModel = botanModels.first['name'].toString();
+    final errors = await PackageYarData.sourceErrorsForModel('بوتان', firstModel);
+    expect(errors.isNotEmpty, isTrue);
+    final board = await PackageYarData.boardSectionForBrand('بوتان');
+    expect(board, isNotNull);
+    expect((board!['error_records'] as List).isNotEmpty, isTrue);
+    final lorchBoard = await PackageYarData.boardSectionForBrand('لورچ');
+    expect((lorchBoard!['error_records'] as List).length, 24);
+    final lorchGroups = await PackageYarData.sourceModelsForBrand('لورچ');
+    expect(lorchGroups.any((m) => m['filter_key'] == '__unassigned__'), isTrue);
+    final lorchUnassigned = await PackageYarData.sourceErrorsForModel('لورچ', '__unassigned__');
+    expect(lorchUnassigned.length, 47);
+    final articles = await PackageYarData.boardRepairArticles('بوتان');
+    expect(articles.isNotEmpty, isTrue);
   });
 
   test('unverified missing brand logo uses the text fallback rather than a broken asset', () async {
