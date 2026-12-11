@@ -6,6 +6,7 @@ on:
     branches: [ "flutter-rebuild" ]
     paths:
       - "lib/**"
+      - "test/**"
       - "assets/database/**"
       - "pubspec.yaml"
       - ".github/workflows/flutter-apk.yml"
