@@ -3,7 +3,7 @@
   "language": "fa",
   "database_name": "PackageYar PRO Brand and Model Index",
   "brand_count": 105,
-  "model_count": 113,
+  "model_count": 116,
   "brands": [
     {
       "name": "ASL",
@@ -354,14 +354,20 @@
         "نوا بنسره Nuova Benessere",
         "BN324i",
         "Calda Riello",
-        "Optima, Calda venezia, Alta"
+        "Optima, Calda venezia, Alta",
+        "بیتا سیلد Bita 22/24/26 Sealed",
+        "پرلا پرو RSi 24/28/32/42",
+        "پارما دیجیتال RSi 22/24/28"
       ],
       "aliases": [
         "بوتان BUTAN"
       ],
       "sources": [
         "عیب یابی پکیج(کدهای خطا) (2).apk",
-        "برد پکیج.apk؛ فهرست کدهای خطا"
+        "برد پکیج.apk؛ فهرست کدهای خطا",
+        "دفترچه نصب و راهنمای پرلا پرو RSi؛ نسخه منتشرشده از فایل رسمی گروه صنعتی بوتان",
+        "دفترچه نصب و راهنمای پارما دیجیتال RSi؛ نسخه منتشرشده از فایل رسمی گروه صنعتی بوتان",
+        "دفترچه نصب و راهنمای بیتا سیلد؛ نسخه منتشرشده از فایل رسمی گروه صنعتی بوتان"
       ]
     },
     {
