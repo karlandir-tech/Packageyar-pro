@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'data/packageyar_database.dart';
 
 void main() => runApp(const PackageYarApp());
 
@@ -518,7 +519,63 @@ class ErrorSearchScreen extends StatefulWidget {
 
 class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
   final controller = TextEditingController();
+  late final Future<PackageYarDatabase> _databaseFuture;
   String category = 'همه';
+
+  @override
+  void initState() {
+    super.initState();
+    _databaseFuture = PackageYarDatabase.load();
+  }
+
+  void _showErrorDetails(Map<String, dynamic> entry) {
+    final causes = (entry['possible_causes'] as List? ?? []).join('، ');
+    final checks = (entry['safe_checks'] as List? ?? []).join('\n• ');
+    final technician = (entry['technician_checks'] as List? ?? []).join('\n• ');
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('${entry['brand'] ?? ''} - ${entry['code'] ?? ''}'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(entry['summary']?.toString() ?? ''),
+              if (causes.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(causes),
+              ],
+              if (checks.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('بررسی‌های ایمن', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text('• $checks'),
+              ],
+              if (technician.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('بررسی تکنسین', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text('• $technician'),
+              ],
+              if ((entry['safety'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('نکته ایمنی', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(entry['safety'].toString()),
+              ],
+              if ((entry['source_title'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text('منبع: ${entry['source_title']}'),
+                if ((entry['source_page'] ?? '').toString().isNotEmpty)
+                  Text(entry['source_page'].toString()),
+                Text('وضعیت: ${entry['status'] ?? 'نامشخص'}'),
+              ],
+            ],
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('بستن'))],
+      ),
+    );
+  }
   final stt.SpeechToText _voiceSearch = stt.SpeechToText();
   bool _voiceSearchListening = false;
   final categories = ['همه', ...packageBrands];
@@ -587,18 +644,58 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
           },
         ),
       ),
-      Expanded(child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 76, height: 76, decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(24)), child: Icon(Icons.manage_search_rounded, color: champagne, size: 38)),
-            const SizedBox(height: 17),
-            Text('بانک کدهای خطا آماده بارگذاری است', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-            const SizedBox(height: 7),
-            Text('در این مرحله فقط ساختار جستجو طراحی شده است. پس از ورود داده‌های تأییدشده، نتیجه‌ها بر اساس برند و مدل نمایش داده می‌شوند.', textAlign: TextAlign.center, style: TextStyle(color: softText, fontSize: 11, height: 1.8)),
-          ]),
+      Expanded(
+        child: FutureBuilder<PackageYarDatabase>(
+          future: _databaseFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return Center(child: Text('بارگذاری بانک اطلاعاتی ناموفق بود: ${snapshot.error ?? ''}'));
+            }
+            final results = snapshot.data!.searchErrors(query: controller.text, brand: category);
+            if (results.isEmpty) {
+              return Center(child: Text(controller.text.trim().isEmpty
+                  ? 'برای نمایش کدها، یک برند انتخاب کنید یا کد خطا را جستجو کنید.'
+                  : 'موردی در بانک اطلاعاتی برای این جستجو پیدا نشد.',
+                textAlign: TextAlign.center, style: TextStyle(color: softText)));
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+              itemCount: results.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 9),
+              itemBuilder: (context, index) {
+                final entry = results[index];
+                final models = (entry['models'] as List? ?? []).join('، ');
+                return Card(
+                  color: panel,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    side: BorderSide(color: line),
+                  ),
+                  child: ListTile(
+                    onTap: () => _showErrorDetails(entry),
+                    title: Text('${entry['code'] ?? ''}  •  ${entry['brand'] ?? ''}',
+                      style: TextStyle(color: champagne, fontWeight: FontWeight.bold)),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(entry['summary']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
+                        if (models.isNotEmpty) Text('مدل: $models',
+                          style: TextStyle(color: softText, fontSize: 10)),
+                        Text('وضعیت منبع: ${entry['status'] ?? 'نامشخص'}',
+                          style: TextStyle(color: softText, fontSize: 10)),
+                      ]),
+                    ),
+                    trailing: Icon(Icons.chevron_left, color: champagne),
+                  ),
+                );
+              },
+            );
+          },
         ),
-      )),
+      ),
     ]),
   );
 }
@@ -1217,10 +1314,47 @@ class _BrandModelsScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 18),
-        const _NoticeCard(
-          title: 'بانک مدل‌ها در انتظار ورود اطلاعات',
-          detail: 'نام مدل‌ها، ظرفیت‌ها و نسخه‌های برد را از فایل‌های شما استخراج و پس از تطبیق منبع در این صفحه ثبت می‌کنیم.',
-          icon: Icons.add_to_photos_outlined,
+        FutureBuilder<PackageYarDatabase>(
+          future: PackageYarDatabase.load(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError || !snapshot.hasData) {
+              return const _NoticeCard(
+                title: 'خطا در بارگذاری بانک مدل‌ها',
+                detail: 'فایل اطلاعات مدل‌ها بارگذاری نشد.',
+                icon: Icons.error_outline,
+              );
+            }
+            final models = snapshot.data!.modelsForBrand(brand);
+            if (models.isEmpty) {
+              return const _NoticeCard(
+                title: 'مدل تأییدشده‌ای ثبت نشده است',
+                detail: 'برای این برند هنوز فهرست مدل قابل استناد در بانک موجود نیست.',
+                icon: Icons.info_outline,
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('مدل‌های ثبت‌شده (${models.length})',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
+                ...models.map((model) => Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: line)),
+                  child: Row(children: [
+                    Icon(Icons.device_hub_outlined, color: champagne, size: 19),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(model, style: const TextStyle(fontSize: 12))),
+                  ]),
+                )),
+              ],
+            );
+          },
         ),
       ]),
     ),
