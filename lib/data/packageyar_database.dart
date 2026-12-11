@@ -59,11 +59,10 @@ class PackageYarDatabase {
   }) {
     final q = _normalize(query);
     return errors.where((entry) {
-      // Do not surface records explicitly marked as conflicting/ambiguous.
-      // They remain in the bundled database for editorial review, but must not
-      // be presented as diagnostic answers to technicians.
-      // Community-source Butane rows are intentionally searchable. Their distinct
-      // source status and warning presentation are rendered by the UI.
+      // Community-source Butane records remain searchable with an explicit
+      // warning label and source-disclosure panel. Records with the legacy
+      // needs_review status are still hidden; conflict-marked community records
+      // are visible only as comparison references, not official diagnoses.
       if (entry['status'] == 'needs_review') return false;
       final entryBrand = (entry['brand'] ?? '').toString();
       if (brand != 'همه' && !_sameBrand(entryBrand, brand)) return false;
