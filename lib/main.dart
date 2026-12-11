@@ -602,6 +602,18 @@ void _showCommunitySourceInfo(
                     height: 1.8,
                     fontSize: 13),
               ),
+              if ((entry['community_conflict_reason'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  entry['community_conflict_reason'].toString(),
+                  style: TextStyle(
+                    color: _communityWarningColor(),
+                    fontWeight: FontWeight.w700,
+                    height: 1.7,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
               if ((entry['source_title'] ?? '').toString().isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text('منبع استخراج: ${entry['source_title']}',
@@ -654,7 +666,7 @@ Widget _communitySourceButton(
           size: 16, color: _communityWarningColor()),
       label: Text(
         conflict
-            ? 'منبع غیررسمی؛ تعارض در مدل'
+            ? 'منبع غیررسمی؛ اختلاف منابع یا مدل'
             : 'درباره منبع غیررسمی این اطلاعات',
         style: TextStyle(
           color: _communityWarningColor(),
@@ -687,6 +699,11 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
     final causes = (entry['possible_causes'] as List? ?? []).join('، ');
     final checks = (entry['safe_checks'] as List? ?? []).join('\n• ');
     final technician = (entry['technician_checks'] as List? ?? []).join('\n• ');
+    final explanationStyle = TextStyle(
+      color: _isCommunityReference(entry) ? _communityWarningColor() : null,
+      fontWeight: _isCommunityReference(entry) ? FontWeight.w600 : FontWeight.normal,
+      height: 1.65,
+    );
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -714,17 +731,17 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
               if (causes.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold)),
-                Text(causes),
+                Text(causes, style: explanationStyle),
               ],
               if (checks.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('بررسی‌های ایمن', style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('• $checks'),
+                Text('• $checks', style: explanationStyle),
               ],
               if (technician.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('بررسی تکنسین', style: TextStyle(fontWeight: FontWeight.bold)),
-                Text('• $technician'),
+                Text('• $technician', style: explanationStyle),
               ],
               if ((entry['safety'] ?? '').toString().isNotEmpty) ...[
                 const SizedBox(height: 12),
