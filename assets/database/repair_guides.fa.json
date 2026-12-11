@@ -5409,7 +5409,7 @@
       "source": "نقشه انفجاری شوفاژ Perla Pro 24 RSi (NG)، شرکت صنعتی بوتان، کد سند 30000700، بازنگری 2، تاریخ درج‌شده 96.06.04؛ صفحات چاپی 4 تا 17. نسخه مشاهده‌شده در آرشیو توزیع‌کننده قطعات.",
       "source_url": "https://sivantasisat.com/dlmapbhutan/Perla-Pro24Rsi.pdf",
       "source_title": "نقشه انفجاری شوفاژ Perla Pro 24 RSi (NG) – شرکت صنعتی بوتان",
-      "source_page": "5، 7 و 9 (صفحات چاپی)",
+      "source_page": "5، 7، 9، 11، 13، 15 و 17 (صفحات چاپی)",
       "source_organization": "شرکت صنعتی بوتان (عنوان و شناسنامه سند)",
       "status": "source_documented_parts_reference",
       "confidence": "متوسط؛ شناسنامه سند سازنده‌محور است اما نسخه میزبانی‌شده در وب‌سایت ثالث است و دامنه کاربرد آن به Perla Pro 24 RSi (NG) محدود می‌شود.",
@@ -5525,9 +5525,86 @@
           "new_part_code": "15001285",
           "purchase_code": "20004314",
           "printed_page": 9
+        },
+        {
+          "drawing_item": 290,
+          "name": "مجموعه مغزی متحرک شیر پرکن 24i Perla Pro",
+          "new_part_code": "15002982",
+          "purchase_code": "20007927",
+          "printed_page": 11
+        },
+        {
+          "drawing_item": 294,
+          "name": "مجموعه شیر یک‌طرفه مسیر بای‌پس Perla Pro 24i",
+          "new_part_code": "15002976",
+          "purchase_code": "20007926",
+          "printed_page": 11
+        },
+        {
+          "drawing_item": 303,
+          "name": "مجموعه درپوش پمپ Perla Pro 24i",
+          "new_part_code": "15002956",
+          "purchase_code": "20007929",
+          "printed_page": 13
+        },
+        {
+          "drawing_item": 28,
+          "name": "مجموعه مشعل P Perla 24RSi",
+          "new_part_code": "15001548",
+          "purchase_code": "15001548",
+          "printed_page": 17
+        },
+        {
+          "drawing_item": 29,
+          "name": "چندراهه مشعل P Perla 24RSi",
+          "new_part_code": "15001158",
+          "purchase_code": "15001158",
+          "printed_page": 17
+        },
+        {
+          "drawing_item": 34,
+          "name": "شیر گاز SIT 845 جدید KI24 (طبق نقشه Perla Pro 24 RSi)",
+          "new_part_code": "15001527",
+          "purchase_code": "20001870",
+          "printed_page": 17
+        },
+        {
+          "drawing_item": 37,
+          "name": "الکترود جرقه‌زن Perla",
+          "new_part_code": "15001000",
+          "purchase_code": "20005432",
+          "printed_page": 17
+        },
+        {
+          "drawing_item": 44,
+          "name": "مبدل اصلی Perla Pro 24i",
+          "new_part_code": "15001565",
+          "purchase_code": "20005093",
+          "printed_page": 15
+        },
+        {
+          "drawing_item": 49,
+          "name": "فن KIS24 (طبق نقشه Perla Pro 24 RSi)",
+          "new_part_code": "15000465",
+          "purchase_code": "20004255",
+          "printed_page": 15
+        },
+        {
+          "drawing_item": 52,
+          "name": "کلید فشار ایمنی دودکش KIS28 (طبق نقشه Perla Pro 24 RSi)",
+          "new_part_code": "15000437",
+          "purchase_code": "20003749",
+          "printed_page": 15
+        },
+        {
+          "drawing_item": 62,
+          "name": "مجموعه محفظه بسته Perla 24RSi",
+          "new_part_code": "20001294",
+          "purchase_code": "20003428",
+          "printed_page": 15
         }
       ],
-      "parts_reference_note": "کدها عیناً از جدول‌های نقشه انفجاری استخراج شده‌اند. وجود نام‌هایی مانند Verona، Optima، CV424i یا BN324i در عنوان برخی قطعات به معنی سازگاری قطعه با همه مدل‌ها نیست؛ پیش از سفارش، شماره قطعه، ظرفیت، نسخه ساخت و تطبیق با پلاک دستگاه باید توسط تأمین‌کننده/سرویس مجاز کنترل شود. این فهرست گزیده است و جایگزین جدول کامل نقشه نیست."
+      "parts_reference_note": "کدها عیناً از جدول‌های نقشه انفجاری Perla Pro 24 RSi (NG)، سند 30000700 بازنگری 2 استخراج شده‌اند. این سند برای یک نسخه 24 RSi است و نام بعضی اقلام در جدول به خانواده‌های Verona، Optima، CV424i، BN324i یا KIS اشاره دارد؛ درج آن‌ها در این نقشه به معنی سازگاری عمومی با همه ظرفیت‌ها/نسخه‌ها نیست. پیش از سفارش، شماره قطعه، ظرفیت، نسخه ساخت و شماره سریال باید با کاتالوگ قطعات جاری و تأمین‌کننده مجاز تطبیق داده شود. این فهرست گزیده‌ای از اقلام دارای کد خوانا است، نه جایگزین کل نقشه."
     },
     {
       "id": "butane-parma-digital-rsi-official-diagnostic-guide",
