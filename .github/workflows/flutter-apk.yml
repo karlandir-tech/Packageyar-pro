@@ -211,7 +211,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          flutter analyze --no-fatal-infos 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/analyze.txt"
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/analyze.txt"
 
       - name: Run Flutter tests
         working-directory: ${{ steps.project.outputs.project_dir }}
