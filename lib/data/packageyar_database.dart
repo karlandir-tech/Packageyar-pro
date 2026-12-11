@@ -46,7 +46,7 @@ class PackageYarDatabase {
   }
 
   List<String> modelsForBrand(String brand) {
-    final match = brands.where((item) => item['name'] == brand);
+    final match = brands.where((item) => _sameBrand(item['name']?.toString() ?? '', brand));
     if (match.isEmpty) return const [];
     final models = match.first['models'];
     if (models is! List) return const [];
@@ -58,9 +58,10 @@ class PackageYarDatabase {
     String brand = 'همه',
   }) {
     final q = _normalize(query);
+    if (q.isEmpty && brand == 'همه') return const [];
     return errors.where((entry) {
       final entryBrand = (entry['brand'] ?? '').toString();
-      if (brand != 'همه' && entryBrand != brand) return false;
+      if (brand != 'همه' && !_sameBrand(entryBrand, brand)) return false;
       if (q.isEmpty) return true;
       final fields = <String>[
         entry['code']?.toString() ?? '',
@@ -73,6 +74,23 @@ class PackageYarDatabase {
       ];
       return fields.any((field) => _normalize(field).contains(q));
     }).toList(growable: false);
+  }
+
+  List<Map<String, dynamic>> searchGuides({String query = '', String brand = 'همه'}) {
+    final q = _normalize(query);
+    return guides.where((guide) {
+      final guideBrand = guide['brand']?.toString() ?? '';
+      if (brand != 'همه' && !_sameBrand(guideBrand, brand)) return false;
+      if (q.isEmpty) return true;
+      final text = [guide['title'], guide['summary'], guide['category'], guide['repair_guidance'], ..._stringList(guide['symptoms'])]
+          .map((value) => value?.toString() ?? '').join(' ');
+      return _normalize(text).contains(q);
+    }).toList(growable: false);
+  }
+
+  static bool _sameBrand(String a, String b) {
+    final left = _normalize(a), right = _normalize(b);
+    return left == right || left.startsWith(right) || right.startsWith(left);
   }
 
   static List<String> _stringList(dynamic value) =>
