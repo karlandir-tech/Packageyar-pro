@@ -2,8 +2,8 @@
   "schema_version": 4,
   "language": "fa",
   "database_name": "PackageYar PRO Brand and Model Index",
-  "brand_count": 102,
-  "model_count": 107,
+  "brand_count": 105,
+  "model_count": 113,
   "brands": [
     {
       "name": "ASL",
@@ -39,6 +39,14 @@
       ],
       "sources": [
         "sgp1_compressed.pdf",
+        "برد پکیج.apk؛ فهرست کدهای خطا"
+      ]
+    },
+    {
+      "name": "آ اس ال",
+      "models": [],
+      "aliases": [],
+      "sources": [
         "برد پکیج.apk؛ فهرست کدهای خطا"
       ]
     },
@@ -151,6 +159,14 @@
       ]
     },
     {
+      "name": "اس جی پی",
+      "models": [],
+      "aliases": [],
+      "sources": [
+        "برد پکیج.apk؛ فهرست کدهای خطا"
+      ]
+    },
+    {
       "name": "استانبول",
       "models": [
         "مدل E",
@@ -179,6 +195,14 @@
       ]
     },
     {
+      "name": "ای سی آ",
+      "models": [],
+      "aliases": [],
+      "sources": [
+        "برد پکیج.apk؛ فهرست کدهای خطا"
+      ]
+    },
+    {
       "name": "ایتالترم",
       "models": [],
       "aliases": [],
@@ -200,7 +224,10 @@
         "B فندار و برون فن و مدل اکو",
         "مدلهای K24 FF",
         "مدل بدون فنMX2-24FF",
-        "مدل فن دار MX2-24FF"
+        "مدل فن دار MX2-24FF",
+        "L36 (FF,CF",
+        "مدلهای E,M,B فندار و برون فن و مدل اکو",
+        "مدلهای K24 FF,CF"
       ],
       "aliases": [
         "ایران رادیاتور IRANRADIATOR"
@@ -326,7 +353,8 @@
         "بنسره پرو Benessere pro",
         "نوا بنسره Nuova Benessere",
         "BN324i",
-        "Calda Riello"
+        "Calda Riello",
+        "Optima, Calda venezia, Alta"
       ],
       "aliases": [
         "بوتان BUTAN"
@@ -346,7 +374,8 @@
         "اکسکلوسیو",
         "مدل یورواسمارت",
         "مدل یورولاین",
-        "مدل Class 6000w"
+        "مدل Class 6000w",
+        "مدل های یورومکس،کلاسیک،کلاسیک سیلور،کامفورت,اکسکلوسیو"
       ],
       "aliases": [
         "بوش BOSCH"
@@ -791,7 +820,8 @@
         "مدل( Pioneer (P262- FWFS)",
         "(P302-FW/FS",
         "مدل مکس الیت Max elite",
-        "مدل پرستیژ Prestige"
+        "مدل پرستیژ Prestige",
+        "مدل( Pioneer (P262- FWFS)،(P302-FW/FS"
       ],
       "aliases": [
         "گلدیران GOLDIRAN"
