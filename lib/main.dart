@@ -614,6 +614,17 @@ void _showCommunitySourceInfo(
                   ),
                 ),
               ],
+              if ((entry['community_confidence'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  'میزان اطمینان این مرجع: ${entry['community_confidence']}',
+                  style: TextStyle(
+                    color: _communityWarningColor(),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
               if ((entry['source_title'] ?? '').toString().isNotEmpty) ...[
                 const SizedBox(height: 14),
                 Text('منبع استخراج: ${entry['source_title']}',
