@@ -22,3 +22,8 @@
 ## نکته مهم
 این بسته هنوز به مخزن GitHub کاربر commit یا push نشده و اجرای Actions تأیید نشده است.
 پس از بارگذاری/commit محتویات این بسته در مخزن، اجرای workflow از GitHub لازم است.
+
+
+## v94 CI adjustment
+- `flutter analyze --no-fatal-infos` keeps analyzer errors and warnings fatal while allowing informational lints to be reported without blocking tests/build.
+- GitHub Actions checkout and setup-java updated to v5 to address Node.js 20 / setup-java v4 deprecation notices.
