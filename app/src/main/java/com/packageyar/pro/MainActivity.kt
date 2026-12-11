@@ -305,10 +305,11 @@ class MainActivity : Activity() {
                     }
                     body.addView(resultBox)
                 })
+                body.addView(actionButton("مشاهده اطلاعات جامپرها") { showJumperReferences() })
             }
             "انتخاب برند و مدل پکیج" -> {
                 body.addView(text("برندهای دارای اطلاعات ثبت‌شده", 16, ink, true))
-                val entries = loadErrorEntries()
+                val entries = loadErrorEntries().filter { it.optString("provenance_type") != "jumper_reference" }
                 val brands = loadBrandCatalog()
                 if (brands.isEmpty()) {
                     body.addView(warning("فهرست برندها بارگذاری نشد؛ فایل brands_models.fa.json را بررسی کنید."))
@@ -593,8 +594,12 @@ class MainActivity : Activity() {
                 val modelName = row.optString(0).trim()
                 val code = row.optString(1).trim()
                 val summary = row.optString(2).trim()
-                // Jumper/configuration notes are technical references, not error codes.
-                if (modelName.contains("جامپر", ignoreCase = true) || code.isBlank() || summary.isBlank()) continue
+                val solution = row.optString(3).trim()
+                val isJumper = modelName.contains("جامپر", ignoreCase = true)
+                // Preserve jumper/configuration records; show them on their own page, not as error codes.
+                if (isJumper) {
+                    if (modelName.isBlank() && code.isBlank() && summary.isBlank() && solution.isBlank()) continue
+                } else if (code.isBlank() || summary.isBlank()) continue
                 // Remove exact duplicate rows while preserving genuinely different notes for the same code.
                 val dedupeKey = listOf(modelName, code, summary)
                     .joinToString("|") { it.lowercase().replace(Regex("\\s+"), "") }
@@ -604,14 +609,14 @@ class MainActivity : Activity() {
                 item.put("compatible_models", org.json.JSONArray().put(modelName))
                 item.put("code", code)
                 item.put("summary", summary)
-                item.put("solution", row.optString(3))
-                item.put("unofficial_details", row.optString(3))
+                item.put("solution", solution)
+                item.put("unofficial_details", solution)
                 item.put("unofficial_source_conflicts", row.optJSONArray(4) ?: org.json.JSONArray())
                 item.put("source", "سه فایل مرجع APK و داده‌های تجربی تعمیرکاران؛ منبع غیراسمی")
-                item.put("source_note", "این رکورد از سه فایل مرجع عیب‌یابی استخراج و از نظر ساختار و تکرار بازبینی شده است. برای همین مدل و کد، سند رسمی سازنده در مجموعه منابع احراز نشده؛ بنابراین این توضیح تجربه/منبع غیراسمی است و تأیید سازنده محسوب نمی‌شود. در صورت ناقص بودن شرح، آن را به تفاوت نسخه برد یا تجربه ثبت‌شده منبع نسبت دهید و پیش از اقدام، مدل و برد را تطبیق دهید.")
-                item.put("safety", safety)
+                item.put("source_note", if (isJumper) "این یادداشت درباره آرایش یا تنظیم جامپر از فایل‌های مرجع و تجربه تعمیرکاران استخراج شده و منبع غیراسمی است؛ تأیید سازنده محسوب نمی‌شود. شماره برد و نسخه دقیق دستگاه را پیش از هر اقدام تطبیق دهید. تغییر جامپر می‌تواند تنظیمات یا عملکرد حفاظتی دستگاه را تغییر دهد؛ بدون نقشه معتبر و صلاحیت فنی هیچ جامپری را جابه‌جا یا اتصال‌کوتاه نکنید." else "این رکورد از سه فایل مرجع عیب‌یابی استخراج و از نظر ساختار و تکرار بازبینی شده است. برای همین مدل و کد، سند رسمی سازنده در مجموعه منابع احراز نشده؛ بنابراین این توضیح تجربه/منبع غیراسمی است و تأیید سازنده محسوب نمی‌شود. در صورت ناقص بودن شرح، آن را به تفاوت نسخه برد یا تجربه ثبت‌شده منبع نسبت دهید و پیش از اقدام، مدل و برد را تطبیق دهید.")
+                item.put("safety", if (isJumper) "تغییر یا پل‌زدن جامپرها بدون نقشه رسمی همان برد ممنوع است؛ حفاظت‌های گاز، شعله، دود و دما را هرگز تغییر ندهید." else safety)
                 item.put("status", "reviewed_unofficial")
-                item.put("provenance_type", "community")
+                item.put("provenance_type", if (isJumper) "jumper_reference" else "community")
                 all.add(item)
             }
         } catch (_: Exception) { }
@@ -626,11 +631,35 @@ class MainActivity : Activity() {
         } catch (_: Exception) { emptyList() }
     }
 
+    private fun showJumperReferences() {
+        root.removeAllViews()
+        root.addView(header("اطلاعات جامپرها", "یادداشت‌های تنظیم و آرایش جامپر بردها", true))
+        val body = column(12)
+        body.addView(infoCard("توجه مهم", "این بخش برای نگهداری اطلاعات جامپرها جدا از فهرست کدهای خطاست. داده‌ها از منابع غیراسمی و تجربه تعمیرکاران استخراج شده‌اند؛ پیش از هر اقدام، شماره و نسخه دقیق برد را با منبع معتبر تطبیق دهید."))
+        val entries = loadErrorEntries().filter { it.optString("provenance_type") == "jumper_reference" }
+        if (entries.isEmpty()) {
+            body.addView(warning("در حال حاضر یادداشت جامپری در بانک اطلاعات پیدا نشد؛ داده‌ها حذف نشده‌اند و پس از بارگذاری منبع نمایش داده می‌شوند."))
+        } else {
+            entries.forEach { item ->
+                val label = item.optString("code").ifBlank { "تنظیم جامپر" }
+                val model = item.optJSONArray("compatible_models")?.optString(0).orEmpty().ifBlank { "برد / مدل نامشخص" }
+                body.addView(infoCard("$model • $label", item.optString("summary")))
+                if (item.optString("solution").isNotBlank()) body.addView(text(item.optString("solution"), 12, ink, false))
+                body.addView(text("منبع: " + item.optString("source"), 10, muted, false))
+                body.addView(actionButton("منبع و توضیحات ایمنی") { showSourceNotes(item) })
+            }
+        }
+        body.addView(warning("جامپر را صرفاً بر اساس شباهت ظاهری یا تجربه یک مدل دیگر جابه‌جا نکنید. هیچ حفاظت ایمنی را پل نزنید."))
+        body.addView(actionButton("بازگشت به کدهای خطا") { showSection("جستجوی کد خطا") })
+        val scroll = ScrollView(this); scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
     private fun showBrandModels(brand: String) {
         root.removeAllViews()
         root.addView(header("مدل‌های " + brand, "انتخاب مدل برای مشاهده کدهای ثبت‌شده", true))
         val body = column(14)
-        val entries = loadErrorEntries().filter { it.optString("brand") == brand }
+        val entries = loadErrorEntries().filter { it.optString("brand") == brand && it.optString("provenance_type") != "jumper_reference" }
         val catalogModels = loadBrandCatalog().firstOrNull { it.optString("name") == brand }
             ?.optJSONArray("models")
         val models = ((if (catalogModels == null) emptyList() else
@@ -670,7 +699,7 @@ class MainActivity : Activity() {
         root.addView(header(model, "$brand • کدهای ثبت‌شده", true))
         val body = column(12)
         val entries = loadErrorEntries().filter { item ->
-            if (item.optString("brand") != brand) false else {
+            if (item.optString("brand") != brand || item.optString("provenance_type") == "jumper_reference") false else {
                 val a = item.optJSONArray("compatible_models") ?: item.optJSONArray("models")
                 a != null && (0 until a.length()).any { a.optString(it) == model }
             }
@@ -741,6 +770,7 @@ class MainActivity : Activity() {
     private fun searchErrorDatabase(query: String): List<org.json.JSONObject> {
         val normalized = normalizeSearchCode(query)
         return loadErrorEntries().filter { item ->
+            if (item.optString("provenance_type") == "jumper_reference") return@filter false
             val code = normalizeSearchCode(item.optString("code"))
             val variants = code.split("/", ",", "،", "|").map { normalizeSearchCode(it) }.filter { it.isNotBlank() }
             normalized.isNotBlank() && (variants.any { it == normalized } || code == normalized)
