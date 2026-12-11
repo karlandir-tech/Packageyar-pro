@@ -38,6 +38,19 @@ jobs:
               if not isinstance(rows, list) or not rows:
                   raise SystemExit(f"Invalid or empty '{key}' list in {filename}")
               print(f"{filename}: {len(rows)} records")
+          errors = json.loads(Path("assets/database/error_codes.fa.json").read_text(encoding="utf-8"))["entries"]
+          butane = [row for row in errors if row.get("brand") == "بوتان"]
+          if not butane:
+              raise SystemExit("No Butane error records found")
+          if any(str(row.get("status", "")).startswith("needs_") for row in butane):
+              raise SystemExit("Butane database still contains needs-review statuses")
+          community = [row for row in butane if str(row.get("status", "")).startswith("community_reference")]
+          for row in community:
+              required_fields = ("community_notice", "source_title", "source_page", "source_display_label")
+              missing = [field for field in required_fields if not row.get(field)]
+              if missing or not row.get("community_reference_urls"):
+                  raise SystemExit(f"Incomplete community-source disclosure for {row.get('id')}: {missing}")
+          print(f"Butane records: {len(butane)}; official: {sum(row.get('status') == 'verified_from_official_source' for row in butane)}; disclosed community references: {len(community)}")
           pubspec = Path("pubspec.yaml").read_text(encoding="utf-8")
           if "assets/database/" not in pubspec:
               raise SystemExit("assets/database/ is not registered in pubspec.yaml")
@@ -65,7 +78,7 @@ jobs:
           PY
       - name: Install dependencies
         run: flutter pub get
-      - name: Analyze Flutter project
+      - name: Run Flutter tests\n        run: flutter test\n      - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build release APK
         run: flutter build apk --release
