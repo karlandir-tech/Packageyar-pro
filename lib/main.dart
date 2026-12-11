@@ -685,7 +685,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
                         Text(entry['summary']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
                         if (models.isNotEmpty) Text('مدل: $models',
                           style: TextStyle(color: softText, fontSize: 10)),
-                        Text('وضعیت منبع: ${entry['status'] ?? 'نامشخص'}',
+                        Text('وضعیت منبع: ${entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'نیازمند تطبیق فنی' : 'نامشخص'}',
                           style: TextStyle(color: softText, fontSize: 10)),
                       ]),
                     ),
