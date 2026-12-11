@@ -1059,19 +1059,21 @@ class _ProfileGroup extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(padding: const EdgeInsets.only(right: 3, bottom: 8), child: Text(title, style: TextStyle(color: softText, fontSize: 11, fontWeight: FontWeight.bold))),
-      Container(
-        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
+      Material(
+        color: panel,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: line),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Column(children: [
           for (int i = 0; i < items.length; i++) ...[
-            Material(
-              color: Colors.transparent,
-              child: ListTile(
-                dense: true,
-                leading: Icon(items[i].icon, color: champagne, size: 21),
-                title: Text(items[i].title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                trailing: Icon(Icons.chevron_left_rounded, color: softText, size: 19),
-                onTap: () => _message(context, items[i].title, 'این بخش در مرحله تکمیل اسکلت اپلیکیشن فعال می‌شود.'),
-              ),
+            ListTile(
+              dense: true,
+              leading: Icon(items[i].icon, color: champagne, size: 21),
+              title: Text(items[i].title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+              trailing: Icon(Icons.chevron_left_rounded, color: softText, size: 19),
+              onTap: () => _message(context, items[i].title, 'این بخش در مرحله تکمیل اسکلت اپلیکیشن فعال می‌شود.'),
             ),
             if (i != items.length - 1) Divider(height: 1, indent: 52, endIndent: 12, color: line),
           ],
