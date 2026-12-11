@@ -604,6 +604,18 @@ void _showCommunitySourceInfo(
                     height: 1.8,
                     fontSize: 13),
               ),
+              if ((entry['community_procedure_note'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  entry['community_procedure_note'].toString(),
+                  style: TextStyle(
+                    color: _communityWarningColor(),
+                    height: 1.65,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               if ((entry['community_confidence'] ?? '').toString().isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
