@@ -515,7 +515,7 @@ String _statusLabelForEntry(Map<String, dynamic> entry) {
   final status = (entry['status'] ?? '').toString();
   if (status == 'verified_from_official_source' ||
       status == 'verified_from_official_manual') {
-    return 'تأییدشده با منبع/دفترچه رسمی';
+    return 'مطابقت داده‌شده با دفترچه سازنده';
   }
   if (status == 'community_reference_conflict') {
     return 'منبع غیررسمی؛ دارای تعارض در مدل یا شرح';
@@ -1315,7 +1315,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
   String _statusLabel(String status) {
     if (status == 'verified_from_official_source' ||
         status == 'verified_from_official_manual') {
-      return 'منقول از منبع رسمی';
+      return 'مطابقت داده‌شده با دفترچه سازنده';
     }
     if (status == 'community_reference_conflict') return 'منبع غیررسمی؛ تعارض در مدل/شرح';
     if (status == 'community_reference') return 'تجربه تعمیرکاران و منابع غیررسمی';
