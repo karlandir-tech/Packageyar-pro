@@ -5409,10 +5409,125 @@
       "source": "نقشه انفجاری شوفاژ Perla Pro 24 RSi (NG)، شرکت صنعتی بوتان، کد سند 30000700، بازنگری 2، تاریخ درج‌شده 96.06.04؛ صفحات چاپی 4 تا 17. نسخه مشاهده‌شده در آرشیو توزیع‌کننده قطعات.",
       "source_url": "https://sivantasisat.com/dlmapbhutan/Perla-Pro24Rsi.pdf",
       "source_title": "نقشه انفجاری شوفاژ Perla Pro 24 RSi (NG) – شرکت صنعتی بوتان",
-      "source_page": "4-17",
+      "source_page": "5، 7 و 9 (صفحات چاپی)",
       "source_organization": "شرکت صنعتی بوتان (عنوان و شناسنامه سند)",
       "status": "source_documented_parts_reference",
-      "confidence": "متوسط؛ شناسنامه سند سازنده‌محور است اما نسخه میزبانی‌شده در وب‌سایت ثالث است و دامنه کاربرد آن به Perla Pro 24 RSi (NG) محدود می‌شود."
+      "confidence": "متوسط؛ شناسنامه سند سازنده‌محور است اما نسخه میزبانی‌شده در وب‌سایت ثالث است و دامنه کاربرد آن به Perla Pro 24 RSi (NG) محدود می‌شود.",
+      "parts_reference": [
+        {
+          "drawing_item": 1,
+          "name": "فریم چپ KI24",
+          "new_part_code": "20001146",
+          "purchase_code": "20001146",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 2,
+          "name": "فریم راست KI24",
+          "new_part_code": "20001144",
+          "purchase_code": "20001144",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 5,
+          "name": "براکت نگهدارنده فوقانی KI24",
+          "new_part_code": "20001261",
+          "purchase_code": "20001261",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 7,
+          "name": "براکت نگهدارنده تحتانی KI24",
+          "new_part_code": "20001262",
+          "purchase_code": "20001262",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 12,
+          "name": "منبع انبساط KI24",
+          "new_part_code": "20001675",
+          "purchase_code": "20004197",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 88,
+          "name": "ترموستات ایمنی مبدل Perla",
+          "new_part_code": "15000439",
+          "purchase_code": "20005531",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 93,
+          "name": "سنسور دمای کلمیبی Perla",
+          "new_part_code": "15000544",
+          "purchase_code": "20006213",
+          "printed_page": 5
+        },
+        {
+          "drawing_item": 113,
+          "name": "محفظه برد Perla Pro",
+          "new_part_code": "20006806",
+          "purchase_code": "20006806",
+          "printed_page": 7
+        },
+        {
+          "drawing_item": 116,
+          "name": "برد کنترل Perla Pro",
+          "new_part_code": "15002603",
+          "purchase_code": "20007236",
+          "printed_page": 7
+        },
+        {
+          "drawing_item": 119,
+          "name": "پنل جلو Perla",
+          "new_part_code": "15001363",
+          "purchase_code": "15001363",
+          "printed_page": 7
+        },
+        {
+          "drawing_item": 126,
+          "name": "فشارسنج 24 S I Perla",
+          "new_part_code": "15002520",
+          "purchase_code": "20007825",
+          "printed_page": 7
+        },
+        {
+          "drawing_item": 122,
+          "name": "مجموعه هیدرولیک برگشت Vertical3wayV. Perla Pro",
+          "new_part_code": "15002711",
+          "purchase_code": null,
+          "printed_page": 9
+        },
+        {
+          "drawing_item": 263,
+          "name": "مبدل صفحه‌ای K24i Optima",
+          "new_part_code": "15001558",
+          "purchase_code": "20004258",
+          "printed_page": 9
+        },
+        {
+          "drawing_item": 265,
+          "name": "شیلنگ منبع انبساط",
+          "new_part_code": "15002821",
+          "purchase_code": "20007839",
+          "printed_page": 9
+        },
+        {
+          "drawing_item": 266,
+          "name": "صفحه نگهدارنده قطعات Perla Pro",
+          "new_part_code": "20002636",
+          "purchase_code": "20002636",
+          "printed_page": 9
+        },
+        {
+          "drawing_item": 269,
+          "name": "دسته شیر پرکن KI24",
+          "new_part_code": "15001285",
+          "purchase_code": "20004314",
+          "printed_page": 9
+        }
+      ],
+      "parts_reference_note": "کدها عیناً از جدول‌های نقشه انفجاری استخراج شده‌اند. وجود نام‌هایی مانند Verona، Optima، CV424i یا BN324i در عنوان برخی قطعات به معنی سازگاری قطعه با همه مدل‌ها نیست؛ پیش از سفارش، شماره قطعه، ظرفیت، نسخه ساخت و تطبیق با پلاک دستگاه باید توسط تأمین‌کننده/سرویس مجاز کنترل شود. این فهرست گزیده است و جایگزین جدول کامل نقشه نیست."
     }
   ]
 }
