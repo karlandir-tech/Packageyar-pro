@@ -1061,12 +1061,15 @@ class _ProfileGroup extends StatelessWidget {
         decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
         child: Column(children: [
           for (int i = 0; i < items.length; i++) ...[
-            ListTile(
-              dense: true,
-              leading: Icon(items[i].icon, color: champagne, size: 21),
-              title: Text(items[i].title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              trailing: Icon(Icons.chevron_left_rounded, color: softText, size: 19),
-              onTap: () => _message(context, items[i].title, 'این بخش در مرحله تکمیل اسکلت اپلیکیشن فعال می‌شود.'),
+            Material(
+              color: Colors.transparent,
+              child: ListTile(
+                dense: true,
+                leading: Icon(items[i].icon, color: champagne, size: 21),
+                title: Text(items[i].title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                trailing: Icon(Icons.chevron_left_rounded, color: softText, size: 19),
+                onTap: () => _message(context, items[i].title, 'این بخش در مرحله تکمیل اسکلت اپلیکیشن فعال می‌شود.'),
+              ),
             ),
             if (i != items.length - 1) Divider(height: 1, indent: 52, endIndent: 12, color: line),
           ],
