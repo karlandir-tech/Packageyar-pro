@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import java.util.zip.GZIPInputStream
 
 class MainActivity : Activity() {
     private val navy = Color.rgb(13, 25, 47)
@@ -269,7 +270,10 @@ class MainActivity : Activity() {
                         resultBox.addView(infoCard("نتیجه‌ای پیدا نشد", "کد را همراه با برند و مدل دقیق دستگاه بررسی کنید. ممکن است این کد هنوز در بانک اطلاعات ثبت نشده باشد."))
                     } else {
                         results.forEach { item ->
-                            resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", item.optString("summary")))
+                            val community = item.optString("provenance_type") == "community"
+                            val errorColor = if (community) Color.rgb(255, 126, 118) else ink
+                            resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", ""))
+                            resultBox.addView(text(item.optString("summary"), 13, errorColor, true))
                             val models = (item.optJSONArray("compatible_models") ?: item.optJSONArray("models"))
                             if (models != null) resultBox.addView(text("مدل‌های مرجع: " + (0 until models.length()).joinToString("، ") { models.optString(it) }, 11, muted, false))
                             val causes = item.optJSONArray("possible_causes")
@@ -282,11 +286,18 @@ class MainActivity : Activity() {
                                 resultBox.addView(text("بررسی‌های اولیه ایمن", 14, ink, true))
                                 for (i in 0 until checks.length()) resultBox.addView(text("• ${checks.optString(i)}", 12, ink, false))
                             }
-                            if (item.optString("solution").isNotBlank()) resultBox.addView(infoCard("راه‌حل و اقدام پیشنهادی", item.optString("solution")))
+                            if (item.optString("solution").isNotBlank()) {
+                                resultBox.addView(text("راه‌حل و اقدام پیشنهادی", 14, ink, true))
+                                resultBox.addView(text(item.optString("solution"), 12, errorColor, false))
+                            }
                             resultBox.addView(warning(item.optString("safety")))
                             if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: " + item.optString("source"), 10, muted, false))
-                            val verificationLabel = if (item.optString("status").startsWith("verified")) "تأییدشده" else "نیازمند تطبیق با دفترچه مدل"
-                            resultBox.addView(text("وضعیت داده: $verificationLabel", 11, muted, false))
+                            val verificationLabel = if (item.optString("provenance_type") == "official_manual") "تأییدشده با دفترچه رسمی" else "اطلاعات تجربی؛ منبع غیراسمی"
+                            resultBox.addView(text("وضعیت منبع: $verificationLabel", 11, muted, false))
+                            val conflicts = item.optJSONArray("unofficial_source_conflicts")
+                            if (item.optString("provenance_type") == "community" || (conflicts != null && conflicts.length() > 0)) {
+                                resultBox.addView(actionButton("توضیح منبع و سوابق اطلاعات") { showSourceNotes(item) })
+                            }
                         }
                     }
                     body.addView(resultBox)
@@ -543,11 +554,18 @@ class MainActivity : Activity() {
     }
 
     private fun loadErrorEntries(): List<org.json.JSONObject> {
-        return try {
+        val all = mutableListOf<org.json.JSONObject>()
+        try {
             val json = assets.open("error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             val entries = org.json.JSONObject(json).getJSONArray("entries")
-            (0 until entries.length()).map { entries.getJSONObject(it) }
-        } catch (_: Exception) { emptyList() }
+            for (i in 0 until entries.length()) all.add(entries.getJSONObject(i))
+        } catch (_: Exception) { }
+        try {
+            val json = GZIPInputStream(assets.open("butan_database.fa.json.gz")).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val entries = org.json.JSONObject(json).getJSONArray("entries")
+            for (i in 0 until entries.length()) all.add(entries.getJSONObject(i))
+        } catch (_: Exception) { }
+        return all
     }
 
     private fun loadBrandCatalog(): List<org.json.JSONObject> {
@@ -608,13 +626,42 @@ class MainActivity : Activity() {
             }
         }
         entries.forEach { item ->
-            body.addView(infoCard(item.optString("code"), item.optString("summary")))
-            body.addView(text(item.optString("solution"), 12, muted, false))
+            val community = item.optString("provenance_type") == "community"
+            val errorColor = if (community) Color.rgb(255, 126, 118) else ink
+            body.addView(infoCard(item.optString("code"), ""))
+            body.addView(text(item.optString("summary"), 13, errorColor, true))
+            body.addView(text(item.optString("solution"), 12, errorColor, false))
             body.addView(text("منبع: " + item.optString("source"), 10, muted, false))
             body.addView(warning(item.optString("safety")))
+            val conflicts = item.optJSONArray("unofficial_source_conflicts")
+            if (community || (conflicts != null && conflicts.length() > 0)) {
+                body.addView(actionButton("توضیح منبع و سوابق اطلاعات") { showSourceNotes(item) })
+            }
         }
         if (entries.isEmpty()) body.addView(infoCard("کدی ثبت نشده", "برای این مدل هنوز کد خطای مستندی در بانک وجود ندارد."))
         body.addView(actionButton("بازگشت به مدل‌ها") { showBrandModels(brand) })
+        val scroll = ScrollView(this); scroll.addView(body)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
+
+    private fun showSourceNotes(item: org.json.JSONObject) {
+        root.removeAllViews()
+        root.addView(header("درباره منبع اطلاعات", "${item.optString("brand")} • ${item.optString("code")}", true))
+        val body = column(14)
+        val official = item.optString("provenance_type") == "official_manual"
+        body.addView(infoCard("نوع منبع", if (official) "شرح اصلی با دفترچه رسمی سازنده تطبیق داده شده است." else "اطلاعات تکمیلی برگرفته از تجربه تعمیرکاران و منابع غیراسمی است؛ این محتوا تأیید سازنده محسوب نمی‌شود."))
+        val note = item.optString("source_note")
+        if (note.isNotBlank()) body.addView(infoCard("توضیح", note))
+        val details = item.optString("unofficial_details")
+        if (details.isNotBlank()) body.addView(infoCard("متن استخراج‌شده از منبع غیراسمی", details))
+        val conflicts = item.optJSONArray("unofficial_source_conflicts")
+        if (conflicts != null && conflicts.length() > 0) {
+            val conflictText = (0 until conflicts.length()).joinToString("\n\n") { "• " + conflicts.optString(it) }
+            body.addView(warning("اختلاف یا توضیح مکمل در منابع غیراسمی"))
+            body.addView(text(conflictText, 12, Color.rgb(255, 126, 118), false))
+        }
+        body.addView(infoCard("نکته فنی", "اگر شرح ناقص است یا با مدل/نسخه برد دستگاه تطبیق ندارد، آن را مبنای تعویض قطعه یا دستکاری مدار ایمنی قرار ندهید. ابتدا مدل کامل و شماره برد را تطبیق دهید."))
+        body.addView(actionButton("بازگشت") { showSection("جستجوی کد خطا") })
         val scroll = ScrollView(this); scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     }
@@ -638,20 +685,11 @@ class MainActivity : Activity() {
     }
 
     private fun searchErrorDatabase(query: String): List<org.json.JSONObject> {
-        return try {
-            val json = assets.open("error_codes.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val entries = org.json.JSONObject(json).getJSONArray("entries")
-            val normalized = normalizeSearchCode(query)
-            val found = mutableListOf<org.json.JSONObject>()
-            for (i in 0 until entries.length()) {
-                val item = entries.getJSONObject(i)
-                val code = normalizeSearchCode(item.optString("code"))
-                val variants = code.split("/", ",", "،", "|").map { normalizeSearchCode(it) }.filter { it.isNotBlank() }
-                if (normalized.isNotBlank() && (variants.any { it == normalized } || code == normalized)) found.add(item)
-            }
-            found
-        } catch (_: Exception) {
-            emptyList()
+        val normalized = normalizeSearchCode(query)
+        return loadErrorEntries().filter { item ->
+            val code = normalizeSearchCode(item.optString("code"))
+            val variants = code.split("/", ",", "،", "|").map { normalizeSearchCode(it) }.filter { it.isNotBlank() }
+            normalized.isNotBlank() && (variants.any { it == normalized } || code == normalized)
         }
     }
 
