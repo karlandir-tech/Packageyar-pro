@@ -7,13 +7,11 @@ class PackageYarDatabase {
     required this.brands,
     required this.errors,
     required this.guides,
-    required this.articles,
   });
 
   final List<Map<String, dynamic>> brands;
   final List<Map<String, dynamic>> errors;
   final List<Map<String, dynamic>> guides;
-  final List<Map<String, dynamic>> articles;
 
   static Future<PackageYarDatabase>? _instance;
 
@@ -26,19 +24,16 @@ class PackageYarDatabase {
       rootBundle.loadString('assets/database/brands_models.fa.json'),
       rootBundle.loadString('assets/database/error_codes.fa.json'),
       rootBundle.loadString('assets/database/repair_guides.fa.json'),
-      rootBundle.loadString('assets/database/reference_articles.fa.json'),
     ]);
 
     final brandJson = jsonDecode(values[0]) as Map<String, dynamic>;
     final errorJson = jsonDecode(values[1]) as Map<String, dynamic>;
     final guideJson = jsonDecode(values[2]) as Map<String, dynamic>;
-    final articleJson = jsonDecode(values[3]) as Map<String, dynamic>;
 
     return PackageYarDatabase._(
       brands: _maps(brandJson['brands']),
       errors: _maps(errorJson['entries']),
       guides: _maps(guideJson['guides']),
-      articles: _maps(articleJson['articles']),
     );
   }
 
