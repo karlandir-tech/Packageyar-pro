@@ -1011,12 +1011,12 @@ class _ComponentReferenceGallery extends StatelessWidget {
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(color: panel2.withValues(alpha: .55), borderRadius: BorderRadius.circular(13), border: Border.all(color: champagne.withValues(alpha: .24))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [const Icon(Icons.photo_library_outlined, color: champagne, size: 17), const SizedBox(width: 7), const Expanded(child: Text('تصاویر مرجع قطعات مرتبط', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800))), Text(matched.isEmpty ? 'نیازمند شناسایی' : '${matched.length} قطعه', style: TextStyle(color: softText, fontSize: 9))]),
+        Row(children: [Icon(Icons.photo_library_outlined, color: champagne, size: 17), const SizedBox(width: 7), const Expanded(child: Text('تصاویر مرجع قطعات مرتبط', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800))), Text(matched.isEmpty ? 'نیازمند شناسایی' : '${matched.length} قطعه', style: TextStyle(color: softText, fontSize: 9))]),
         const SizedBox(height: 5),
         Text('برای هر قطعه چهار زاویه در نظر گرفته شده است؛ تصاویر واقعی و تأییدشده به‌تدریج اضافه می‌شوند.', style: TextStyle(color: softText, fontSize: 9, height: 1.6)),
         const SizedBox(height: 9),
         for (final id in componentIds) ...[
-          Text(id == '__pending__' ? 'قطعه مرتبط با این ایراد' : (_names[id] ?? id), style: const TextStyle(color: champagne, fontSize: 10, fontWeight: FontWeight.w700)),
+          Text(id == '__pending__' ? 'قطعه مرتبط با این ایراد' : (_names[id] ?? id), style: TextStyle(color: champagne, fontSize: 10, fontWeight: FontWeight.w700)),
           if (id == '__pending__') Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('پس از تکمیل تشخیص قطعه، تصاویر همان قطعه در همین قسمت نمایش داده می‌شود.', style: TextStyle(color: softText, fontSize: 9))),
           const SizedBox(height: 7),
           SizedBox(height: 104, child: ListView.separated(
