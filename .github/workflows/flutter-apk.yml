@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ "flutter-rebuild" ]
+    paths:
+      - "PackageYar_PRO_source_v8_logo_verified.zip"
 
 permissions:
   contents: read
@@ -14,6 +16,13 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Restore complete PackageYar source bundle
+        run: |
+          if [ ! -f PackageYar_PRO_source_v8_logo_verified.zip ]; then
+            echo "Source bundle is not uploaded yet."
+            exit 1
+          fi
+          unzip -o PackageYar_PRO_source_v8_logo_verified.zip -d .
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
