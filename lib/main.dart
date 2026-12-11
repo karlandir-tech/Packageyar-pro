@@ -581,7 +581,9 @@ void _showCommunitySourceInfo(
                 const SizedBox(width: 9),
                 Expanded(
                   child: Text(
-                    'تجربه تعمیرکاران و منابع غیررسمی',
+                    (entry['status'] == 'community_reference_conflict'
+                        ? 'منابع غیررسمی؛ اختلاف یا ابهام ثبت‌شده'
+                        : 'تجربه تعمیرکاران و منابع غیررسمی'),
                     style: TextStyle(
                       color: _communityWarningColor(),
                       fontWeight: FontWeight.w900,
@@ -622,17 +624,6 @@ void _showCommunitySourceInfo(
                     fontWeight: FontWeight.w700,
                     height: 1.7,
                     fontSize: 12,
-                  ),
-                ),
-              ],
-              if ((entry['community_confidence'] ?? '').toString().isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Text(
-                  'میزان اطمینان این مرجع: ${entry['community_confidence']}',
-                  style: TextStyle(
-                    color: _communityWarningColor(),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 11,
                   ),
                 ),
               ],
