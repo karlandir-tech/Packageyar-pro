@@ -93,11 +93,6 @@ class PackageYarDatabase {
     }).toList(growable: false);
   }
 
-  static bool entryBrandIsButane(Map<String, dynamic> entry) {
-    final brand = (entry['brand'] ?? '').toString();
-    return _sameBrand(brand, 'بوتان');
-  }
-
   static String _brandKey(String value) {
     final normalized = value.trim().toLowerCase()
         .replaceAll('ي', 'ی').replaceAll('ك', 'ک')
