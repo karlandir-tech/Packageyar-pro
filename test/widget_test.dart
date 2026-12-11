@@ -25,25 +25,30 @@ void main() {
 
   test('offline error database is bundled and readable', () async {
     final entries = await PackageYarData.errorEntries();
-    expect(entries.length, 3621);
+    expect(entries.length, 3410);
     expect(entries.any((entry) => entry['brand'].toString().contains('ایران رادیاتور') && entry['code'] == 'E10'), isTrue);
   });
 
   test('extracted source records are searchable but never marked verified', () async {
     final entries = await PackageYarData.errorEntries();
     final extracted = entries.where((e) => e['status'] == 'needs_review').toList();
-    expect(extracted.length, 3621);
+    expect(extracted.length, 3410);
     expect(extracted.every((e) => (e['source'] ?? e['source_url'] ?? '').toString().isNotEmpty), isTrue);
     expect(extracted.every((e) => e['status'] == 'needs_review'), isTrue);
   });
 
   test('two selected APK sources are preserved with explicit source labels', () async {
     final entries = await PackageYarData.errorEntries();
-    expect(entries.length, 3621);
+    expect(entries.length, 3410); // 3,621 source rows are deduplicated by brand + model + code.
     expect(entries.every((e) => (e['source'] ?? '').toString().isNotEmpty), isTrue);
     expect(entries.every((e) => e['status'] == 'needs_review'), isTrue);
-    expect(entries.any((e) => e['source'] == 'برد پکیج (APK)'), isTrue);
-    expect(entries.any((e) => e['source'] == 'عیب‌یابی پکیج (APK)'), isTrue);
+    final allVariants = entries.expand((e) => (e['source_variants'] as List? ?? const []));
+    final sourceNames = allVariants.map((v) => (v as Map)['source'].toString()).toSet();
+    expect(sourceNames.contains('برد پکیج'), isTrue);
+    expect(sourceNames.contains('عیب‌یابی پکیج'), isTrue);
+    final sourceData = await PackageYarData.sourceOnly();
+    expect((sourceData['troubleshooting_apk'] as Map)['records'].length, 1603);
+    expect((sourceData['board_package_apk'] as Map)['error_records'].length, 2018);
   });
 
   test('search normalizes Persian digits and Arabic keyboard variants', () {
