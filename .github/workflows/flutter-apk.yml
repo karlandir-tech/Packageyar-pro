@@ -10,6 +10,10 @@ on:
       - "pubspec.yaml"
       - ".github/workflows/flutter-apk.yml"
 
+concurrency:
+  group: packageyar-flutter-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
