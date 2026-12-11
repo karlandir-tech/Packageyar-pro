@@ -90,7 +90,7 @@ class PackageYarDatabase {
   static String _brandKey(String value) {
     final normalized = value.trim().toLowerCase()
         .replaceAll('ي', 'ی').replaceAll('ك', 'ک')
-        .replaceAll(RegExp(r'\\s+'), ' ');
+        .replaceAll(RegExp(r'\s+'), ' ');
     final latin = normalized.replaceAll(RegExp(r'[^a-z0-9]'), '');
     const latinAliases = <String, String>{
       'butan': 'بوتان', 'iranradiator': 'ایران رادیاتور', 'lorch': 'لورچ',
