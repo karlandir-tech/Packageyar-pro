@@ -81,14 +81,33 @@ jobs:
           s = s[:pos] + perms + s[pos:]
           p.write_text(s)
           PY
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
       - name: Install dependencies
         run: flutter pub get
       - name: Run Flutter tests
         run: flutter test
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APK with network retry
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --release; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency download failed; retrying after backoff..."
+              sleep $((attempt * 30))
+            fi
+          done
+          exit 1
       - name: Verify APK contains offline database
         run: |
           python3 - <<'PY'
