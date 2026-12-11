@@ -114,7 +114,7 @@ class PackageYarDatabase {
       'deoterm': 'دئوترم', 'megaterm': 'مگاترم', 'chauffagekar': 'شوفاژکار',
       'eca': 'E.C.A', 'radiant': 'رادیانت', 'mars': 'مارس',
       'navien': 'ناوین', 'vaillant': 'وایلانت', 'biasi': 'بیاسی',
-      'imer गैs': 'ایمرگاز', 'immergas': 'ایمرگاز', 'geom at': 'گئومات',
+      'immergas': 'ایمرگاز', 'geom at': 'گئومات',
       'geomat': 'گئومات', 'mishen': 'میشن', 'garmiran': 'گرميران',
       'alexia': 'الکسیا', 'roca': 'روکا', 'class': 'کلاس',
       'alzan': 'آلزان', 'silveralzan': 'آلزان', 'nota': 'نوتا',
@@ -126,7 +126,7 @@ class PackageYarDatabase {
     var persian = normalized
         .replaceAll(RegExp(r'[a-z0-9]+'), ' ')
         .replaceAll(RegExp(r'[^آ-ی]+'), ' ')
-        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (persian.contains('مگاترم')) return 'مگاترم';
     if (persian.contains('ایران رادیاتور')) return 'ایران رادیاتور';
@@ -152,5 +152,5 @@ class PackageYarDatabase {
       .toLowerCase()
       .replaceAll('ي', 'ی')
       .replaceAll('ك', 'ک')
-      .replaceAll(RegExp(r'\\s+'), '');
+      .replaceAll(RegExp(r'\s+'), '');
 }
