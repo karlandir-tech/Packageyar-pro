@@ -80,7 +80,7 @@ jobs:
               if mirror.strip() not in source:
                   if marker not in source:
                       raise SystemExit("Gradle pluginManagement repositories block not found")
-                  source = source.replace(marker, marker + "\\n" + mirror.rstrip(), 1)
+                  source = source.replace(marker, marker + chr(10) + mirror.rstrip(), 1)
                   settings.write_text(source, encoding="utf-8")
           PY
       - name: Cache Gradle dependencies
