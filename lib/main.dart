@@ -620,6 +620,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
             IconButton(onPressed: () { controller.clear(); setState(() {}); }, icon: Icon(Icons.close_rounded, color: softText)),
           ]),
           ),
+          onChanged: (_) => setState(() {}),
           onSubmitted: (_) => setState(() {}),
         ),
       ),
