@@ -602,6 +602,17 @@ void _showCommunitySourceInfo(
                     height: 1.8,
                     fontSize: 13),
               ),
+              if ((entry['community_confidence'] ?? '').toString().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'درجه اطمینان این مرجع: ${entry['community_confidence']}',
+                  style: TextStyle(
+                    color: _communityWarningColor(),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               if ((entry['community_conflict_reason'] ?? '').toString().isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(
