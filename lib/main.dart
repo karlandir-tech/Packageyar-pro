@@ -655,7 +655,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
             if (snapshot.hasError || !snapshot.hasData) {
               return Center(child: Text('بارگذاری بانک اطلاعاتی ناموفق بود: ${snapshot.error ?? ''}'));
             }
-            final results = snapshot.data!.searchErrors(query: controller.text, brand: category);
+            final results = snapshot.data!.searchErrors(query: controller.text, brand: category).take(250).toList();
             if (results.isEmpty) {
               return Center(child: Text(controller.text.trim().isEmpty
                   ? 'برای نمایش کدها، یک برند انتخاب کنید یا کد خطا را جستجو کنید.'
