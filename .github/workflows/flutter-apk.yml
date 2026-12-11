@@ -1,0 +1,280 @@
+name: Build PackageYar Flutter APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packageyar-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate, test, and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Create diagnostics directory
+        shell: bash
+        run: mkdir -p "$GITHUB_WORKSPACE/ci-logs"
+
+      - name: Detect Flutter project directory
+        id: project
+        shell: bash
+        run: |
+          set -euo pipefail
+          project_dir=""
+          if [ -f "$GITHUB_WORKSPACE/pubspec.yaml" ]; then
+            project_dir="$GITHUB_WORKSPACE"
+          else
+            while IFS= read -r -d '' candidate; do
+              project_dir="$(dirname "$candidate")"
+              break
+            done < <(find "$GITHUB_WORKSPACE" -mindepth 2 -maxdepth 5 -type f -name pubspec.yaml -print0)
+          fi
+          if [ -z "$project_dir" ] || [ ! -f "$project_dir/pubspec.yaml" ]; then
+            {
+              echo "ERROR: Flutter pubspec.yaml was not found."
+              echo "Repository file listing:"
+              find "$GITHUB_WORKSPACE" -maxdepth 4 -type f | sort | head -250
+            } 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/project-detection.txt"
+            exit 1
+          fi
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+          echo "PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
+          echo "Detected Flutter project: $project_dir" | tee "$GITHUB_WORKSPACE/ci-logs/project-detection.txt"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          cache-key: flutter-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+
+      - name: Print toolchain versions
+        shell: bash
+        run: |
+          set -o pipefail
+          { flutter --version; dart --version; java -version; } 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/toolchain.txt"
+
+      - name: Enforce Flutter-only source layout
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tool/validate_flutter_only.py 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/flutter-only-validation.txt"
+
+      - name: Generate Android platform when missing
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            flutter create --platforms=android --android-language java --org com.packageyar --project-name packageyar_pro . 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/flutter-create-android.txt"
+          else
+            echo "Existing Flutter Android platform found; keeping it." | tee "$GITHUB_WORKSPACE/ci-logs/flutter-create-android.txt"
+          fi
+
+      - name: Normalize Android application identity and permissions
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import re
+          import sys
+
+          kts = Path('android/app/build.gradle.kts')
+          groovy = Path('android/app/build.gradle')
+          gradle = kts if kts.exists() else groovy if groovy.exists() else None
+          if gradle is None:
+              raise SystemExit('Android app Gradle file is missing after platform setup')
+          text = gradle.read_text(encoding='utf-8')
+          if gradle.suffix == '.kts':
+              if re.search(r'namespace\s*=\s*"[^"]+"', text):
+                  text = re.sub(r'namespace\s*=\s*"[^"]+"', 'namespace = "com.packageyar.pro"', text, count=1)
+              else:
+                  text = re.sub(r'(android\s*\{)', r'\1\n    namespace = "com.packageyar.pro"', text, count=1)
+              if re.search(r'applicationId\s*=\s*"[^"]+"', text):
+                  text = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "com.packageyar.pro"', text, count=1)
+              else:
+                  text = re.sub(r'(defaultConfig\s*\{)', r'\1\n        applicationId = "com.packageyar.pro"', text, count=1)
+              text = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', text)
+          else:
+              if re.search(r'namespace\s+["\'][^"\']+["\']', text):
+                  text = re.sub(r'namespace\s+["\'][^"\']+["\']', "namespace 'com.packageyar.pro'", text, count=1)
+              else:
+                  text = re.sub(r'(android\s*\{)', r"\1\n    namespace 'com.packageyar.pro'", text, count=1)
+              if re.search(r'applicationId\s+["\'][^"\']+["\']', text):
+                  text = re.sub(r'applicationId\s+["\'][^"\']+["\']', "applicationId 'com.packageyar.pro'", text, count=1)
+              else:
+                  text = re.sub(r'(defaultConfig\s*\{)', r"\1\n        applicationId 'com.packageyar.pro'", text, count=1)
+              text = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', text)
+          gradle.write_text(text, encoding='utf-8')
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          if not manifest.exists():
+              raise SystemExit('AndroidManifest.xml is missing')
+          xml = manifest.read_text(encoding='utf-8')
+          if 'xmlns:android=' not in xml:
+              xml = xml.replace('<manifest', '<manifest xmlns:android="http://schemas.android.com/apk/res/android"', 1)
+          required = [
+              'android.permission.RECORD_AUDIO',
+              'android.permission.INTERNET',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+          ]
+          missing = [p for p in required if p not in xml]
+          if missing:
+              insert = '\n'.join(f'    <uses-permission android:name="{p}" />' for p in missing)
+              end = xml.find('>', xml.find('<manifest')) + 1
+              xml = xml[:end] + '\n' + insert + xml[end:]
+          manifest.write_text(xml, encoding='utf-8')
+
+          # Flutter's generated Java MainActivity must use the exact package
+          # represented by namespace/applicationId. Otherwise the APK may
+          # compile but fail to launch because .MainActivity resolves to a
+          # class in a different package.
+          java_roots = [Path('android/app/src/main/java')]
+          activities = [p for root in java_roots if root.exists()
+                        for p in root.rglob('MainActivity.java')]
+          if len(activities) != 1:
+              raise SystemExit(f'Expected exactly one generated MainActivity.java, found {len(activities)}')
+          activity = activities[0]
+          source = activity.read_text(encoding='utf-8')
+          package_line = 'package com.packageyar.pro;'
+          if re.search(r'^\s*package\s+[^;]+;', source, flags=re.M):
+              source = re.sub(r'^\s*package\s+[^;]+;', package_line, source, count=1, flags=re.M)
+          else:
+              source = package_line + '\n\n' + source
+          target = Path('android/app/src/main/java/com/packageyar/pro/MainActivity.java')
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(source, encoding='utf-8')
+          if activity != target:
+              activity.unlink()
+
+          print('Android identity, MainActivity package, and permissions normalized.')
+          PYCODE
+
+      - name: Verify Android configuration
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f android/app/build.gradle || test -f android/app/build.gradle.kts
+          test -f android/app/src/main/AndroidManifest.xml
+          grep -R -q 'com.packageyar.pro' android/app/build.gradle*
+          test -f android/app/src/main/java/com/packageyar/pro/MainActivity.java
+          grep -q '^package com.packageyar.pro;' android/app/src/main/java/com/packageyar/pro/MainActivity.java
+          if find android/app/src/main -name 'MainActivity.kt' -o -name 'MainActivity.java' | grep -v 'com/packageyar/pro/MainActivity.java' | grep -q .; then
+            echo 'Unexpected duplicate or legacy MainActivity source found.'
+            exit 1
+          fi
+          grep -q 'android.permission.RECORD_AUDIO' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.MODIFY_AUDIO_SETTINGS' android/app/src/main/AndroidManifest.xml
+          echo 'Android configuration OK.' | tee "$GITHUB_WORKSPACE/ci-logs/android-config.txt"
+
+      - name: Validate offline database and brand assets
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tool/validate_database.py 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/database-validation.txt"
+
+      - name: Install Flutter dependencies
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter pub get 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/pub-get.txt"
+
+      - name: Analyze Flutter code
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter analyze 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/analyze.txt"
+
+      - name: Run Flutter tests
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/test.txt"
+
+      - name: Build release APK
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/build.txt"
+
+      - name: Verify APK contains all offline brand logos
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk='build/app/outputs/flutter-apk/app-release.apk'
+          test -s "$apk"
+          python3 - <<'PYVERIFY'
+          import json, zipfile
+          from pathlib import Path
+          root = Path('.')
+          brands = json.loads((root / 'assets/database/brands_models.fa.json').read_text(encoding='utf-8'))
+          keys = [row.get('logo_key') for row in brands['brands'] if row.get('logo_key')]
+          apk = root / 'build/app/outputs/flutter-apk/app-release.apk'
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+          missing = [f'assets/flutter_assets/assets/brands/{key}.png' for key in keys
+                     if f'assets/flutter_assets/assets/brands/{key}.png' not in names]
+          if missing:
+              raise SystemExit('APK is missing bundled brand logos: ' + ', '.join(missing))
+          print(f'APK verification OK: {len(keys)} brand logos are bundled.')
+          PYVERIFY
+
+      - name: Verify APK and generate checksum
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk='build/app/outputs/flutter-apk/app-release.apk'
+          test -s "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          ls -lh "$apk" "$apk.sha256" | tee "$GITHUB_WORKSPACE/ci-logs/apk-output.txt"
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PackageYar-PRO-Flutter-APK
+          path: |
+            ${{ steps.project.outputs.project_dir }}/build/app/outputs/flutter-apk/app-release.apk
+            ${{ steps.project.outputs.project_dir }}/build/app/outputs/flutter-apk/app-release.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload diagnostics even when build fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PackageYar-CI-Diagnostics
+          path: ${{ github.workspace }}/ci-logs/
+          if-no-files-found: warn
+          retention-days: 14

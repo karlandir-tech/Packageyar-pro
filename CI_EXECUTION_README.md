@@ -1,0 +1,24 @@
+# PackageYar PRO — اجرای CI و ساخت APK
+
+این بسته، محتویات پروژه Flutter را مستقیماً در ریشه مخزن GitHub قرار می‌دهد؛
+بنابراین فایل `.github/workflows/flutter-apk.yml` در مسیر قابل‌شناسایی GitHub Actions قرار دارد.
+
+## اجرای خودکار
+با push یا pull request روی هر branch، گردش‌کار اجرا می‌شود.
+برای اجرای دستی: GitHub → مخزن → Actions → Build PackageYar Flutter APK → Run workflow.
+
+## مراحل گردش‌کار
+1. کنترل ساختار Flutter-only و نبود پروژه مستقل Android/Kotlin
+2. تولید میزبان Android توسط Flutter فقط هنگام نیاز
+3. همسان‌سازی شناسه `com.packageyar.pro`، کلاس MainActivity و مجوزها
+4. اعتبارسنجی بانک آفلاین و لوگوها
+5. `flutter pub get`
+6. `flutter analyze` (بدون نادیده‌گرفتن هشدارها)
+7. `flutter test`
+8. `flutter build apk --release`
+9. بررسی وجود لوگوهای برند در APK و تولید SHA-256
+10. بارگذاری APK و گزارش‌های CI به‌صورت Artifacts
+
+## نکته مهم
+این بسته هنوز به مخزن GitHub کاربر commit یا push نشده و اجرای Actions تأیید نشده است.
+پس از بارگذاری/commit محتویات این بسته در مخزن، اجرای workflow از GitHub لازم است.

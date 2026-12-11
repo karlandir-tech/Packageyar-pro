@@ -1,0 +1,689 @@
+{
+  "schema_version": 1,
+  "language": "fa",
+  "brands": [
+    {
+      "name": "بوتان",
+      "models": [
+        "Parma Digital",
+        "Perla",
+        "Perla Pro RSi",
+        "Perla Pro i",
+        "Verona",
+        "Bita Sealed",
+        "Bita Open",
+        "Roma",
+        "CV424S",
+        "Perla Pro 24RSi",
+        "Perla Pro 28RSi",
+        "Perla Pro 32RSi",
+        "Perla Pro 42RSi",
+        "Parma 22RSi Digital",
+        "Parma 24RSi Digital",
+        "Parma 28RSi Digital",
+        "Bita 22 Sealed",
+        "Bita 24 Sealed",
+        "Bita 26 Sealed",
+        "بیتا Bita",
+        "روما ROMA",
+        "ورونا verona",
+        "پرلا و پرلا پرو perla&perla pro",
+        "سی وی CV",
+        "بنسره پرو Benessere pro",
+        "نوا بنسره Nuova Benessere",
+        "BN324i",
+        "Calda Riello",
+        "Perla 24i",
+        "Perla Pro 24i",
+        "Perla Pro 28i",
+        "Verona 24i",
+        "Verona 24RSi",
+        "Verona (مدل نامشخص؛ نیازمند تطبیق پلاک)",
+        "Roma 24 KIS",
+        "BN324 (نسخه دقیق نیازمند تطبیق پلاک)",
+        "Optima",
+        "Calda Venezia",
+        "Alta (نیازمند تطبیق مستقل)"
+      ],
+      "note": "مدل‌های دقیق‌تر بر اساس دفترچه‌های نصب بوتان ثبت شده‌اند. برای خانواده Perla Pro RSi مدل‌های 24/28/32/42، کدهای E01، E02، E03، E04، E06، E07 و E11 با دفترچه رسمی (صفحات چاپی ۱۳ تا ۱۴) تطبیق داده شده‌اند. رکوردهای قدیمی با برچسب مبهم «پرلا و پرلا پرو» به بخش نیازمند بررسی منتقل شده‌اند و نباید برای مدل دقیق نمایش داده شوند. این تأیید به Perla Pro i، مدل Perla غیر-Pro یا بردهای دیگر تعمیم داده نمی‌شود. برای این برند در بسته فعلی تصویر لوگوی قابل‌تأیید موجود نیست؛ برنامه نام برند را به‌عنوان جایگزین نمایش می‌دهد. ممیزی تکمیلی v85: Perla 24i و Perla Pro i از Perla Pro RSi جدا نگه داشته شده‌اند. برای Perla 24i، هفت کد E01/E02/E03/E04/E06/E07/E11 از صفحه خدماتی butaneiran.com و برای Perla Pro i همین هفت کد از راهنمای ثانویه tbdtco.com ثبت شده‌اند؛ هر ۱۴ رکورد community_reference هستند و دفترچه رسمی اختصاصی این دو مدل در این بررسی تأیید نشده است. این دو مجموعه به Perla Pro RSi تعمیم داده نمی‌شوند؛ کدهای رسمی RSi همان هفت کد قبلی با دامنه مدل‌های 24/28/32/42RSi باقی می‌مانند. ممیزی v86: برای خانواده بنسره پرو، ۱۱ کد ۱۰، ۱۱، ۲۰، ۲۲، ۴۰، ۴۱، ۴۲، ۵۰-۵۹، ۶۰، ۷۱ و ۷۷ با دفترچه Benessere Pro (صفحه چاپی ۲۰) تطبیق داده شد. ۱۴ رکورد قبلی استخراج‌شده از APK که شرح/کد آن‌ها با جدول دفترچه تعارض داشت، بدون حذف در unresolved_entries نگهداری شدند. این تأیید فقط برای Benessere Pro مطابق عنوان دفترچه است و به مدل یا برد دیگر تعمیم داده نمی‌شود. ممیزی Verona در v87: رکوردهای استخراج‌شده از APK با جدول Verona در سند بازنشرشده بازتطبیق شدند؛ کدهای مشترک به Verona 24i و Verona 24RSi محدود شدند، E03 فقط به Verona 24i و E81 تا E84 فقط به Verona 24RSi نسبت داده شدند. به‌دلیل نبود PDF رسمی کارخانه قابل‌احراز، همه این رکوردها community_reference باقی ماندند. برچسب مدل عمومی قدیمی برای دستگاه‌هایی که پلاک/برد آن‌ها مشخص نیست حفظ شد.؛ برای Roma 24 KIS، کدهای نمایشگر با چند منبع ثانویه تعمیرکاری بازتطبیق شده‌اند و هنوز تأیید دفترچه رسمی کارخانه ندارند. ممیزی v89: پنج الگوی چراغی BN324 از منبع ثانویه اضافه شد؛ برای BN324 با نسخه نامشخص و نیازمند تطبیق پلاک. رکورد قدیمی BN324i با نگاشت متعارض به unresolved منتقل شد؛ تعمیم به BN324i مجاز نیست. ممیزی v90: سه وضعیت چراغی Calda Riello با دو مرجع تعمیرکاری ثانویه بازتطبیق شد؛ قرمز ثابت=کلید حرارتی/ترموستات دود، قرمز چشمک‌زن=قطعی NTCها، قرمز و زرد=کلید حداقل فشار آب. داده‌های قدیمی در source_original_summary حفظ شدند؛ این تطبیق رسمی نیست.؛ ممیزی v91: هشت وضعیت چراغی گروه Optima/Calda Venezia بازتطبیق شدند. شرح‌های قبلی استخراج‌شده از APK در source_original_summary حفظ شده‌اند. بر اساس منابع ثانویه، سبز ثابت=مشعل روشن؛ سبز ۱-۵=آماده‌به‌کار؛ سبز ۰٫۵-۰٫۵=انتظار موقت؛ سبز سریع=کنترل خودکار گرمایش؛ قرمز ثابت=فعال‌شدن یکی از حفاظت‌ها؛ قرمز چشمک‌زن=کلید حرارتی حد؛ زرد ثابت=NTC آب گرم مصرفی؛ زرد چشمک‌زن=حداکثر توان گرمایشی. این تطبیق برای Optima/Calda Venezia است؛ Alta جدا و نیازمند تطبیق مستقل باقی می‌ماند. همه رکوردها community_reference هستند و تأیید رسمی کارخانه محسوب نمی‌شوند.",
+      "source": "https://shofazh.com/catalogs/butane-perla-pro-rsi-manual/ ; https://shofazh.com/catalogs/butane-parma-rsi-digital-manual/ ; https://shofazh.com/catalogs/butane-bita-sealed-manual/ ; https://minagar.ir/product/manual-botan-boilers/ ; https://butaneiran.com/butane-perla-24i-errors.html ; https://tbdtco.com/butane-package-error-codes/ ; https://www.scribd.com/document/1077939751/نصب-و-راه-اندازی-پکیج-دیواری; https://butaneiran.com/راهنمای-خطاهای-پکیج-بوتان-کالدا-ونزیا-24.html; https://homeservize.com/blog/44047/butan-package-error; https://araservice.co/butane-package-error-codes/"
+    },
+    {
+      "name": "ایران رادیاتور",
+      "models": [
+        "L24FF",
+        "L24CF",
+        "L28FF",
+        "L28CF",
+        "L36FF",
+        "K24CF",
+        "K24FF",
+        "M24CF",
+        "M24FF",
+        "E24CF",
+        "E24FF",
+        "M28FF",
+        "ECO22FF",
+        "ECO24FF",
+        "مدل L24 ,L36 (FF,CF",
+        "مدلهای E,M,B فندار و برون فن و مدل اکو",
+        "مدلهای K24 FF,CF",
+        "مدل بدون فنMX2-24FF",
+        "مدل فن دار MX2-24FF"
+      ],
+      "note": "سری‌های دیجیتال و چراغی نباید با یک جدول مشترک عیب‌یابی شوند. ممیزی MX2: ۳۳ رکورد استخراج‌شده از APK با کدهای چراغی حفظ شده‌اند و همگی community_reference هستند؛ دفترچه‌های Minima MX2 متعلق به Chaffoteaux & Maury در منابع بیرونی یافت می‌شوند، اما رابطه دقیق آن خانواده با برچسب «ایران رادیاتور MX2-24FF» و برد نصب‌شده احراز نشده است. تا تطبیق پلاک، سازنده برد و نسخه کنترلر، این کدها نباید تأیید رسمی تلقی یا با کدهای دیجیتال E-series ادغام شوند. ممیزی تکمیلی سری‌های E و M (نسخه v83): دفترچه رسمی ECO22FF/ECO24FF با شناسه 139001744-003 بررسی شد. این دفترچه مشخصات قطعات، کنترل‌ها و چراغ‌های وضعیت را شرح می‌دهد، اما جدول کدهای خطای مستقل برای تطبیق کدهای 40/50/60/70/80 ارائه نمی‌کند. بنابراین ۱۵ رکورد گروهی E/M/B و ECO موجود در بانک با وضعیت community_reference حفظ شده‌اند؛ هیچ‌کدام به‌عنوان تأیید رسمی ارتقا نیافته و به مدل‌های E24CF/E24FF یا M24CF/M24FF/M28FF به‌صورت جداگانه تعمیم داده نشده‌اند. برای تفکیک این مدل‌ها، دفترچه عیب‌یابی اختصاصی یا شناسه برد لازم است.",
+      "source": "https://iranradiator.ir/wp-content/themes/sparkling/assets/pdf/139001744-003%20%28Eco%20%D8%B3%D8%B1%DB%8C%29.pdf",
+      "logo_key": "iran_radiator"
+    },
+    {
+      "name": "لورچ",
+      "models": [
+        "آدنا",
+        "آریان",
+        "هرما",
+        "هیرو",
+        "مدل‌های دیگر؛ کدها باید با پلاک و نسخه برد تطبیق داده شوند"
+      ],
+      "note": "بانک خطاهای لورچ در این نسخه از منابع تعمیراتی غیرفابریک گردآوری شده و تأییدیه رسمی کارخانه نیست؛ کدهای هر خانواده مدل جدا نگه داشته شده‌اند.",
+      "source": "https://dorosteshmikonim.com/wp-content/uploads/2022/02/error-PG-lorchdorosteshmikonim.com_.pdf | https://dakko.ir/lorch-services/",
+      "logo_key": "lorch"
+    },
+    {
+      "name": "ایساتیس",
+      "models": [
+        "Newstar 26FF , Mehr 26FF",
+        "سوپر لوکس FF",
+        "مدل KAREEZ 26II / 30II"
+      ],
+      "note": "۵۵ رکورد در سه خانواده Newstar 26FF/Mehr 26FF، سوپرلوکس FF و KAREEZ 26II/30II از فایل APK تعمیرکاری استخراج شده‌اند. این داده‌ها مرجع تعمیرکاران‌اند، نه تأیید رسمی کارخانه. منابع ثانویه در برخی کدها اختلاف دارند؛ مدل‌ها و کدها بدون ادغام متعارض نگه داشته شده‌اند.",
+      "logo_key": "eysatis",
+      "source": "APK عیب‌یابی پکیج(کدهای خطا) (2).apk؛ منابع ثانویه برای مقایسه: https://araservice.co/isatis-package-error/ ; https://groupiranservice.com/"
+    },
+    {
+      "name": "آریستون",
+      "models": [
+        "CLAS ONE 24/30/35 (دفترچه فنی ایتالیا)",
+        "CLAS ONE SYSTEM 18/24/30/35 (دفترچه فنی ایتالیا)",
+        "CLAS ONE 24/30/38",
+        "CLAS SYSTEM ONE 18/24/30",
+        "CLAS ONE 24/30/38 kW (نسخه UK/IE)",
+        "CLAS SYSTEM ONE 18/24/30 kW (نسخه UK/IE)",
+        "مدل اجیس EGIS",
+        "مدل گنیا ماکسی",
+        "مدل جنوس اوو GENUS EVO و کلاس اوو CLAS EVO",
+        "مدل ماتیس MATIS 24"
+      ],
+      "note": "بانک آریستون شامل رکوردهای مستند به دفترچه رسمی برای خانواده CLAS ONE/CLAS SYSTEM ONE و رکوردهای مرجع تعمیرکاران برای EGIS، Genia Maxi، GENUS EVO/CLAS EVO و MATIS 24 است. کدهای چراغی و عددی سری‌های مختلف با هم ادغام نشده‌اند؛ پیش از تعمیر، مدل و نسخه برد را تطبیق دهید.",
+      "source": "دفترچه‌های رسمی آریستون: https://www.ariston.com/content/dam/ariston/uk/products/gas-boilers/system-gas-boilers/clas-one-system-uk/clas-one-and-clas-system-one-user-manual.pdf ; https://www.ariston.com/content/dam/ariston/it/products/boilers/condensation/clas-one/manuale-installazione-e-manutenzione-clas-one.pdf | داده‌های سری‌های EGIS/Genia Maxi/GENUS EVO/MATIS 24 از APK تعمیراتی و صرفاً مرجع تعمیرکاران.",
+      "logo_key": "ariston"
+    },
+    {
+      "name": "آلزان",
+      "models": [
+        "مدل SGM24SFN",
+        "مدل SGM24SF",
+        "مدل SGM24SF2",
+        "خطاهای عملکردی پکیج های آلزان"
+      ],
+      "note": "۶۱ رکورد آلزان حفظ شده‌اند. فقط ۱۲ کد E01، E02، E03، E04، E05، E06، E22، E40، E72، E76، E77 و E78 با دفترچه دارای نشان کارخانه برای مدل SGM24SF2 تأیید شده‌اند. داده‌های SGM24SFN و SGM24SF همچنان مرجع ثانویه/نیازمند تطبیق برد هستند و به مدل SGM24SF2 تعمیم داده نشده‌اند. یک شرح قدیمی متعارض E78 در unresolved_entries نگهداری شده است.",
+      "source": "داده‌های استخراج‌شده از بسته تعمیراتی قبلی پروژه؛ برای تطبیق مستقل: https://groupiranservice.com/تمام-ارورها-و-کد-خطاهای-پکیج-تمام-برندها/ | انجمن تعمیرکاران: https://kiansat.tv/showthread.php?mode=hybrid&t=103125 | مشخصات محصول/مدل: https://tasisatclub.com/product/پکیج-شوفاژ-دیواری-28000-آلزان-alzan/ | دفترچه دارای نشان کارخانه آلزان برای SGM24SF2: https://bazarganinorouzi.com/wp-content/uploads/2024/10/%D9%BE%DA%A9%DB%8C%D8%AC-%D8%AF%DB%8C%D8%AC%DB%8C%D8%AA%D8%A7%D9%84%DB%8C-%D8%AF%D9%88-%D9%85%D8%A8%D8%AF%D9%84-%D8%A2%D9%84%D8%B2%D8%A7%D9%86.pdf",
+      "logo_key": "alzan"
+    },
+    {
+      "name": "آماتیس",
+      "models": [
+        "VICTORIA 24/24 F",
+        "لائورا پلاس (Laura Plus)"
+      ],
+      "note": "دو خانواده مستقل در بانک ثبت شده‌اند: VICTORIA 24/24 F با ۱۰ کد E0 تا E9 استخراج‌شده از دفترچه همان مدل؛ و لائورا پلاس با ۱۴ کد مرجع تعمیرکاران. کدگذاری این دو خانواده با یکدیگر یکسان فرض نشود.",
+      "source": "دفترچه نصب و راه‌اندازی VICTORIA 24/24 F، صفحه ۱۹: https://service3enter.com/wp-content/uploads/2022/08/amatis-victoria-manual.pdf | مرجع لائورا پلاس: https://poshtibanservice.com/کدهای-ارور-و-رفع-عیوب-پکیج-آماتیس/",
+      "logo_key": "amatis"
+    },
+    {
+      "name": "ایرفل",
+      "models": [
+        "DIGIFEL PREMIX A2CPX023DATR",
+        "DIGIFEL PREMIX A2CPX026DATR",
+        "DIGIFEL PREMIX A2CPX030DATR",
+        "DIGIFEL PREMIX A2CPX036DATR"
+      ],
+      "note": "در این نسخه فقط خانواده DIGIFEL PREMIX با مدل‌های A2CPX023DATR، A2CPX026DATR، A2CPX030DATR و A2CPX036DATR از روی دفترچه رسمی Airfel ثبت شده است. کدهای این خانواده به سری‌های Digifel Duo، Premix CP1 یا مدل‌های دیگر تعمیم داده نشوند.",
+      "source": "https://airfel.com/uploads/files/Digifel_Premix_kurulum_ve_kullan%C4%B1m_kilavuzu1.pdf",
+      "logo_key": "airfel"
+    },
+    {
+      "name": "ایمرگاز",
+      "models": [
+        "VICTRIX TERA 24",
+        "VICTRIX TERA 28"
+      ],
+      "note": "در این نسخه ۲۷ کد خطای رسمی از دفترچه VICTRIX TERA 24-28 (STD.006745/004) وارد شده است. این کدها فقط به همین خانواده مدل تعلق دارند؛ سری‌های دیگر Immergas جداگانه بررسی می‌شوند.",
+      "source": "https://www.immergas.com/media/Prodotto/63cc19883fdcb6a15d98b643/Victrix-Tera-24-28-1044257_004_0117M.pdf",
+      "logo_key": "immergas"
+    },
+    {
+      "name": "باکسی",
+      "models": [
+        "Baxi 200 Combi 2",
+        "Baxi 400 Combi 2",
+        "Baxi 600 Combi 2",
+        "Baxi 800 Combi 2",
+        "Baxi Assure 500 Combi 2",
+        "Baxi 600 System 2",
+        "Baxi 800 System 2",
+        "Baxi Assure 500 System 2",
+        "Baxi Platinum Compact Combi",
+        "Baxi Duo-tec Compact Combi",
+        "Baxi Megaflo Compact System",
+        "Main Eco Compact Combi & System",
+        "Baxi 600 Combi & System",
+        "Baxi 800 Combi & System",
+        "Baxi Duo-tec Combi",
+        "Baxi Assure Combi & System",
+        "Baxi Platinum Combi",
+        "Baxi Platinum + Combi",
+        "Baxi Megaflo System",
+        "Baxi EcoBlue Combi & System",
+        "LUNA 3 (اطلاعات استخراجی تعمیرکاری؛ تطبیق دفترچه لازم)",
+        "ECO3 (اطلاعات استخراجی تعمیرکاری؛ تطبیق دفترچه لازم)"
+      ],
+      "note": "بانک باکسی اکنون شامل کدهای رسمی صفحه پشتیبانی Baxi برای دو گروه مدل است: سری‌های جدید Combi & System 2 و خانواده‌های قدیمی Combi/System. ۲۱ رکورد LUNA 3 و ECO3 از بسته تعمیرکاری قبلی حفظ شده اما صرفاً community_reference است و تأیید کارخانه محسوب نمی‌شود. کدهای این گروه‌ها با هم تعمیم داده نشده‌اند.",
+      "source": "https://www.baxi.co.uk/professional/services/technical-support/error-codes | داده‌های LUNA 3/ECO3: APK عیب‌یابی پکیج (کدهای خطا) (2).apk؛ غیررسمی.",
+      "logo_key": "baxi"
+    },
+    {
+      "name": "بایماک",
+      "models": [
+        "Baymak LUNATEC 24",
+        "Baymak LUNATEC 30",
+        "Baymak LUNATEC 35"
+      ],
+      "note": "۴۶ کد رسمی دفترچه LUNATEC 24/30/35 ثبت شده‌اند. پیشوند H نشان‌دهنده خطای موقت و E نشان‌دهنده خطای دائمی است؛ گروه و زیرکد باید دقیقاً مطابق نمایشگر خوانده شوند. سایر خانواده‌های Baymak جداگانه بررسی خواهند شد.",
+      "source": "https://www.baymak.com.tr/media/5622/baymak-lunatec-tam-yogusmali-kombi-kullanma-kilavuzu.pdf",
+      "logo_key": "baymak"
+    },
+    {
+      "name": "بایکان",
+      "models": [
+        "مدل دقیق باید از پلاک دستگاه ثبت شود",
+        "مدل های سان و مون Sun&Moon",
+        "مدل نیلا پلاس NILA PLUS",
+        "مدل ویستا VISTA (مدل/سری زیرمجموعه بایکان؛ کدهای خطای اختصاصی هنوز مستند نشده)"
+      ],
+      "note": "مدل‌های سان و مون (Sun & Moon)، نیلا پلاس (NILA PLUS) و ویستا (VISTA) در یک برند بایکان نگهداری می‌شوند. برای ویستا فعلاً کد خطای مدل‌محورِ قابل اتکا در دسترس نیست؛ کدهای سان/مون و نیلا پلاس به ویستا تعمیم داده نشده‌اند. رکوردهای موجود همچنان نیازمند تطبیق با دفترچه رسمی هستند.",
+      "logo_key": "baykan",
+      "source": "فهرست مدل‌های بایکان شامل Naila Plus، Vista، Sun و Moon در منبع بازار/خدمات؛ تطبیق نام مدل با فهرست مدل‌های بایکان. دفترچه رسمی خطا برای Vista در این بازبینی یافت نشد."
+    },
+    {
+      "name": "بوش",
+      "models": [
+        "Gaz 6000 W (WBN 6000؛ نسخه دفترچه 2022/05)",
+        "Gaz 6000 W؛ WBN 6000-12/18/24/28/35 CR/HR N (نسخه دفترچه 2022/05)",
+        "مدل های یورومکس،کلاسیک،کلاسیک سیلور،کامفورت,اکسکلوسیو",
+        "مدل یورواسمارت",
+        "مدل یورولاین",
+        "مدل Class 6000w",
+        "Gaz 6000 W؛ WBN 6000-30-H-E-N/L-S2400 (دفترچه نصب و نگهداری 2018/03)"
+      ],
+      "note": "کاتالوگ مدل ثبت شده است. کدهای خطا باید از جدول همان نسخه دفترچه استخراج شوند؛ کدهای خانواده‌های دیگر Bosch قابل تعمیم نیستند. کدهای رسمی اضافه‌شده در این نسخه فقط برای Gaz 6000 W مدل WBN 6000-30-H-E-N/L-S2400 و دفترچه 2018/03 هستند؛ برای ظرفیت‌ها و خانواده‌های دیگر قابل تعمیم نیستند. بررسی تکمیلی 2026-12-11: دفترچه رسمی Gaz 6000 W با شناسه 6720882240 و تاریخ 2022/05 فقط برای خانواده WBN 6000-12/18/24/28/35 CR/HR N مبنای تأیید کدهای ثبت‌شده است. دفترچه رسمی جداگانه 2018/03 برای WBN 6000-30-H-E-N/L-S2400 نگهداری می‌شود و این دو دامنه با هم ادغام نمی‌شوند. رکوردهای یورومکس/کلاسیک/کامفورت/اکسکلوسیو، یورواسمارت، یورولاین و Class 6000w بدون دفترچه دقیق همان مدل همچنان نیازمند بررسی‌اند؛ معانی کدها از Gaz 6000 به آن‌ها تعمیم داده نشده است.",
+      "source": "https://www.bosch-homecomfort.com/au/media/country_pool/installation-manuals/gaz_6000_im_2018_onward.pdf",
+      "logo_key": "bosch"
+    },
+    {
+      "name": "تاچی",
+      "models": [
+        "نوعA",
+        "نوع B",
+        "نوع CوDوECO"
+      ],
+      "note": "مدل مستندشده‌ای در بانک فعلی ثبت نشده است؛ نام برند برای انتخاب و تکمیل بعدی فهرست شده و نباید مدل یا کد خطا حدس زده شود.",
+      "source": "فهرست نام برندهای بسته لوگوی پروژه PackageYar؛ مدل‌ها هنوز از دفترچه معتبر استخراج نشده‌اند.",
+      "logo_key": "tachi"
+    },
+    {
+      "name": "توان",
+      "models": [],
+      "note": "در بازبینی نسخه v64، مدل مشخص و دفترچه رسمی قابل انتساب به سازنده‌ای با نام «توان» در منابع قابل‌دسترسی تأیید نشد. نام برند حفظ شده، اما تا دریافت پلاک دستگاه یا دفترچه معتبر، هیچ مدل یا کد خطایی به آن نسبت داده نمی‌شود.",
+      "source": "بازبینی منابع عمومی وب در 2026-12-11؛ منبع رسمی سازنده/دفترچه مدل‌محور تأیید نشد.",
+      "logo_key": "tavan"
+    },
+    {
+      "name": "دمراد",
+      "models": [
+        "Demrad HKT2-20",
+        "Demrad HKT2-24"
+      ],
+      "note": "دو مدل HKT2-20 و HKT2-24 با دفترچه بهره‌برداری مستند شده‌اند. کدهای این خانواده با سری‌های قدیمی BK/HK یا برند دمیردوکوم یکسان فرض نشده‌اند.",
+      "source": "https://www.c-o-k.ru/library/instructions/demrad/gazovie-nastennie-kotly/9808",
+      "logo_key": "demrad"
+    },
+    {
+      "name": "دمیردوکوم",
+      "models": [
+        "مدلهای ATRON H 24 و ATRON H 28",
+        "DemirDöküm Nitromix P 24",
+        "DemirDöküm Nitromix P 28",
+        "DemirDöküm Nitromix P 35"
+      ],
+      "note": "مدل‌های ATRON H24/H28 دارای رکوردهای قدیمی نیازمند بازبینی مستقل‌اند. رکوردهای رسمی جدید فقط برای DemirDöküm Nitromix P24/P28/P35 و طبق دفترچه 8000030369_00 معتبرند؛ کدهای دو خانواده نباید با هم تعمیم داده شوند.",
+      "source": "https://www.demirdokum.com.tr/downloads/nitromix-installation-instructions-azareng-2954611.pdf",
+      "logo_key": "demirdokum"
+    },
+    {
+      "name": "دیوترم",
+      "models": [
+        "رویال 24 kW",
+        "اولترا 24 kW",
+        "اولترا 28 kW"
+      ],
+      "note": "۷ کد E1، E2، E3، E4، E6، E7 و E9 در این نسخه از دو منبع ثانویه تعمیرگاهی/نمایندگی ثبت شده‌اند؛ تأیید رسمی کارخانه ندارند و خانواده مدل دقیق هر کد در منابع روشن نیست. کد 99 به‌دلیل تک‌منبعی بودن در وضعیت نیازمند بررسی نگه داشته شده است. E9 وضعیت حفاظت ضدیخ است و لزوماً خرابی نیست.",
+      "source": "https://www.baharantahviye.ir/duotherm-package/ ; https://tasisatpakeijesfahan.blogfa.com/post/28/",
+      "logo_key": "duo_therm"
+    },
+    {
+      "name": "ری اینترنشنال",
+      "models": [
+        "Platinum",
+        "Eclipse",
+        "Luxor"
+      ],
+      "note": "سه مدل Platinum، Eclipse و Luxor به‌عنوان پکیج شوفاژ دیواری RAY در وب‌سایت رسمی شهرک تاسیسات فهرست شده‌اند. صفحات محصول برای Platinum و Eclipse اطلاعات ظرفیت/ویژگی نیز دارند؛ برای Luxor در صفحه در دسترس اطلاعات فنی کافی استخراج نشد. هیچ کد خطای منتسب به این مدل‌ها بدون دفترچه یا جدول خطای رسمی وارد نشده است.",
+      "source": "وب‌سایت شهرک تاسیسات، بخش پکیج دیواری معمولی و صفحات رسمی محصولات: https://shahrak.com/product/platinum/ ; https://shahrak.com/product/eclipse/ ; https://shahrak.com/product/luxor/ ; https://shahrak.com/service-centers-after-sales-service/ (بررسی 2026-12-11)",
+      "logo_key": "ray_international"
+    },
+    {
+      "name": "زاس",
+      "models": [],
+      "note": "هویت برند برای پکیج گازسوز هنوز احراز نشده است. وب‌سایت رسمی ZASS آن را عرضه‌کننده لوازم خانگی و وسایل گرمایشی برقی معرفی می‌کند؛ در مقابل، منبع تعمیراتی برد پکیج به یک تیپ برد مشترک با یونیکال و ایرفل اشاره دارد و دو فهرست تعمیرکاری نیز کدهایی با نام Zass آورده‌اند. بنابراین ۱۷ کد موجود صرفاً ارجاع‌های ثانویه و نیازمند تطبیق با پلاک، مدل و برد واقعی هستند؛ مدل یا کد تازه‌ای اضافه نشده است.",
+      "source": "وب‌سایت رسمی ZASS: https://zass.ro/other-pages/despre-noi.html ; FAQ رسمی: https://zass.ro/other-pages/faq.html ; منابع ثانویه کدها: https://smartservice.az/error_code_detail/Zass-kombi ; https://myservis.az/ru/ErrorCodes/combiBoiler/zass ; منبع تعمیراتی برد پکیج.apk، مقاله استخراج‌شده زاس (12-20)",
+      "logo_key": "zass"
+    },
+    {
+      "name": "سونیه دوال",
+      "models": [
+        "مدل های ایزوتونین Isotwin و تیمافست Thema fast C/F",
+        "ISOFAST F 28 E",
+        "ISOFAST F 35 E"
+      ],
+      "note": "رکوردهای قدیمی Isotwin و ThemaFast از منبع APK تعمیرکاری و نیازمند بررسی باقی مانده‌اند. برای ISOFAST F 28 E و ISOFAST F 35 E، ۱۴ کد از جدول Fault Finding دفترچه سازنده ثبت شده است. دفترچه ISOFAST مربوط به بازار بریتانیاست و کدها به سایر مدل‌ها یا نسخه‌های بازار ایران تعمیم داده نمی‌شوند.",
+      "source": "فهرست نام برندهای بسته لوگوی پروژه PackageYar؛ مدل‌ها هنوز از دفترچه معتبر استخراج نشده‌اند.",
+      "logo_key": "saunier_duval"
+    },
+    {
+      "name": "سیلور آلزان",
+      "models": [],
+      "note": "بازبینی تکمیلی: جست‌وجوی مستقل برای «سیلور آلزان / Silver Alzan» هیچ دفترچه، صفحه سازنده یا مدل پکیج قابل انتسابی نشان نداد. تنها منبع تعمیراتی یافت‌شده، کدهای آلزان مدل میتوس را گزارش می‌کند؛ این داده‌ها بدون مدرک هم‌خانوادگی دستگاه یا تطبیق برد، به سیلور آلزان منتقل نمی‌شوند. فعلاً هیچ مدل و کد خطای قطعی برای این نام ثبت نشده است؛ برای تکمیل، عکس پلاک و برد یا دفترچه دستگاه لازم است.",
+      "source": "بازبینی منابع عمومی در 2026-12-11: https://groupiranservice.com/تمام-ارورها-و-کد-خطاهای-پکیج-تمام-برندها-و-مدل-ها/ (صرفاً آلزان مدل میتوس)؛ جست‌وجوی مستقل برای Silver Alzan بدون منبع سازنده یا دفترچه قابل انتساب. این منبع ثانویه به‌عنوان سند سیلور آلزان تلقی نشده است.",
+      "logo_key": "silver_alzan"
+    },
+    {
+      "name": "شاپه",
+      "models": [
+        "24 BLUE CF",
+        "24 BLUE VMC"
+      ],
+      "note": "مدل‌های 24 BLUE CF و 24 BLUE VMC از دفترچه رسمی سازنده مستند شدند. سایر مدل‌ها و خانواده‌های شاپه هنوز دفترچه مستقل و کدهای تأییدشده ندارند.",
+      "source": "دفترچه رسمی Chappée 24 BLUE CF / 24 BLUE VMC، بخش ۹، صفحه چاپی ۸.",
+      "logo_key": "chappee",
+      "source_url": "https://www.chappee.com/content/download/161891/file/Notice%20d%27utilisation%20LUNA%2BST%2BBLUE_.pdf#page=8"
+    },
+    {
+      "name": "شوفاژکار",
+      "models": [
+        "Comfort 20FH2",
+        "Comfort 24FH2",
+        "Comfort 28FH2",
+        "Comfort 32FH2",
+        "Comfort 40FH2",
+        "Elegante 24FH2",
+        "Elegante 28FH2",
+        "Elegante 24FX1",
+        "Elegante 24FX2",
+        "Elegante 28FX2",
+        "Floranc 24",
+        "Floranc 28",
+        "Floranc 30",
+        "Caprice (کد اختصاصی در منبع ثانویه مشخص نشده)"
+      ],
+      "note": "دفترچه‌های نصب منتشرشده برای نسل FH2 کامفورت و الگانت، مدل‌های دقیق را مشخص می‌کنند؛ اما جدول خطای قابل استناد برای این خانواده‌ها در محتوای قابل بررسی این نوبت در دسترس نبود. ۲۳ رکورد موجود APK برای مدل‌های کلی «الگانت و کامفورت» و «فلورنس» ثبت شده‌اند و با منابع تعمیراتی ثانویه تعارض دارند؛ همه در وضعیت نیازمند بررسی نگه داشته شده‌اند و نباید پاسخ قطعی یا مشترک برای نسل‌های FH2 و FX تلقی شوند. جدول‌های ثانویه Floranc و Elegante نیز با APK در چند کد اختلاف دارند. برای Caprice کد اختصاصی مستند نشده و کدهای Elegante به آن تعمیم داده نشده‌اند.",
+      "source": "https://shofazh.com/catalogs/chauffagekar-comfort-installation-manual/ ; https://shofazh.com/catalogs/chauffagekar-elegance-installation-manual/ ; https://tasisatpakeijesfahan.blogfa.com/?p=2 ; https://iran-dama.com/%DA%A9%D8%AF-%D8%AE%D8%B7%D8%A7%D9%87%D8%A7%DB%8C-%D9%BE%DA%A9%DB%8C%D8%AC-%D8%B4%D9%88%D9%81%D8%A7%DA%98-%DA%A9%D8%A7%D8%B1/",
+      "logo_key": "chauffagekar"
+    },
+    {
+      "name": "فالکه",
+      "models": [],
+      "note": "مدل و دفترچه رسمی مدل‌محور احراز نشده است. راهنمای استخراج‌شده شامل دو نسخه برد B&P و Honeywell و جدول‌های دارای معانی متعارض است؛ یک PDF آموزشی چندبرندی نیز فالکه را فقط در یک گروه نام می‌برد و مدل/برد را مشخص نمی‌کند. هیچ کدی از این منابع به بانک قطعی منتقل نشده؛ تا تطبیق پلاک و شماره برد، راهنما فقط needs_review است.",
+      "source": "راهنمای استخراج‌شده برد پکیج.apk؛ PDF آموزشی چندبرندی: https://www.scribd.com/document/1077939751/نصب-و-راه-اندازی-پکیج-دیواری ؛ راهنمای چندبرندی: https://servicekaar.ir/?p=4109 (بررسی 2026-12-11؛ منابع ثانویه، فاقد انتساب مدل‌محور)",
+      "logo_key": "falke"
+    },
+    {
+      "name": "فرولی",
+      "models": [
+        "Domitech F24/F32 & C24/C32",
+        "Divatech F24D/F32D"
+      ],
+      "note": "۴۳ رکورد موجود از دو خانواده Domitech و Divatech حفظ شده‌اند، اما تطبیق دفترچه‌ها با داده APK در چند کد اختلاف دارد؛ تا تأیید مدل دقیق، پسوند دستگاه و نسخه برد، همه کدها نیازمند بررسی هستند. صفحه رسمی Ferroli خانواده Divatech D را با مدل‌های F24/F32/F37 معرفی می‌کند؛ برابری دقیق نام‌های Divatech F24D/F32D موجود در داده با نسخه دفترچه باید کنترل شود.",
+      "source": "https://www.ferroli.com/int/products/boilers-residential/divatech-d ; https://www.manualslib.com/manual/825468/Ferroli-Domitech-F-24-32-D.html?page=36 ; https://manuals.plus/m/fb634b449590a9e5b6003174aeea0f549d18a33bacca4e3571cda023eb70d64a",
+      "logo_key": "ferroli"
+    },
+    {
+      "name": "فوندیتال",
+      "models": [
+        "ANTEA CTFS 40 (دفترچه IST 03 C 996 - 08)"
+      ],
+      "note": "در این نسخه فقط ANTEA CTFS 40 با شناسه دفترچه IST 03 C 996 - 08 دارای کدهای خطای تأییدشده از دفترچه میزبانی‌شده در وب‌سایت رسمی سازنده است. کدها به مدل‌های دیگر ANTEA، سری‌های Condensing/Next یا مدل‌های KC/KR/KRB تعمیم داده نشوند.",
+      "source": "https://www.fondital.com/downloads/7362/5019/IST_ANTEA_MONO_CTFS_40_UA.pdf",
+      "logo_key": "fondital"
+    },
+    {
+      "name": "مارس",
+      "models": [
+        "پکیج دیواری مارس؛ مدل دقیق از منابع ثانویه قابل تعیین نیست"
+      ],
+      "note": "هشت کد CO، CS، DH، FY، GS، HS، SY و YL فقط در چند منبع تعمیراتی ثانویه گزارش شده‌اند؛ دفترچه رسمی و تطبیق کارخانه‌ای در دسترس نیست. یک صفحه فروش/خدمات، دو نام «24000 جنیوس» و «26000 مگا اسمارت» را برای محصولات مارس ذکر می‌کند، اما کدهای هشت‌گانه را به هر مدل به‌طور مستند تفکیک نمی‌کند. یک پست انجمن تعمیرکاران برای «مگا اسمارت» مجموعه متفاوتی از کدهای E0، E1 و ... گزارش می‌کند؛ این داده انجمنی نیز تأیید کارخانه نیست. بنابراین هیچ‌یک از دو مجموعه به مدل خاصی منتسب نشده و پیش از تعمیر باید پلاک، برد و دفترچه همان دستگاه بررسی شود.",
+      "source": "https://karaj-package.com/mars/ ; https://nadinservice.com/خطاهای-پکیج-مارس/ ; https://tehranservic.niloblog.com/p/86/تعمیر-پکیج-مارس ; https://tasisatpakeijesfahan.blogfa.com/?p=2",
+      "logo_key": "mars",
+      "verification_audit": {
+        "review_date": "2026-12-11",
+        "result": "conflicting_secondary_sources_no_official_manual_verified",
+        "reported_model_names_secondary": [
+          "24000 جنیوس",
+          "26000 مگا اسمارت"
+        ],
+        "model_names_source": "https://karaj-package.com/mars/",
+        "existing_generic_codes": [
+          "CO",
+          "CS",
+          "DH",
+          "FY",
+          "GS",
+          "HS",
+          "SY",
+          "YL"
+        ],
+        "existing_codes_source": "https://nadinservice.com/خطاهای-پکیج-مارس/; https://karaj-package.com/mars/",
+        "separate_mega_smart_code_list": "E0,E1,E3,E4,E5,E6,E7,E8,E9,EE,EF,EL (community forum post; not manufacturer-verified)",
+        "separate_code_list_source": "https://kiansat.tv/showthread.php?s=d74cdf78cc953de543de06096ac7d0c2&t=103111",
+        "decision": "Do not merge or map the two code families; preserve existing eight records as community_reference with unspecified model."
+      }
+    },
+    {
+      "name": "مرکوری",
+      "models": [
+        "مدل های ND28 combo,DC28 combo ,مگاپلاس24 ,جنیوس26"
+      ],
+      "note": "هشت کد موجود از داده استخراجی APK بازبینی شدند. شرح کدها با دو منبع تعمیراتی مستقل تطبیق داده شد؛ CS و HS هر دو به حسگر برگشت نسبت داده شده‌اند و تفاوت دقیق آن‌ها روشن نیست. کدها برای خانواده‌های ND28 Combo، DC28 Combo، مگاپلاس 24 و جنیوس 26 در منبع ثانویه ذکر شده‌اند؛ تعمیم بین مدل‌ها بدون پلاک/برد و دفترچه رسمی مجاز نیست. همه رکوردها نیازمند تأیید نهایی مدل‌محور باقی مانده‌اند.",
+      "source": "https://pishehvaran.com/تعمیر-پکیج-مرکوری/ ; https://tehran-service.com/mercury-package-manual/ ; https://tehran-service.com/fix-mercury-package-error-code/",
+      "logo_key": "mercury"
+    },
+    {
+      "name": "مگارم",
+      "models": [],
+      "note": "تا تاریخ 2026-12-11 هویت «مگارم» به‌عنوان سازنده یا برند پکیج دیواری گازسوز و هیچ مدل مشخصی با منبع معتبر تأیید نشد. جست‌وجوی نام‌های «مگارم/مگ آرام/مگارام/Megaram» عمدتاً به نتایج نامرتبط (از جمله حافظه‌های رایانه‌ای MegaRAM و شرکت Megaram Kft در حوزه تجهیزات رایانه‌ای) رسید. این نتایج به برند پکیج تعمیم داده نمی‌شوند. نام برند صرفاً برای حفظ ورودی اولیه فهرست نگه داشته شده؛ هیچ مدل یا کد خطایی حدس زده نشده است. برای شناسایی، تصویر پلاک دستگاه، لوگوی روی بدنه یا دفترچه معتبر لازم است.",
+      "source": "ورودی اولیه فهرست برندهای بسته لوگوی پروژه PackageYar؛ بررسی وب در 2026-12-11 برای املای فارسی و لاتین، منبع معتبر مرتبط با پکیج دیواری پیدا نکرد. نتایج MEGARAM مربوط به ذخیره‌سازی رایانه‌ای و Megaram Kft مربوط به تجهیزات رایانه‌ای هستند؛ به این برند تعمیم داده نشده‌اند.",
+      "logo_key": "magarm"
+    },
+    {
+      "name": "نوتا",
+      "models": [
+        "24 CF",
+        "24 FF",
+        "Nota Bemol 24 FF",
+        "Nota Major N5 24",
+        "Nota Monotech M5-24",
+        "Nota Major 31",
+        "Nota Monotech 31",
+        "Nota Monotech 24 Fi",
+        "Nota NX 24 Fi",
+        "مدل BEMOL-5 24FF (نیازمند تطبیق پلاک)",
+        "مدل FF/31 (نیازمند تطبیق پلاک)",
+        "مدل NX31 (نیازمند تطبیق پلاک)"
+      ],
+      "note": "دفترچه NOTA مدل‌های 24 CF/FF دارای جدول خطای مستقل است؛ ۹ ردیف این خانواده با همان دفترچه تطبیق داده شد. گواهی Certigaz شماره 1312CN5728 (rev12) برند Nota و مدل‌های Major N5 24، Monotech M5-24، Major 31، Monotech 31، Monotech 24 Fi، NX 24 Fi و Nota Bemol 24 FF را فهرست می‌کند؛ این گواهی فقط هویت تجاری/مدل را پشتیبانی می‌کند و جدول خطا برای آن مدل‌ها ارائه نمی‌دهد. کدهای BEMOL-5، FF/31 و NX31 از منبع APK استخراج شده و نیازمند تطبیق جداگانه‌اند.",
+      "source": "دفترچه NOTA 24 CF/FF: https://electrokhadamat.ir/wp-content/uploads/2023/07/دفترچه-راهنمای-پکیج-نوتا.pdf ; گواهی Certigaz شماره 1312CN5728 (rev12) در دامنه رسمی Baymak: https://www.baymak.com.tr/media/3757/baymak-5728-r12.pdf",
+      "logo_key": "nota"
+    },
+    {
+      "name": "وایلانت",
+      "models": [
+        "ecoTEC plus 612",
+        "ecoTEC plus 615",
+        "ecoTEC plus 618",
+        "ecoTEC plus 624",
+        "ecoTEC plus 630",
+        "ecoTEC plus 637",
+        "ecoTEC plus 824",
+        "ecoTEC plus 831",
+        "ecoTEC plus 837",
+        "ecoTEC pro 24",
+        "ecoTEC pro 28"
+      ],
+      "note": "مدل‌های ecoTEC plus 612/615/618/624/630/637 و 824/831/837 و ecoTEC pro 24/28 در این نسخه به‌صورت دقیق ثبت شدند. ۳۰ کد خطای موجود فقط برای همین خانواده و محدوده سازگاری درج‌شده در هر رکورد نگهداری می‌شوند. این کدها به سری‌های turboTEC، atmoTEC، ecoFIT، نسل‌های جدید ecoTEC یا مدل‌های دیگر تعمیم داده نشوند. صفحه رسمی Vaillant وجود خانواده ecoTEC plus و مشخصات مدل‌های 612 تا 637 را تأیید می‌کند؛ دفترچه نصب/سرویس ecoTEC plus/pro مبنای مدل‌های دقیق سازگار با کدهاست. برای مدل‌های خارج از فهرست، پلاک دستگاه و دفترچه همان نسل باید جداگانه بررسی شود.",
+      "source": "Vaillant ecoTEC plus/pro Instructions for Installation and Servicing، جدول خطا 8.4، صفحات چاپی 46–47؛ صفحه رسمی محصول Vaillant ecoTEC plus 612/615/618/624/630/637: https://professional.vaillant.co.uk/for-installers/products/ecotec-plus-612-615-618-624-630-and-637-discontinued-3584.html ; راهنمای رسمی کدهای خطای Vaillant: https://www.vaillant.co.uk/service/boiler-fault-codes/",
+      "logo_key": "vaillant",
+      "source_url": "https://professional.vaillant.co.uk/for-installers/products/ecotec-plus-612-615-618-624-630-and-637-discontinued-3584.html"
+    },
+    {
+      "name": "وستن",
+      "models": [
+        "STAR DIGIT 240 i",
+        "STAR DIGIT 240 Fi",
+        "STAR DIGIT 280 Fi",
+        "STAR DIGIT 310 Fi",
+        "STAR DIGIT 1.240 Fi",
+        "STAR DIGIT 1.310 Fi"
+      ],
+      "note": "در این نسخه فقط خانواده STAR DIGIT با مدل‌های 240 i، 240 Fi، 280 Fi، 310 Fi، 1.240 Fi و 1.310 Fi از دفترچه 7221845.01 ثبت شده است. ۱۳ کد موجود با جدول رسمی صفحه 74 تطبیق داده و اصلاح شدند. ۷ کد دیگر استخراجی APK در وضعیت needs_review باقی مانده‌اند؛ به مدل‌های دیگر Westen تعمیم داده نشوند.",
+      "source": "دفترچه Westen Star Digit، سند 7221845.01: https://service.baxi.ru/info/download-manual?name=Westen+Star+digit.pdf",
+      "logo_key": "westen"
+    },
+    {
+      "name": "ویسمن",
+      "models": [
+        "Vitodens 100-W B1HE Series (manual 6167 818 - 23)",
+        "Vitodens 100-W B1KE Combi Series (manual 6167 818 - 23)"
+      ],
+      "note": "مدل‌ها و کدهای این بخش فقط بر اساس دفترچه رسمی نصب و سرویس Vitodens 100-W سری B1HE و سری ترکیبی B1KE ثبت شده‌اند. کدها به Vitodens 200 یا نسل‌های دیگر تعمیم داده نشوند.",
+      "source": "دفترچه رسمی Viessmann Vitodens 100-W B1HE/B1KE Combi Installation/Service، سند 6167 818 - 21، 08/2025.",
+      "logo_key": "viessmann"
+    },
+    {
+      "name": "گرم‌ایران",
+      "models": [
+        "ECO3 240 Fi",
+        "ECO3 280 Fi"
+      ],
+      "note": "مدل‌های ECO3 240 Fi و ECO3 280 Fi و کدهای خطای E01، E02، E03، E04، E05، E06، E10، E25 و E35 از دفترچه رسمی گرم ایران استخراج شده‌اند. این داده‌ها فقط به همین دو مدل و همین دفترچه محدودند.",
+      "source": "https://www.garmiran.com/assets/Catalog/0905a1fe-3300-4628-87fb-af44025e966c.pdf",
+      "logo_key": "garmiran"
+    },
+    {
+      "name": "گلدیران",
+      "models": [
+        "Pioneer P262-F / P262-FW (پسوند دقیق با پلاک دستگاه تطبیق داده شود)",
+        "Pioneer P302-F / P302-FW (پسوند دقیق با پلاک دستگاه تطبیق داده شود)",
+        "Prestige (ظرفیت‌های 24000 و 28000 در منابع ثانویه گزارش شده؛ کد مدل نیازمند تأیید)",
+        "Max Elite (نسخه فن‌دار و بدون فن در منابع ثانویه گزارش شده؛ کد مدل نیازمند تأیید)"
+      ],
+      "note": "فهرست مدل‌ها در این نسخه از منابع ثانویه بازار/تعمیراتی دقیق‌تر شده است، نه دفترچه رسمی سازنده. نام‌های Pioneer P262/P302، Prestige و Max Elite در چند منبع دیده می‌شوند؛ پسوند مدل و نسخه برد باید از پلاک دستگاه تأیید شود. هر ۲۴ رکورد خطای موجود با وضعیت needs_review حفظ شده‌اند؛ به‌دلیل تعارض منابع در نگاشت کدها، هیچ شرحی رسمی یا قطعی اعلام نشده و هیچ کد جدیدی اضافه نشده است.",
+      "source": "منابع ثانویه شناسایی مدل‌ها: https://drpackage.ir/goldiran/ ; https://pishehvaran.com/تعمیر-پکیج-گلدیران/ ; https://cafetasisat.com/پکیج-گلدیران/208-پکیج-گلدیران-pioneer-p302-fw.html ; دفترچه رسمی مدل‌محور برای این بازبینی احراز نشد.",
+      "logo_key": "goldiran"
+    },
+    {
+      "name": "یونیکال",
+      "models": [
+        "EVE 05 RTN 24",
+        "EVE 05 RTFS 24",
+        "EVE 05 CTN 24",
+        "EVE 05 CTFS 24",
+        "EVE 05 CTN 24 F",
+        "EVE 05 CTFS 24 F",
+        "Alkon 09 (مدل؛ کد خطا نیازمند دفترچه دقیق)",
+        "IDEA (مدل؛ کد خطا نیازمند دفترچه دقیق)"
+      ],
+      "note": "مدل‌های شش‌گانه سری EVE 05 در دفترچه رسمی UNICAL، سند 00333084، صفحه مشخصات فنی فهرست شده‌اند. ۱۱ کد فعال بانک فقط به همین شش مدل EVE 05 محدودند. دفترچه برای این سری، مدل‌های RTN/RTFS (گرمایش فقط) و CTN/CTFS (گرمایش و آب گرم مصرفی) را تفکیک می‌کند؛ پسوند F و نسخه بدون F عیناً حفظ شده‌اند. مدل‌های Alkon 09 و IDEA در فهرست برند حفظ شده‌اند، اما در این مرحله دفترچه مدل‌محور و کد خطای قابل انتساب برای آن‌ها تأیید نشده است؛ هیچ‌یک از ۱۱ کد EVE 05 به Alkon 09 یا IDEA تعمیم داده نمی‌شود.",
+      "source": "دفترچه رسمی UNICAL EVE 05، سند 00333084، 1st edition 02/2009: https://www.unicalag.it/upload/blocchi/X54allegatoMANUALE_INSTALLAZIONE1-2X_0782_2_00333084.pdf",
+      "logo_key": "unical"
+    },
+    {
+      "name": "E.C.A",
+      "models": [
+        "مدل کانفئوپلاس Canfeoplus",
+        "مدل پروتئوس پلاس PROTEUS PLUSR",
+        "مدل پروتئوس PROTEUS",
+        "مدل فرتیوس FORTIUS",
+        "PROTEUS PREMIX 14/20/24/28/30/35/45 HM",
+        "PROTEUS PREMIX 14/20/24/28/30/35/45 HCH",
+        "PROTEUS PREMIX 14/20/24/28/30/35/45 HST",
+        "CONFEO PREMIX P 14/20/24/28/30/35 HM/HCH/HST"
+      ],
+      "note": "مدل‌های جدید PROTEUS PREMIX و CONFEO PREMIX P فقط بر اساس دفترچه‌های مدل‌محور ثبت شده‌اند. رکوردهای قدیمی CanfeoPlus، Proteus Plus، Proteus و Fortius همچنان needs_review هستند و نباید با خانواده‌های جدید یکی فرض شوند.",
+      "source": "https://ecaboilers.co.uk/upload/files/product_files_2020-04-07_11-29-062.pdf ; https://www.freeboilermanuals.com/assets/pdf/E.C.A/confeo-premix-user-manual.pdf"
+    },
+    {
+      "name": "اخگر",
+      "models": [
+        "مدل ARA"
+      ],
+      "note": "از فهرست برندهای منبع استخراجی اضافه شده است؛ مدل‌ها فقط در صورت وجود رکورد منبع درج شده‌اند. لوگوی تأییدشده در این بسته موجود نیست."
+    },
+    {
+      "name": "ارونیکس ARONIX",
+      "models": [
+        "مدل آلوینا",
+        "مدل رومنس",
+        "مدل ریتانا",
+        "مدل سیلوانا",
+        "مدل ویونا",
+        "مدل بریتا"
+      ],
+      "note": "بازبینی تکمیلی v74: برای ارونیکس یک منبع تعمیراتی ثانویه مستقل، کدهایی را برای مدل‌های دیجیتال، بریتا، رومانس، سیلوانا و آلونیا فهرست می‌کند. تطبیق با بانک استخراجی پروژه فقط در سطح بخشی از نام مدل/کد ممکن است؛ نام‌ها و کدها در چند مورد اختلاف دارند (از جمله آلوینا/آلونیا، رومنس/رومانس و کدهای دیجیتال ERR مقابل E). برای ریتانا و ویونا نیز تطبیق مدل‌محور قطعی به دست نیامد. بنابراین هیچ‌یک از ۵۶ رکورد به وضعیت تأییدشده ارتقا نیافت و هیچ کد یا مدل جدیدی اضافه نشد. تا دریافت دفترچه رسمی یا عکس پلاک و برد، تمام رکوردها needs_review باقی می‌مانند."
+    },
+    {
+      "name": "استانبول",
+      "models": [
+        "مدل E",
+        "مدل معمولی",
+        "BEE24 (استانبول 24 kW)",
+        "BEE28 (استانبول 28 kW)",
+        "BEE32 (استانبول 32 kW)",
+        "Diamond35 (استانبول چگالشی 35 kW)"
+      ],
+      "note": "مدل‌های E و معمولی از داده‌های استخراج‌شده قبلی حفظ شده‌اند. مدل‌های تجاری BEE24، BEE28، BEE32 و Diamond35 از کاتالوگ محصول شناسایی شده‌اند؛ جدول خطاهای این مدل‌ها با مدل E/معمولی قابل تعمیم نیست و تا دریافت دفترچه فنی متناظر، کدها نیازمند بررسی باقی می‌مانند. منابع: کاتالوگ محصول همگام/استانبول و منابع تعمیراتی ثانویه با جداول متعارض.",
+      "source": "https://cdnc.heyzine.com/files/uploaded/v3/f91aadcc362b86091bc8b062610103e2e01d52a5.pdf#page=122 ; https://drpackage.ir/istanbul/ ; https://karaj-package.com/istanbul/"
+    },
+    {
+      "name": "ایرتور IRTUR",
+      "models": [
+        "مدل Calora Digital",
+        "مدل Canfeo Premix",
+        "مدل Proteus Plus"
+      ],
+      "note": "مدل‌های Calora Digital، Canfeo Premix و Proteus Plus از داده‌های قبلی حفظ شده‌اند. تطبیق کدهای خطا با منابع تعمیراتی عمومی دارای اختلاف است؛ تا دریافت دفترچه رسمی متناظر با مدل و برد، تمام کدها نیازمند بررسی باقی می‌مانند. لوگوی تأییدشده در این بسته موجود نیست."
+    },
+    {
+      "name": "بیاسی BIASI",
+      "models": [
+        "مدل Rinnova",
+        "RinNova Adaptive 25C (M300V.2025 SM)",
+        "RinNova Adaptive 30C (M300V.2530 SM)",
+        "RinNova Adaptive 35C (M300V.3035 SM)"
+      ],
+      "note": "از فهرست برندهای منبع استخراجی اضافه شده است؛ مدل‌ها فقط در صورت وجود رکورد منبع درج شده‌اند. لوگوی تأییدشده در این بسته موجود نیست. مدل‌های RinNova Adaptive با شماره مدل و برد منطبق با دفترچه رسمی ۲۰۲۳ افزوده شد؛ کدهای این نسل جدا از رکوردهای قدیمی Rinnova نگهداری می‌شوند."
+    },
+    {
+      "name": "روکا Roca",
+      "models": [
+        "مدل لائورا Laura",
+        "مدل ویکتوریا Victoria",
+        "روکا پلاس",
+        "Victoria 20",
+        "Victoria 20/20",
+        "Victoria 20 F",
+        "Victoria 20/20 F",
+        "Victoria 20/20 T",
+        "Victoria 20/20 c",
+        "Victoria 20/20 Fc"
+      ],
+      "note": "مدل‌های Victoria 20 family با دفترچه رسمی خطاهای LED تأیید شده‌اند؛ Laura و Roca Plus هنوز نیازمند تطبیق دفترچه دقیق هستند."
+    },
+    {
+      "name": "شفیع سازه شرق",
+      "models": [],
+      "note": "بازبینی v75: مدل/برد دقیق پکیج دیواری شفیع سازه شرق از منبع رسمی مدل‌محور احراز نشد. ۲۱ رکورد موجود در APK با برچسب کلی «مدل یونیکال» استخراج شده‌اند؛ این برچسب به‌تنهایی اثبات‌کننده تعلق کدها به محصولات شفیع سازه شرق نیست. رکوردها با وضعیت needs_review حفظ شده‌اند و تا دریافت دفترچه/پلاک مدل و برد، به هیچ مدل شفیع سازه شرق منتسب نمی‌شوند. منابع وب موجود عمدتاً محصولات زمینی و دیگ‌های صنعتی این شرکت را معرفی می‌کنند و برای تعیین کدهای پکیج دیواری کافی نیستند.",
+      "source": "APK استخراج‌شده پروژه برای ۲۱ رکورد؛ بررسی ثانویه: https://etedal1.4kia.ir/info/759176/ و https://www.standard-quality.com/wp-content/uploads/2015/03/نشر\fیه-استاندارد-و-کیفیت-شماره-10.pdf"
+    },
+    {
+      "name": "لامبرت LAMBERT",
+      "models": [
+        "مدل نمایشگر دما با LED",
+        "مدل صفحه دیجیتالی",
+        "LPY 24Fi",
+        "LPY 28Fi",
+        "LPY 33Fi",
+        "LPY 42Fi",
+        "LPY 45Fi"
+      ],
+      "note": "مدل‌های LPY 24/28/33/42/45 Fi و کدهای خطای آن‌ها از دفترچه رسمی Baymak ثبت شده‌اند. مدل‌های قدیمی LED و صفحه دیجیتال همچنان نیازمند تطبیق مستقل‌اند؛ کدهای LPY به آن‌ها تعمیم داده نشوند. لوگوی تأییدشده در این بسته موجود نیست."
+    },
+    {
+      "name": "نوافلوریدا NOVAFLORIDA",
+      "models": [
+        "مدل ولا Vela",
+        "مدل پیکتور PICTOR",
+        "ALTAIR B (BTFS/BTN)"
+      ],
+      "note": "از فهرست برندهای منبع استخراجی اضافه شده است؛ مدل‌ها فقط در صورت وجود رکورد منبع درج شده‌اند. لوگوی تأییدشده در این بسته موجود نیست. خانواده ALTAIR B از دفترچه رسمی شناسایی شد؛ الگوهای چراغ فقط برای همین خانواده معتبرند."
+    },
+    {
+      "name": "والترو VALTRO",
+      "models": [
+        "مدل های B5-X5-C2",
+        "مدل های G2-R9",
+        "مدل G8"
+      ],
+      "note": "مدل‌های ثبت‌شده در بانک: B5/X5/C2، G2/R9 و G8. برای این مدل‌ها دفترچه رسمی قابل‌اتکا در بررسی این نسخه پیدا نشد؛ ۳۱ رکورد خطای موجود از منبع استخراجی قبلی حفظ شده و همگی needs_review هستند. کدهای یک مدل به مدل دیگر تعمیم داده نشده‌اند. یک منبع خدماتی ثالث برای G8 با رکوردهای فعلی تعارض دارد و تا تطبیق با برد/دفترچه رسمی وارد بانک نشده است. لوگوی تأییدشده در این بسته موجود نیست."
+    },
+    {
+      "name": "پلار POLAR",
+      "models": [
+        "Lucky Star (لاکی استار)",
+        "Ocean Star (اوشن استار)"
+      ],
+      "note": "دو مدل جداگانه نگهداری شده‌اند. کدهای E1 تا E7 در هر دو فهرست منبع ثانویه دیده می‌شوند؛ E0 و EE فقط در فهرست Lucky Star دیده شده‌اند. دفترچه رسمی کارخانه در دسترس نبود؛ داده‌ها مرجع تعمیراتی و نیازمند تطبیق با پلاک و برد هستند.",
+      "source": "فهرست جداگانه Lucky Star: https://atkh.blogfa.com/post/88/ ; فهرست جداگانه Ocean Star: https://atkh.blogfa.com/post/89/ ; مقایسه ثانویه: https://groupiranservice.com/تمام-ارورها-و-کد-خطاهای-پکیج-تمام-برندها/"
+    },
+    {
+      "name": "آرسام",
+      "models": [
+        "مدل‌های عرضه‌شده؛ مدل دقیق باید از پلاک دستگاه ثبت شود"
+      ],
+      "note": "وجود محصولات پکیج دیواری آرسام در فهرست فروشگاهی بازار مشاهده شده است؛ اما مدل دقیق و دفترچه رسمی قابل اتکا برای استخراج کد خطا در این بررسی تأیید نشد. فعلاً فقط برند ثبت شده و هیچ کد خطایی به آن نسبت داده نشده است.",
+      "source": "فهرست محصولات پکیج دیواری تاسیسات کلاب: https://tasisatclub.com/product-category/تجهیزات-موتورخانه-گرمایشی/پکیج-گرمایشی/پکیج-دیواری/"
+    },
+    {
+      "name": "آلپ ALP",
+      "models": [
+        "پکیج دیواری برقی CHB24",
+        "پکیج دیواری برقی CHB24T",
+        "پکیج دیواری برقی CHB28",
+        "پکیج دیواری برقی CHB28T",
+        "پکیج دیواری برقی CHB30",
+        "پکیج دیواری برقی CHB40T",
+        "پکیج دیواری برقی CHB60T",
+        "پکیج دیواری برقی CHA24",
+        "پکیج دیواری برقی CHA24T"
+      ],
+      "note": "آلپ (گروه صنعتی آلپ/زرین صنعت آلپ) در این رکورد به پکیج‌های دیواری برقی اشاره دارد؛ این برند با «آلپروس» (Alpros) که نام یک خانواده پکیج گازسوز در منابع تعمیراتی است یکی نیست. مدل‌های CHB/CHA از فهرست محصولات فروشگاهی و کاتالوگ‌های عمومی شناسایی شده‌اند و پیش از ثبت هر خطا باید پلاک دستگاه، نوع برد و دفترچه همان مدل دریافت شود. در این نسخه هیچ کد خطایی به آلپ نسبت داده نشده است؛ کدهای آلپروس عمداً منتقل نشده‌اند.",
+      "source": "فهرست محصولات آلپ: https://tasisatclub.com/برند/آلپ/ ؛ مشخصات مدل CHB28: https://tasisatclub.com/product/پکیج-برقی-آلپ-28000-مدل-chb28/ ؛ مشخصات CHB40T: https://tasisatclub.com/product/پکیج-برقی-آلپ-40000-مدل-chb40t/ ؛ کاتالوگ/صفحه گروه صنعتی آلپ: https://alpsanat.com/"
+    },
+    {
+      "name": "آلپروس ALPROS",
+      "models": [
+        "آلتای (Altay) مدل آلپروس؛ تطبیق پلاک و نوع برد الزامی است"
+      ],
+      "note": "آلپروس با برند آلپ (ALP) و پکیج‌های برقی CHB/CHA یکی نیست. تنها یک منبع انجمنی قدیمی، فهرستی از کدهای E0 تا E9 (به‌جز E5) را برای پکیج دیواری آلپروس منتشر کرده است؛ این کدها فعلاً همگی نیازمند تطبیق با دفترچه و برد واقعی هستند و نباید به مدل‌های دیگر تعمیم داده شوند. ویدئوی راهنمای آلتای نیز نام آلپروس را به‌عنوان مدل آلتای ذکر می‌کند؛ برای قطعیت مدل باید پلاک دستگاه بررسی شود. هیچ کد رسمی کارخانه‌ای در این مرحله تأیید نشده است.",
+      "source": "https://kiansat.tv/showthread.php?s=d74cdf78cc953de543de06096ac7d0c2&t=103113 ; https://www.youtube.com/watch?v=zyGKqnFBeOQ"
+    }
+  ]
+}
