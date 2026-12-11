@@ -567,7 +567,7 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
                 Text('منبع: ${entry['source_title']}'),
                 if ((entry['source_page'] ?? '').toString().isNotEmpty)
                   Text(entry['source_page'].toString()),
-                Text('وضعیت: ${entry['status'] ?? 'نامشخص'}'),
+                Text('وضعیت: ${entry['status'] == 'verified_from_official_manual' ? 'تأییدشده با دفترچه رسمی' : entry['status'] == 'needs_technical_review' ? 'نیازمند تطبیق فنی' : 'نامشخص'}'),
               ],
             ],
           ),
