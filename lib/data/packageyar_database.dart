@@ -62,10 +62,8 @@ class PackageYarDatabase {
       // Do not surface records explicitly marked as conflicting/ambiguous.
       // They remain in the bundled database for editorial review, but must not
       // be presented as diagnostic answers to technicians.
-      // Butane diagnostic rows are shown only after a model-specific official-source
-      // verification. Third-party extracts remain stored for editorial review and
-      // must not be presented as confirmed repair answers.
-      if (entryBrandIsButane(entry) && entry['status'] != 'verified_from_official_source') return false;
+      // Community-source Butane rows are intentionally searchable. Their distinct
+      // source status and warning presentation are rendered by the UI.
       if (entry['status'] == 'needs_review') return false;
       final entryBrand = (entry['brand'] ?? '').toString();
       if (brand != 'همه' && !_sameBrand(entryBrand, brand)) return false;
