@@ -1278,13 +1278,16 @@ class _ModuleEntryTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 9),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
-    child: ListTile(
-      onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: champagne.withValues(alpha: .12), borderRadius: BorderRadius.circular(13)), child: Icon(entry.icon, color: champagne, size: 22)),
-      title: Text(entry.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-      subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(entry.subtitle, style: TextStyle(color: softText, fontSize: 10))),
-      trailing: Icon(Icons.chevron_left_rounded, color: softText),
+    child: Material(
+      color: Colors.transparent,
+      child: ListTile(
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: champagne.withValues(alpha: .12), borderRadius: BorderRadius.circular(13)), child: Icon(entry.icon, color: champagne, size: 22)),
+        title: Text(entry.title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+        subtitle: Padding(padding: const EdgeInsets.only(top: 4), child: Text(entry.subtitle, style: TextStyle(color: softText, fontSize: 10))),
+        trailing: Icon(Icons.chevron_left_rounded, color: softText),
+      ),
     ),
   );
 }
