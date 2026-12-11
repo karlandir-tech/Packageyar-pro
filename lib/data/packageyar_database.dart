@@ -87,17 +87,6 @@ class PackageYarDatabase {
     }).toList(growable: false);
   }
 
-  List<Map<String, dynamic>> searchArticles({String query = '', String category = ''}) {
-    final q = _normalize(query);
-    return articles.where((article) {
-      if (category.isNotEmpty && article['category'] != category) return false;
-      if (q.isEmpty) return true;
-      final text = [article['title'], article['brief'], article['content'], article['category']]
-          .map((value) => value?.toString() ?? '').join(' ');
-      return _normalize(text).contains(q);
-    }).toList(growable: false);
-  }
-
   static String _brandKey(String value) {
     final normalized = value.trim().toLowerCase()
         .replaceAll('ي', 'ی').replaceAll('ك', 'ک')
