@@ -13,7 +13,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import java.util.zip.GZIPInputStream
 
 class MainActivity : Activity() {
     private val navy = Color.rgb(13, 25, 47)
@@ -565,7 +564,7 @@ class MainActivity : Activity() {
             for (i in 0 until entries.length()) all.add(entries.getJSONObject(i))
         } catch (_: Exception) { }
         try {
-            val json = GZIPInputStream(assets.open("butan_database.fa.json.gz")).bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val json = assets.open("butan_database.fa.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
             val db = org.json.JSONObject(json)
             val brand = db.optString("brand", "بوتان")
             val safety = db.optString("safety")
