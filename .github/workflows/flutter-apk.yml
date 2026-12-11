@@ -76,7 +76,7 @@ jobs:
           if settings.exists():
               source = settings.read_text(encoding="utf-8")
               marker = "    repositories {"
-              mirror = '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\n'
+              mirror = '        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' + chr(10)
               if mirror.strip() not in source:
                   if marker not in source:
                       raise SystemExit("Gradle pluginManagement repositories block not found")
