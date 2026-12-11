@@ -271,7 +271,7 @@ class MainActivity : Activity() {
                     } else {
                         results.forEach { item ->
                             val community = item.optString("provenance_type") == "community"
-                            val errorColor = if (community) Color.rgb(255, 126, 118) else ink
+                            val errorColor = Color.rgb(255, 126, 118)
                             resultBox.addView(infoCard("${item.optString("brand")} • ${item.optString("code")}", ""))
                             resultBox.addView(text(item.optString("summary"), 13, errorColor, true))
                             val models = (item.optJSONArray("compatible_models") ?: item.optJSONArray("models"))
@@ -292,7 +292,11 @@ class MainActivity : Activity() {
                             }
                             resultBox.addView(warning(item.optString("safety")))
                             if (item.optString("source").isNotBlank()) resultBox.addView(text("منبع: " + item.optString("source"), 10, muted, false))
-                            val verificationLabel = if (item.optString("provenance_type") == "official_manual") "تأییدشده با دفترچه رسمی" else "اطلاعات تجربی؛ منبع غیراسمی"
+                            val verificationLabel = when {
+                                item.optString("provenance_type") == "official_manual" || item.optString("status").startsWith("verified") -> "تأییدشده با منبع رسمی"
+                                item.optString("provenance_type") == "community" -> "اطلاعات تجربی؛ منبع غیراسمی"
+                                else -> "منبع ثانویه؛ تطبیق مدل الزامی است"
+                            }
                             resultBox.addView(text("وضعیت منبع: $verificationLabel", 11, muted, false))
                             val conflicts = item.optJSONArray("unofficial_source_conflicts")
                             if (item.optString("provenance_type") == "community" || (conflicts != null && conflicts.length() > 0)) {
@@ -562,8 +566,45 @@ class MainActivity : Activity() {
         } catch (_: Exception) { }
         try {
             val json = GZIPInputStream(assets.open("butan_database.fa.json.gz")).bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val entries = org.json.JSONObject(json).getJSONArray("entries")
-            for (i in 0 until entries.length()) all.add(entries.getJSONObject(i))
+            val db = org.json.JSONObject(json)
+            val brand = db.optString("brand", "بوتان")
+            val safety = db.optString("safety")
+            val official = db.optJSONArray("official") ?: org.json.JSONArray()
+            for (i in 0 until official.length()) {
+                val row = official.getJSONArray(i)
+                val item = org.json.JSONObject()
+                item.put("brand", brand)
+                item.put("compatible_models", org.json.JSONArray().put(row.optString(0)))
+                item.put("code", row.optString(1))
+                item.put("summary", row.optString(2))
+                item.put("solution", row.optString(3))
+                item.put("source", row.optString(4))
+                item.put("source_url", row.optString(5))
+                item.put("unofficial_source_conflicts", row.optJSONArray(6) ?: org.json.JSONArray())
+                item.put("safety", safety)
+                item.put("status", "verified")
+                item.put("provenance_type", "official_manual")
+                item.put("source_note", "این شرح با دفترچه رسمی همین خانواده مدل تطبیق داده شده است؛ به مدل‌های دیگر تعمیم داده نشود.")
+                all.add(item)
+            }
+            val community = db.optJSONArray("community") ?: org.json.JSONArray()
+            for (i in 0 until community.length()) {
+                val row = community.getJSONArray(i)
+                val item = org.json.JSONObject()
+                item.put("brand", brand)
+                item.put("compatible_models", org.json.JSONArray().put(row.optString(0)))
+                item.put("code", row.optString(1))
+                item.put("summary", row.optString(2))
+                item.put("solution", row.optString(3))
+                item.put("unofficial_details", row.optString(3))
+                item.put("unofficial_source_conflicts", row.optJSONArray(4) ?: org.json.JSONArray())
+                item.put("source", "استخراج از APKهای عیب‌یابی ثالث و منابع غیراسمی")
+                item.put("source_note", db.optString("community_note"))
+                item.put("safety", safety)
+                item.put("status", "community")
+                item.put("provenance_type", "community")
+                all.add(item)
+            }
         } catch (_: Exception) { }
         return all
     }
@@ -627,7 +668,7 @@ class MainActivity : Activity() {
         }
         entries.forEach { item ->
             val community = item.optString("provenance_type") == "community"
-            val errorColor = if (community) Color.rgb(255, 126, 118) else ink
+            val errorColor = Color.rgb(255, 126, 118)
             body.addView(infoCard(item.optString("code"), ""))
             body.addView(text(item.optString("summary"), 13, errorColor, true))
             body.addView(text(item.optString("solution"), 12, errorColor, false))
@@ -635,7 +676,7 @@ class MainActivity : Activity() {
             body.addView(warning(item.optString("safety")))
             val conflicts = item.optJSONArray("unofficial_source_conflicts")
             if (community || (conflicts != null && conflicts.length() > 0)) {
-                body.addView(actionButton("توضیح منبع و سوابق اطلاعات") { showSourceNotes(item) })
+                body.addView(actionButton("توضیح منبع و سوابق اطلاعات") { showSourceNotes(item, true) })
             }
         }
         if (entries.isEmpty()) body.addView(infoCard("کدی ثبت نشده", "برای این مدل هنوز کد خطای مستندی در بانک وجود ندارد."))
@@ -644,7 +685,7 @@ class MainActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
-    private fun showSourceNotes(item: org.json.JSONObject) {
+    private fun showSourceNotes(item: org.json.JSONObject, returnToModel: Boolean = false) {
         root.removeAllViews()
         root.addView(header("درباره منبع اطلاعات", "${item.optString("brand")} • ${item.optString("code")}", true))
         val body = column(14)
@@ -661,7 +702,11 @@ class MainActivity : Activity() {
             body.addView(text(conflictText, 12, Color.rgb(255, 126, 118), false))
         }
         body.addView(infoCard("نکته فنی", "اگر شرح ناقص است یا با مدل/نسخه برد دستگاه تطبیق ندارد، آن را مبنای تعویض قطعه یا دستکاری مدار ایمنی قرار ندهید. ابتدا مدل کامل و شماره برد را تطبیق دهید."))
-        body.addView(actionButton("بازگشت") { showSection("جستجوی کد خطا") })
+        val modelName = item.optJSONArray("compatible_models")?.optString(0).orEmpty()
+        body.addView(actionButton("بازگشت") {
+            if (returnToModel && modelName.isNotBlank()) showModelErrors(item.optString("brand"), modelName)
+            else showSection("جستجوی کد خطا")
+        })
         val scroll = ScrollView(this); scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
     }
