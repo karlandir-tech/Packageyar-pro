@@ -10,8 +10,11 @@ void main() {
     expect(find.text('جستجوی خطا'), findsOneWidget);
   });
 
-  test('Butane community records are visible with explicit source provenance', () async {
-    final database = await PackageYarDatabase.load();
+  testWidgets('Butane community records are visible with explicit source provenance', (WidgetTester tester) async {
+    late PackageYarDatabase database;
+    await tester.runAsync(() async {
+      database = await PackageYarDatabase.load();
+    });
     final entries = database.searchErrors(brand: 'بوتان');
     expect(entries, isNotEmpty);
 
@@ -33,5 +36,4 @@ void main() {
     expect(entries.where((entry) =>
         (entry['status'] ?? '').toString() == 'needs_technical_review'), isEmpty);
   });
-
 }
