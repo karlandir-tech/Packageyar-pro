@@ -46,7 +46,7 @@ class PackageYarDatabase {
   }
 
   List<String> modelsForBrand(String brand) {
-    final match = brands.where((item) => _sameBrand(item['name']?.toString() ?? '', brand));
+    final match = brands.where((item) => _sameBrand(item['name']?.toString() ?? '', brand) || _stringList(item['aliases']).any((alias) => _sameBrand(alias, brand)));
     if (match.isEmpty) return const [];
     final models = match.first['models'];
     if (models is! List) return const [];
@@ -58,7 +58,6 @@ class PackageYarDatabase {
     String brand = 'همه',
   }) {
     final q = _normalize(query);
-    if (q.isEmpty && brand == 'همه') return const [];
     return errors.where((entry) {
       final entryBrand = (entry['brand'] ?? '').toString();
       if (brand != 'همه' && !_sameBrand(entryBrand, brand)) return false;
@@ -99,9 +98,50 @@ class PackageYarDatabase {
     }).toList(growable: false);
   }
 
+  static String _brandKey(String value) {
+    final normalized = _normalize(value);
+    final latin = normalized.replaceAll(RegExp(r'[^a-z0-9]'), '');
+    const latinAliases = <String, String>{
+      'butan': 'بوتان', 'iranradiator': 'ایران رادیاتور', 'lorch': 'لورچ',
+      'isatis': 'ایساتیس', 'airfel': 'ایرفل', 'baymak': 'بایماک',
+      'falke': 'فالکه', 'mercury': 'مرکوری', 'duotherm': 'دئوترم',
+      'rayinternational': 'ری', 'fondital': 'فوندیتال', 'unical': 'یونیکال',
+      'saunierduval': 'سونیه دوال', 'baykan': 'بایکان', 'bykanvista': 'ویستا',
+      'zass': 'زاس', 'novaflorida': 'نوافلوریدا', 'polar': 'پلار',
+      'tachi': 'تاچی', 'goldiran': 'گلدیران', 'bosch': 'بوش',
+      'ferroli': 'فرولی', 'barrelli': 'بارلی', 'ariston': 'آریستون',
+      'lambert': 'لامبرت', 'demrad': 'دمراد', 'italterm': 'ایتالترم',
+      'deoterm': 'دئوترم', 'megaterm': 'مگاترم', 'chauffagekar': 'شوفاژکار',
+      'eca': 'E.C.A', 'radiant': 'رادیانت', 'mars': 'مارس',
+      'navien': 'ناوین', 'vaillant': 'وایلانت', 'biasi': 'بیاسی',
+      'imer गैs': 'ایمرگاز', 'immergas': 'ایمرگاز', 'geom at': 'گئومات',
+      'geomat': 'گئومات', 'mishen': 'میشن', 'garmiran': 'گرميران',
+      'alexia': 'الکسیا', 'roca': 'روکا', 'class': 'کلاس',
+      'alzan': 'آلزان', 'silveralzan': 'آلزان', 'nota': 'نوتا',
+      'viessmann': 'ویسمن', 'demirdokum': 'دمیر دوکوم', 'amatis': 'آماتیس',
+      'westen': 'وستن', 'baxi': 'باکسی', 'chappee': 'شاپه',
+      'sgp': 'SGP', 'asl': 'ASL', 'vista': 'ویستا',
+    };
+    if (latinAliases.containsKey(latin)) return latinAliases[latin]!;
+    var persian = normalized
+        .replaceAll(RegExp(r'[a-z0-9]+'), ' ')
+        .replaceAll(RegExp(r'[^آ-ی]+'), ' ')
+        .replaceAll(RegExp(r'\\s+'), ' ')
+        .trim();
+    if (persian.contains('مگاترم')) return 'مگاترم';
+    if (persian.contains('ایران رادیاتور')) return 'ایران رادیاتور';
+    if (persian.contains('اریستون')) return 'آریستون';
+    if (persian.contains('الزان')) return 'آلزان';
+    if (persian.contains('اماتیس')) return 'آماتیس';
+    if (persian.contains('دمیردوکوم') || persian.contains('دمیر دوکوم')) return 'دمیر دوکوم';
+    if (persian == 'پلاد') return 'پلار';
+    return persian.isNotEmpty ? persian : normalized;
+  }
+
   static bool _sameBrand(String a, String b) {
-    final left = _normalize(a), right = _normalize(b);
-    return left == right || left.startsWith(right) || right.startsWith(left);
+    final left = _brandKey(a), right = _brandKey(b);
+    return left == right || (left.length > 2 && right.length > 2 &&
+        (left.contains(right) || right.contains(left)));
   }
 
   static List<String> _stringList(dynamic value) =>
