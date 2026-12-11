@@ -28,6 +28,7 @@ jobs:
               "assets/database/brands_models.fa.json": "brands",
               "assets/database/error_codes.fa.json": "entries",
               "assets/database/repair_guides.fa.json": "guides",
+          "assets/database/reference_articles.fa.json": "articles",
           }
           for filename, key in required.items():
               path = Path(filename)
@@ -79,6 +80,7 @@ jobs:
               "assets/flutter_assets/assets/database/brands_models.fa.json",
               "assets/flutter_assets/assets/database/error_codes.fa.json",
               "assets/flutter_assets/assets/database/repair_guides.fa.json",
+              "assets/flutter_assets/assets/database/reference_articles.fa.json",
           ]
           with zipfile.ZipFile(apk) as z:
               names = set(z.namelist())
