@@ -99,7 +99,9 @@ class PackageYarDatabase {
   }
 
   static String _brandKey(String value) {
-    final normalized = _normalize(value);
+    final normalized = value.trim().toLowerCase()
+        .replaceAll('ي', 'ی').replaceAll('ك', 'ک')
+        .replaceAll(RegExp(r'\\s+'), ' ');
     final latin = normalized.replaceAll(RegExp(r'[^a-z0-9]'), '');
     const latinAliases = <String, String>{
       'butan': 'بوتان', 'iranradiator': 'ایران رادیاتور', 'lorch': 'لورچ',
@@ -114,8 +116,7 @@ class PackageYarDatabase {
       'deoterm': 'دئوترم', 'megaterm': 'مگاترم', 'chauffagekar': 'شوفاژکار',
       'eca': 'E.C.A', 'radiant': 'رادیانت', 'mars': 'مارس',
       'navien': 'ناوین', 'vaillant': 'وایلانت', 'biasi': 'بیاسی',
-      'immergas': 'ایمرگاز', 'geom at': 'گئومات',
-      'geomat': 'گئومات', 'mishen': 'میشن', 'garmiran': 'گرميران',
+      'immergas': 'ایمرگاز', 'geomat': 'گئومات', 'mishen': 'میشن', 'garmiran': 'گرميران',
       'alexia': 'الکسیا', 'roca': 'روکا', 'class': 'کلاس',
       'alzan': 'آلزان', 'silveralzan': 'آلزان', 'nota': 'نوتا',
       'viessmann': 'ویسمن', 'demirdokum': 'دمیر دوکوم', 'amatis': 'آماتیس',
