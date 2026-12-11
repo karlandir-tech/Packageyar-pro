@@ -1304,7 +1304,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
     if (status == 'community_reference') return 'تجربه تعمیرکاران و منابع غیررسمی';
     if (status == 'needs_technical_review') return 'نیازمند تطبیق فنی';
     if (status == 'needs_review') return 'نیازمند بازبینی منبع';
-    return 'نیازمند بازبینی';
+    return 'وضعیت منبع مشخص نشده';
   }
 
   void _showGuideDetails(Map<String, dynamic> guide) {
@@ -1480,9 +1480,8 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                       return entry['status'] == 'verified_from_official_source' ||
                           entry['status'] == 'verified_from_official_manual';
                     }
-                    if (_filter == 'نیازمند بازبینی') {
-                      return entry['status'] != 'verified_from_official_source' &&
-                          entry['status'] != 'verified_from_official_manual';
+                    if (_filter == 'منابع غیررسمی') {
+                      return _isCommunityReference(entry);
                     }
                     return true;
                   }).take(250).toList()
@@ -1525,7 +1524,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                       for (final filter in const [
                         'همه',
                         'منبع رسمی',
-                        'نیازمند بازبینی'
+                        'منابع غیررسمی'
                       ])
                         ChoiceChip(
                           label: Text(filter,
