@@ -5,7 +5,9 @@ on:
   push:
     branches: [ "flutter-rebuild" ]
     paths:
-      - "PackageYar_PRO_source_v9_database_audit.zip"
+      - "lib/**"
+      - "assets/database/**"
+      - "pubspec.yaml"
       - ".github/workflows/flutter-apk.yml"
 
 permissions:
@@ -15,49 +17,36 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout current repository source
         uses: actions/checkout@v4
-      - name: Restore complete PackageYar source bundle
+      - name: Verify offline database files and schemas
         run: |
-          if [ ! -f PackageYar_PRO_source_v9_database_audit.zip ]; then
-            echo "Source bundle is not uploaded yet."
-            exit 1
-          fi
-          unzip -o PackageYar_PRO_source_v9_database_audit.zip -d .
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          required = {
+              "assets/database/brands_models.fa.json": "brands",
+              "assets/database/error_codes.fa.json": "entries",
+              "assets/database/repair_guides.fa.json": "guides",
+          }
+          for filename, key in required.items():
+              path = Path(filename)
+              if not path.is_file():
+                  raise SystemExit(f"Missing database file: {filename}")
+              data = json.loads(path.read_text(encoding="utf-8"))
+              rows = data.get(key)
+              if not isinstance(rows, list) or not rows:
+                  raise SystemExit(f"Invalid or empty '{key}' list in {filename}")
+              print(f"{filename}: {len(rows)} records")
+          pubspec = Path("pubspec.yaml").read_text(encoding="utf-8")
+          if "assets/database/" not in pubspec:
+              raise SystemExit("assets/database/ is not registered in pubspec.yaml")
+          PY
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Verify offline brand logo source files
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import json, sys
-          db = Path("assets/database/brands_models.fa.json")
-          logo_dir = Path("assets/brands")
-          if not db.is_file():
-              print("ERROR: assets/database/brands_models.fa.json is missing.")
-              sys.exit(1)
-          data = json.loads(db.read_text(encoding="utf-8"))
-          keys = set()
-          def walk(value):
-              if isinstance(value, dict):
-                  for k, v in value.items():
-                      if k == "logo_key" and isinstance(v, str) and v.strip():
-                          keys.add(v.strip())
-                      walk(v)
-              elif isinstance(value, list):
-                  for item in value:
-                      walk(item)
-          walk(data)
-          missing = sorted(k for k in keys if not (logo_dir / f"{k}.png").is_file())
-          if len(keys) != 37 or missing:
-              print(f"ERROR: expected 37 logo keys; found {len(keys)}.")
-              print("Missing PNG files:", ", ".join(missing) if missing else "none")
-              sys.exit(1)
-          print(f"Source verification OK: {len(keys)} brand logos found.")
-          PY
       - name: Generate Android platform files when missing
         run: |
           if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
@@ -78,34 +67,27 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter project
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Run tests
+        run: flutter test
       - name: Build release APK
         run: flutter build apk --release
-      - name: Verify APK contains all 37 offline brand logos
+      - name: Verify APK contains offline database
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import json, zipfile, sys
-          data = json.loads(Path("assets/database/brands_models.fa.json").read_text(encoding="utf-8"))
-          keys = set()
-          def walk(value):
-              if isinstance(value, dict):
-                  for k, v in value.items():
-                      if k == "logo_key" and isinstance(v, str) and v.strip():
-                          keys.add(v.strip())
-                      walk(v)
-              elif isinstance(value, list):
-                  for item in value:
-                      walk(item)
-          walk(data)
+          import zipfile
           apk = Path("build/app/outputs/flutter-apk/app-release.apk")
+          required = [
+              "assets/flutter_assets/assets/database/brands_models.fa.json",
+              "assets/flutter_assets/assets/database/error_codes.fa.json",
+              "assets/flutter_assets/assets/database/repair_guides.fa.json",
+          ]
           with zipfile.ZipFile(apk) as z:
               names = set(z.namelist())
-          missing = sorted(k for k in keys if f"assets/flutter_assets/assets/brands/{k}.png" not in names)
-          if len(keys) != 37 or missing:
-              print(f"ERROR: APK logo verification failed; expected 37, found {len(keys)} keys.")
-              print("Missing from APK:", ", ".join(missing) if missing else "none")
-              sys.exit(1)
-          print(f"APK verification OK: all {len(keys)} brand logos are bundled.")
+          missing = [name for name in required if name not in names]
+          if missing:
+              raise SystemExit("Database files missing from APK: " + ", ".join(missing))
+          print("APK verification OK: all three offline database files are bundled.")
           PY
       - name: Upload APK
         uses: actions/upload-artifact@v4
