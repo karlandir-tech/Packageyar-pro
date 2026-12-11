@@ -62,6 +62,10 @@ class PackageYarDatabase {
       // Do not surface records explicitly marked as conflicting/ambiguous.
       // They remain in the bundled database for editorial review, but must not
       // be presented as diagnostic answers to technicians.
+      // Butane diagnostic rows are shown only after a model-specific official-source
+      // verification. Third-party extracts remain stored for editorial review and
+      // must not be presented as confirmed repair answers.
+      if (entryBrandIsButane(entry) && entry['status'] != 'verified_from_official_source') return false;
       if (entry['status'] == 'needs_review') return false;
       final entryBrand = (entry['brand'] ?? '').toString();
       if (brand != 'همه' && !_sameBrand(entryBrand, brand)) return false;
@@ -89,6 +93,11 @@ class PackageYarDatabase {
           .map((value) => value?.toString() ?? '').join(' ');
       return _normalize(text).contains(q);
     }).toList(growable: false);
+  }
+
+  static bool entryBrandIsButane(Map<String, dynamic> entry) {
+    final brand = (entry['brand'] ?? '').toString();
+    return _sameBrand(brand, 'بوتان');
   }
 
   static String _brandKey(String value) {
