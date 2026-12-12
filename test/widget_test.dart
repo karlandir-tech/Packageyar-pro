@@ -37,15 +37,16 @@ void main() {
     expect(extracted.every((e) => e['status'] == 'needs_review'), isTrue);
   });
 
-  test('two selected APK sources are preserved with explicit source labels', () async {
+  test('error-code sources are branded Karland while original extraction origins remain traceable', () async {
     final entries = await PackageYarData.errorEntries();
     expect(entries.length, 3410); // 3,621 source rows are deduplicated by brand + model + code.
     expect(entries.every((e) => (e['source'] ?? '').toString().isNotEmpty), isTrue);
     expect(entries.every((e) => e['status'] == 'needs_review'), isTrue);
     final allVariants = entries.expand((e) => (e['source_variants'] as List? ?? const []));
     final sourceNames = allVariants.map((v) => (v as Map)['source'].toString()).toSet();
-    expect(sourceNames.contains('برد پکیج'), isTrue);
-    expect(sourceNames.contains('عیب‌یابی پکیج'), isTrue);
+    expect(sourceNames, {'Karland'});
+    expect(allVariants.every((v) => (v as Map)['origin_source'].toString().isNotEmpty), isTrue);
+    expect(allVariants.map((v) => (v as Map)['origin_source']).toSet(), {'برد پکیج', 'عیب‌یابی پکیج'});
     final sourceData = await PackageYarData.sourceOnly();
     expect((sourceData['troubleshooting_apk'] as Map)['records'].length, 1603);
     expect((sourceData['board_package_apk'] as Map)['error_records'].length, 2018);
