@@ -1006,7 +1006,7 @@ class _ErrorRecordCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.build_circle_outlined, color: champagne, size: 18),
+                Icon(Icons.build_circle_outlined, color: champagne, size: 18),
                 const SizedBox(width: 7),
                 const Text('توضیحات تعمیر و رفع ایراد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
               ]),
