@@ -37,14 +37,14 @@ void main() {
     expect(extracted.every((e) => e['status'] == 'needs_review'), isTrue);
   });
 
-  test('error-code sources are branded Karland while original extraction origins remain traceable', () async {
+  test('error-code sources are branded karland.ir while original extraction origins remain traceable', () async {
     final entries = await PackageYarData.errorEntries();
     expect(entries.length, 3410); // 3,621 source rows are deduplicated by brand + model + code.
     expect(entries.every((e) => (e['source'] ?? '').toString().isNotEmpty), isTrue);
     expect(entries.every((e) => e['status'] == 'needs_review'), isTrue);
     final allVariants = entries.expand((e) => (e['source_variants'] as List? ?? const []));
     final sourceNames = allVariants.map((v) => (v as Map)['source'].toString()).toSet();
-    expect(sourceNames, {'Karland'});
+    expect(sourceNames, {'karland.ir'});
     expect(allVariants.every((v) => (v as Map)['origin_source'].toString().isNotEmpty), isTrue);
     expect(allVariants.map((v) => (v as Map)['origin_source']).toSet(), {'برد پکیج', 'عیب‌یابی پکیج'});
     final sourceData = await PackageYarData.sourceOnly();
