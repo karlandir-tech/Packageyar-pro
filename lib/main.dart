@@ -517,11 +517,20 @@ class _MainShellState extends State<MainShell> {
 
   void openFeature(Feature feature) {
     Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => feature.tag == 'دستیار صوتی'
-          ? const VoiceAssistantScreen()
-          : feature.tag == 'هوش مصنوعی'
-              ? AiAssistantScreen(knowledgeLoader: _loadAiKnowledgeContext)
-              : FeatureScreen(feature: feature),
+      builder: (_) => feature.tag == 'عیب‌یابی'
+          ? _ModuleSectionScreen(
+              feature: feature,
+              entry: const _ModuleEntry(
+                'بانک برندها',
+                'ابتدا برند دستگاه را انتخاب کنید؛ سپس مستقیم وارد مدل‌ها و کدهای خطا شوید.',
+                Icons.grid_view_rounded,
+              ),
+            )
+          : feature.tag == 'دستیار صوتی'
+              ? const VoiceAssistantScreen()
+              : feature.tag == 'هوش مصنوعی'
+                  ? AiAssistantScreen(knowledgeLoader: _loadAiKnowledgeContext)
+                  : FeatureScreen(feature: feature),
     ));
   }
 
