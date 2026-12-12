@@ -23,7 +23,7 @@ if not pubspec.is_file():
     errors.append('pubspec.yaml is missing')
 else:
     text = pubspec.read_text(encoding='utf-8')
-    for required in ('name: packageyar_pro', 'version: 1.3.55+86', 'assets/brands/', 'assets/database/'):
+    for required in ('name: packageyar_pro', 'version: 1.3.56+87', 'assets/brands/', 'assets/database/'):
         if required not in text:
             errors.append(f'pubspec.yaml missing expected Flutter configuration: {required}')
 
