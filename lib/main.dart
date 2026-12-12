@@ -2200,69 +2200,126 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     _initializeSpeech();
     _tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });
     _tts.setCancelHandler(() { if (mounted) setState(() => _speaking = false); });
-  }
-
-  Future<void> _initializeSpeech() async {
-    final available = await _speech.initialize(
-      onStatus: (status) {
-        if (!mounted) return;
-        setState(() {
-          _listening = status == 'listening';
-          if (status == 'done' || status == 'notListening') {
-            _status = _text.text.trim().isEmpty ? 'گفتاری دریافت نشد؛ دوباره تلاش کنید.' : 'گفتار به متن تبدیل شد.';
-          }
-        });
-      },
-      onError: (error) {
-        if (!mounted) return;
-        setState(() {
-          _listening = false;
-          _status = 'تشخیص گفتار در دسترس نیست: ${error.errorMsg}';
-        });
-      },
-    );
-    if (!mounted) return;
-    setState(() {
-      _available = available;
-      _status = available
-          ? "آماده دریافت گفتار ${_language == 'fa-IR' ? 'فارسی' : 'انگلیسی'}"
-          : 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.';
+    _tts.setErrorHandler((message) {
+      if (!mounted) return;
+      setState(() { _speaking = false; _status = 'خطای پخش صدا: $message'; });
     });
   }
 
+  Future<void> _initializeSpeech() async {
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (!mounted) return;
+          setState(() {
+            _listening = status == 'listening';
+            if (status == 'done' || status == 'notListening') {
+              _status = _text.text.trim().isEmpty
+                  ? 'گفتاری دریافت نشد؛ مجوز میکروفون و سرویس گفتار گوشی را بررسی کنید.'
+                  : 'گفتار دریافت شد؛ متن را بررسی کنید.';
+            }
+          });
+        },
+        onError: (error) {
+          if (!mounted) return;
+          setState(() {
+            _listening = false;
+            _status = 'خطای میکروفون یا تشخیص گفتار: ${error.errorMsg}';
+          });
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _available = available;
+        _status = available
+            ? 'میکروفون آماده است. زبان گفتار را انتخاب کنید.'
+            : 'سرویس تشخیص گفتار در دسترس نیست؛ مجوز میکروفون، اتصال اینترنت و سرویس گفتار گوشی را بررسی کنید.';
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _available = false;
+        _listening = false;
+        _status = 'راه‌اندازی میکروفون ناموفق بود: $error';
+      });
+    }
+  }
+
   Future<void> _startListening() async {
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() {
+        _listening = false;
+        _status = _text.text.trim().isEmpty ? 'صدایی دریافت نشد؛ دوباره تلاش کنید.' : 'گفتار دریافت شد؛ متن را بررسی کنید.';
+      });
+      return;
+    }
     if (!_available) {
       await _initializeSpeech();
       if (!_available) return;
     }
-    await _tts.stop();
-    setState(() { _speaking = false; _text.clear(); _status = 'در حال گوش‌دادن...'; });
-    await _speech.listen(
-      localeId: _language,
-      listenFor: const Duration(seconds: 45),
-      pauseFor: const Duration(seconds: 5),
-      onResult: (result) {
-        if (!mounted) return;
-        setState(() {
-          _text.text = result.recognizedWords;
-          _text.selection = TextSelection.collapsed(offset: _text.text.length);
-          if (result.finalResult) _status = 'گفتار دریافت شد. متن را بررسی کنید.';
-        });
-      },
-    );
+    try {
+      await _tts.stop();
+      if (mounted) setState(() { _speaking = false; _text.clear(); _status = 'در حال گوش‌دادن... اکنون صحبت کنید.'; });
+      await _speech.listen(
+        localeId: _language,
+        listenFor: const Duration(seconds: 45),
+        pauseFor: const Duration(seconds: 5),
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() {
+            _text.value = TextEditingValue(
+              text: result.recognizedWords,
+              selection: TextSelection.collapsed(offset: result.recognizedWords.length),
+            );
+            if (result.finalResult) _status = 'گفتار دریافت شد؛ متن را بررسی کنید.';
+          });
+        },
+      );
+      if (mounted && !_speech.isListening) {
+        setState(() => _status = 'ضبط شروع نشد؛ مجوز میکروفون و سرویس تشخیص گفتار را بررسی کنید.');
+      }
+    } catch (error) {
+      if (mounted) setState(() {
+        _listening = false;
+        _status = 'شروع دریافت صدا ناموفق بود: $error';
+      });
+    }
   }
 
   Future<void> _speakText() async {
     final value = _text.text.trim();
     if (value.isEmpty) {
-      setState(() => _status = 'ابتدا گفتار یا متن موردنظر را وارد کنید.');
+      if (mounted) setState(() => _status = 'ابتدا متن را وارد کنید یا با میکروفون صحبت کنید.');
       return;
     }
-    await _tts.stop();
-    await _tts.setLanguage(_language);
-    await _tts.setSpeechRate(_speed);
-    setState(() { _speaking = true; _status = 'در حال پخش صوت...'; });
-    await _tts.speak(value);
+    try {
+      await _speech.stop();
+      await _tts.stop();
+      final supported = await _tts.isLanguageAvailable(_language);
+      if (supported != true) {
+        if (mounted) setState(() {
+          _speaking = false;
+          _status = _language == 'fa-IR'
+              ? 'صدای فارسی روی گوشی نصب یا پشتیبانی نمی‌شود؛ بسته صدای فارسی را در تنظیمات تبدیل متن به گفتار نصب کنید.'
+              : 'صدای انگلیسی روی گوشی نصب یا پشتیبانی نمی‌شود؛ موتور تبدیل متن به گفتار را بررسی کنید.';
+        });
+        return;
+      }
+      await _tts.setLanguage(_language);
+      await _tts.setSpeechRate(_speed);
+      await _tts.setVolume(1.0);
+      if (mounted) setState(() { _listening = false; _speaking = true; _status = 'در حال خواندن متن...'; });
+      final result = await _tts.speak(value);
+      if (result == 0 && mounted) setState(() {
+        _speaking = false;
+        _status = 'پخش صدا شروع نشد؛ موتور گفتار گوشی را بررسی کنید.';
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _speaking = false;
+        _status = 'خواندن متن ناموفق بود: $error';
+      });
+    }
   }
 
   Future<void> _changeLanguage(String value) async {
@@ -2409,7 +2466,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
           const SizedBox(height: 14),
           const _NoticeCard(
             title: 'اتصال به پاسخ‌های فنی',
-            detail: 'موتور دریافت گفتار و خواندن متن در این بخش قرار می‌گیرد. برای پاسخ‌گویی فنی به سؤال‌های آزاد، باید بانک اطلاعات تأییدشده یا سرویس هوش مصنوعی به برنامه متصل شود. جستجوی بانک محلی می‌تواند آفلاین باقی بماند.',
+            detail: 'تبدیل گفتار به متن به سرویس تشخیص گفتار گوشی وابسته است و ممکن است برای فارسی به اینترنت یا نصب بسته زبان نیاز داشته باشد. خواندن متن نیز به نصب صدای فارسی یا انگلیسی در تنظیمات تبدیل متن به گفتار گوشی وابسته است. اگر سرویس یا زبان در دسترس نباشد، پیام خطای مشخص نمایش داده می‌شود.',
             icon: Icons.info_outline_rounded,
           ),
           const SizedBox(height: 12),
