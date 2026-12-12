@@ -1,36 +1,34 @@
 # PackageYar PRO AI backend
 
-This Node.js service is an optional online companion for the offline-first Flutter app.
-The app's local database and troubleshooting features must continue working when this
-service is unavailable. The service is not deployed automatically.
+Optional Node.js backend for the offline-first PackageYar PRO app. The app's local
+database and troubleshooting tools must work without this service. No ChatGPT account
+or ChatGPT Plus/Pro subscription is required by app users.
 
-## Runtime
+## Free online AI option (default: Groq)
 
-- Node.js 20 or newer
-- Start command: `npm start`
-- Default port: `8080`
-- Health check: `GET /health`
-- Chat endpoint: `POST /v1/assistant/chat`
+The backend is configured to use Groq's API-compatible chat-completions endpoint by
+default. Groq currently offers a free tier with model-specific rate limits; it is
+not unlimited and its availability, model list, and quotas can change. The exact
+limits for the account are visible in the Groq console. When the free quota is
+exhausted, the app should fall back to local offline knowledge.
 
-## Environment variables
+- `AI_PROVIDER=groq`
+- `GROQ_API_KEY` — secret key from the Groq console; server-side only.
+- `GROQ_MODEL` — defaults to `openai/gpt-oss-120b`.
+- Optional paid alternative: `AI_PROVIDER=openai`, `OPENAI_API_KEY`, `OPENAI_MODEL`.
 
-Copy `.env.example` to `.env` for local development, then set:
+Groq documents its model-specific rate limits and default inference data retention
+policy here: https://console.groq.com/docs/rate-limits and
+https://console.groq.com/docs/your-data. Review provider terms and data handling
+before sending any user content. Do not send personal or sensitive information.
 
-- `OPENAI_API_KEY` — required; keep it only in the host's secret manager in production.
-- `OPENAI_MODEL` — optional model identifier approved for the OpenAI project.
-- `PORT` — optional; defaults to `8080`.
-- `CORS_ORIGIN` — optional browser-origin restriction. Native mobile clients do not rely on CORS.
+## Runtime and local run
 
-Never commit `.env`, put the API key in Flutter, or include it in an APK.
+Requires Node.js 20+. Start with `npm start`; default port is `8080`.
+Health check: `GET /health`; chat endpoint: `POST /v1/assistant/chat`.
 
-## Local run
-
-```sh
-cd backend
-cp .env.example .env
-# Edit .env and add OPENAI_API_KEY
-npm start
-```
+Copy `.env.example` to `.env` for local development and add the key. Never commit
+real credentials, place keys in Flutter, or include them in an APK.
 
 ## Container build
 
@@ -41,29 +39,21 @@ docker build -f backend/Dockerfile -t packageyar-ai ./backend
 docker run --rm -p 8080:8080 --env-file backend/.env packageyar-ai
 ```
 
-## Before public production deployment
+## Production readiness
 
-This repository contains deployment scaffolding only; it does not provision hosting,
-configure DNS/TLS, or deploy the service. Do not expose the chat endpoint publicly yet.
-Before production, add app-to-server authentication, persistent rate limiting, request
-monitoring, abuse controls, and a usage budget. The current in-memory per-IP limit is
-only a temporary safeguard and resets when the process restarts.
+This is deployment scaffolding, not a deployed service. Do not expose it publicly yet.
+Before public launch, add app-to-server authentication, persistent rate limiting,
+request monitoring, abuse controls, a usage budget, and a privacy notice. The current
+in-memory per-IP limit is temporary and resets on process restart. Restrict CORS to
+the actual web origin if browser clients are ever used.
 
-The Flutter app receives its server base URL at build time with
-`--dart-define=PACKAGEYAR_AI_API_BASE_URL=https://YOUR_API_HOST`.
-Leave this unset until hosting and server security are configured. Offline app features
-must not depend on this URL or on server availability.
+The Flutter app receives its backend URL at build time via
+`--dart-define=PACKAGEYAR_AI_API_BASE_URL=https://YOUR_API_HOST`. Keep it unset
+until hosting and server security are configured. Offline features must never depend
+on this URL or on online AI availability.
 
+## Product policy
 
-## Current product policy
-
-The app is intended to be free to use at this stage. Users do not need a ChatGPT
-Free, Plus, or Pro account to use PackageYar. Until the owner explicitly configures
-and deploys the backend, the in-app assistant uses only matching local offline
-knowledge and does not attempt a network request. Core troubleshooting and reference
-features must remain available offline.
-
-If online AI is enabled later, API usage is billed separately to the project owner's
-API account; a ChatGPT subscription does not pay for API usage. Any future user
-quota or paid tier requires a separate product decision and must not silently
-disable existing offline features.
+PackageYar is free at this stage. Users do not need a ChatGPT Free, Plus, or Pro
+account. A provider's free API tier is separate from ChatGPT subscriptions and has
+its own limits and data terms. Future paid tiers require an explicit product decision.
