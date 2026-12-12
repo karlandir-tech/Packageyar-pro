@@ -90,7 +90,16 @@ void main() {
     final lorchGroups = await PackageYarData.sourceModelsForBrand('لورچ');
     expect(lorchGroups.any((m) => m['filter_key'] == '__unassigned__'), isTrue);
     final lorchUnassigned = await PackageYarData.sourceErrorsForModel('لورچ', '__unassigned__');
-    expect(lorchUnassigned.length, 47);
+    // The two APKs contain 47 raw Lorch rows, with 21 cross-source duplicates.
+    // errorEntries merges duplicate brand/model/code keys but preserves every source variant.
+    expect(lorchUnassigned.length, 26);
+    expect(
+      lorchUnassigned.fold<int>(
+        0,
+        (total, row) => total + (row['source_variants'] as List).length,
+      ),
+      47,
+    );
     final articles = await PackageYarData.boardRepairArticles('بوتان');
     expect(articles.isNotEmpty, isTrue);
   });
