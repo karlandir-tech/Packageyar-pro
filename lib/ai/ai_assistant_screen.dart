@@ -47,14 +47,28 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
     var contextText = '';
     try {
+      final normalized = question
+          .replaceAll(RegExp(r'[!؟?.,،؛]+'), ' ')
+          .replaceAll(RegExp(r'\\s+'), ' ')
+          .trim()
+          .toLowerCase();
+      const greetings = {'سلام', 'درود', 'سلام وقت بخیر', 'خوبی', 'چه خبر', 'hi', 'hello'};
+      if (greetings.contains(normalized)) {
+        if (!mounted) return;
+        setState(() => _messages.add(_ChatMessage(
+          text: 'سلام! آماده‌ام. مشکل پکیج یا کد خطا را بگو؛ اگر ممکن است برند و مدل را هم بنویس.',
+          isUser: false,
+        )));
+        return;
+      }
       contextText = await widget.knowledgeLoader(question);
 
       // Until the project owner provisions the backend, keep this assistant
       // fully local: no network attempt, account, or paid ChatGPT plan needed.
       if (!_service.isConfigured) {
         final offlineReply = contextText.trim().isNotEmpty
-            ? 'نسخه فعلی دستیار کاملاً رایگان است و هنوز به سرور آنلاین متصل نشده؛ بنابراین پاسخ زیر از بانک آفلاین پکیج‌یار تهیه شده است. رکوردهای نیازمند بررسی، پاسخ قطعی سازنده محسوب نمی‌شوند:\n\n$contextText'
-            : 'نسخه فعلی دستیار کاملاً رایگان است و هنوز به سرور آنلاین متصل نشده است. برای این سؤال نتیجه مرتبطی در بانک آفلاین پیدا نشد؛ از بخش جست‌وجوی خطا، عیب‌یابی، آموزش‌ها و بانک قطعات هم می‌توانی استفاده کنی.';
+            ? 'پاسخ آفلاین از اطلاعات موجود پکیج‌یار:\\n$contextText\\n\\nتوجه: اطلاعاتی که وضعیت «نیازمند بررسی» دارند، تأییدیه سازنده نیستند.'
+            : 'برای این سؤال در بانک آفلاین پاسخ مرتبطی پیدا نکردم. برند، مدل و نشانه خرابی یا کد خطا را دقیق‌تر بنویس.';
         if (!mounted) return;
         setState(() => _messages.add(_ChatMessage(text: offlineReply, isUser: false)));
         return;
@@ -84,8 +98,8 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       if (!mounted) return;
       // Keep the local repair database useful when the network is unavailable.
       final offlineReply = contextText.trim().isNotEmpty
-          ? 'اینترنت یا سرور هوش مصنوعی در دسترس نیست؛ بنابراین پاسخی از مدل آنلاین دریافت نشد.\n\nاما این موارد به‌صورت آفلاین در بانک پکیج‌یار پیدا شد. رکوردهای نیازمند بررسی، پاسخ قطعی سازنده محسوب نمی‌شوند:\n\n$contextText'
-          : 'اینترنت یا سرور هوش مصنوعی در دسترس نیست و برای این سؤال هم نتیجه مرتبطی در جست‌وجوی آفلاین پیدا نشد.\n\nامکانات اصلی پکیج‌یار همچنان بدون اینترنت فعال‌اند؛ می‌توانی از بخش جست‌وجوی خطا، عیب‌یابی، آموزش‌ها و بانک قطعات استفاده کنی.';
+          ? 'اتصال آنلاین برقرار نشد؛ این اطلاعات از بانک آفلاین پیدا شد:\\n$contextText'
+          : 'اتصال آنلاین برقرار نشد و پاسخ مرتبطی در بانک آفلاین پیدا نکردم. لطفاً برند، مدل و کد خطا یا علائم خرابی را بنویس.';
       setState(() => _messages.add(_ChatMessage(
         text: offlineReply,
         isUser: false,
