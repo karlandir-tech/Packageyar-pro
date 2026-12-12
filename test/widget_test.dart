@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packageyar_pro/main.dart';
@@ -12,15 +13,19 @@ void main() {
   });
 
   testWidgets('PackageYar home screen renders', (WidgetTester tester) async {
-    // The app reads the saved theme and repair history during startup.
-    // Provide the plugin's in-memory implementation so widget tests do not
-    // depend on a real Android/iOS platform channel.
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const PackageYarApp());
-    await tester.pumpAndSettle();
+
+    // The home page intentionally contains an infinite brand-carousel animation.
+    // pumpAndSettle can never complete while that animation is active.
+    await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('پکیج‌یار'), findsOneWidget);
     expect(find.text('عیب‌یابی هوشمند'), findsOneWidget);
     expect(find.text('جستجوی خطا'), findsOneWidget);
+
+    // Dispose the animated page explicitly so its ticker and delayed brand rotator stop.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 2700));
   });
 
   test('offline error database is bundled and readable', () async {
@@ -39,7 +44,7 @@ void main() {
 
   test('error-code sources are branded karland.ir while original extraction origins remain traceable', () async {
     final entries = await PackageYarData.errorEntries();
-    expect(entries.length, 3410); // 3,621 source rows are deduplicated by brand + model + code.
+    expect(entries.length, 3410);
     expect(entries.every((e) => (e['source'] ?? '').toString().isNotEmpty), isTrue);
     expect(entries.every((e) => e['status'] == 'needs_review'), isTrue);
     final allVariants = entries.expand((e) => (e['source_variants'] as List? ?? const []));
@@ -91,8 +96,6 @@ void main() {
     final lorchGroups = await PackageYarData.sourceModelsForBrand('لورچ');
     expect(lorchGroups.any((m) => m['filter_key'] == '__unassigned__'), isTrue);
     final lorchUnassigned = await PackageYarData.sourceErrorsForModel('لورچ', '__unassigned__');
-    // The two APKs contain 47 raw Lorch rows, with 21 cross-source duplicates.
-    // errorEntries merges duplicate brand/model/code keys but preserves every source variant.
     expect(lorchUnassigned.length, 26);
     expect(
       lorchUnassigned.fold<int>(
@@ -109,7 +112,6 @@ void main() {
     final brands = await PackageYarData.brandEntries();
     final botan = brands.firstWhere((b) => b['name'] == 'بوتان');
     expect(botan['logo_key'], isNull);
-    // The brand card explicitly supports a null logo_key and renders its name.
     expect(botan['name'], 'بوتان');
   });
 
@@ -124,7 +126,6 @@ void main() {
     expect(unknown['models'], isA<List>());
   });
 
-
   test('all brand logos referenced by the catalogue are bundled', () async {
     final brands = await PackageYarData.brandEntries();
     var logoCount = 0;
@@ -136,5 +137,4 @@ void main() {
     }
     expect(logoCount, 36);
   });
-
 }
