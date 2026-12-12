@@ -88,7 +88,8 @@ class PackageYarData {
       if (brand.isEmpty || code.isEmpty) return;
       final key = '${_canonicalBrandKey(brand)}|${normalizeSearchText(model)}|${normalizeSearchText(code)}';
       final variant = <String, dynamic>{
-        'source': sourceName,
+        'source': 'Karland',
+        'origin_source': sourceName,
         'description': description,
         'source_page_refs': row['source_page_refs'] ?? (row['source_section_index'] == null ? const [] : ['section_${row['source_section_index']}']),
       };
@@ -98,7 +99,7 @@ class PackageYarData {
           'brand': brand, 'code': code, 'family': model,
           'compatible_models': model.isEmpty ? <String>[] : [model],
           'summary': description.isEmpty ? 'در فایل منبع برای این کد شرح متنی ثبت نشده است.' : description,
-          'description': description, 'source': sourceName,
+          'description': description, 'source': 'Karland',
           'source_variants': <Map<String, dynamic>>[variant],
           'status': 'needs_review',
           'technical_status': 'استخراج مستقیم از دو APK؛ تطبیق فنی مستقل انجام نشده است.',
@@ -107,9 +108,8 @@ class PackageYarData {
         return;
       }
       final variants = existing['source_variants'] as List<Map<String, dynamic>>;
-      if (!variants.any((v) => v['source'] == sourceName && v['description'] == description)) variants.add(variant);
-      final sources = (existing['source'] ?? '').toString().split(' + ');
-      if (!sources.contains(sourceName)) existing['source'] = [...sources, sourceName].join(' + ');
+      if (!variants.any((v) => v['origin_source'] == sourceName && v['description'] == description)) variants.add(variant);
+      existing['source'] = 'Karland';
       // Keep the most informative source text as the primary display, while
       // retaining every distinct source wording in source_variants.
       if (description.length > (existing['description'] ?? '').toString().length) {
@@ -186,7 +186,7 @@ class PackageYarData {
         final errorRows = (board['error_records'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => normalizeSearchText(e['brand']) == candidate).map((e) => <String, dynamic>{
           'brand': e['brand'], 'code': e['code'], 'family': e['model'],
           'compatible_models': (e['model'] ?? '').toString().isEmpty ? <String>[] : [e['model']],
-          'summary': e['description'], 'description': e['description'], 'source': e['source'],
+          'summary': e['description'], 'description': e['description'], 'source': 'Karland',
           'status': 'needs_review', 'technical_status': 'استخراج از APK برد پکیج؛ تأیید فنی مستقل نشده است.',
         }).toList();
         row['error_records'] = errorRows;
