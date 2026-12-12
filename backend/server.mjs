@@ -65,7 +65,15 @@ function readBody(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === "OPTIONS") return send(res, 204, {});
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Origin": process.env.CORS_ORIGIN || "*",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+      "Cache-Control": "no-store",
+    });
+    return res.end();
+  }
   if (req.method === "GET" && req.url === "/health") {
     return send(res, 200, { status: "ok", service: "packageyar-ai", configured: Boolean(OPENAI_API_KEY) });
   }
