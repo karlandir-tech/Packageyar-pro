@@ -88,7 +88,7 @@ class PackageYarData {
       if (brand.isEmpty || code.isEmpty) return;
       final key = '${_canonicalBrandKey(brand)}|${normalizeSearchText(model)}|${normalizeSearchText(code)}';
       final variant = <String, dynamic>{
-        'source': 'Karland',
+        'source': 'karland.ir',
         'origin_source': sourceName,
         'description': description,
         'source_page_refs': row['source_page_refs'] ?? (row['source_section_index'] == null ? const [] : ['section_${row['source_section_index']}']),
@@ -99,7 +99,7 @@ class PackageYarData {
           'brand': brand, 'code': code, 'family': model,
           'compatible_models': model.isEmpty ? <String>[] : [model],
           'summary': description.isEmpty ? 'در فایل منبع برای این کد شرح متنی ثبت نشده است.' : description,
-          'description': description, 'source': 'Karland',
+          'description': description, 'source': 'karland.ir',
           'source_variants': <Map<String, dynamic>>[variant],
           'status': 'needs_review',
           'technical_status': 'استخراج مستقیم از دو APK؛ تطبیق فنی مستقل انجام نشده است.',
@@ -109,7 +109,7 @@ class PackageYarData {
       }
       final variants = existing['source_variants'] as List<Map<String, dynamic>>;
       if (!variants.any((v) => v['origin_source'] == sourceName && v['description'] == description)) variants.add(variant);
-      existing['source'] = 'Karland';
+      existing['source'] = 'karland.ir';
       // Keep the most informative source text as the primary display, while
       // retaining every distinct source wording in source_variants.
       if (description.length > (existing['description'] ?? '').toString().length) {
@@ -186,7 +186,7 @@ class PackageYarData {
         final errorRows = (board['error_records'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => normalizeSearchText(e['brand']) == candidate).map((e) => <String, dynamic>{
           'brand': e['brand'], 'code': e['code'], 'family': e['model'],
           'compatible_models': (e['model'] ?? '').toString().isEmpty ? <String>[] : [e['model']],
-          'summary': e['description'], 'description': e['description'], 'source': 'Karland',
+          'summary': e['description'], 'description': e['description'], 'source': 'karland.ir',
           'status': 'needs_review', 'technical_status': 'استخراج از APK برد پکیج؛ تأیید فنی مستقل نشده است.',
         }).toList();
         row['error_records'] = errorRows;
@@ -229,7 +229,7 @@ class PackageYarData {
         'diagnostic_steps': row['diagnostic_steps'] is List ? row['diagnostic_steps'] : <String>[],
         'repair_guidance': description,
         'safety': (row['safety'] ?? '').toString(),
-        'source': (row['source'] ?? 'منبع ثبت نشده').toString(),
+        'source': 'karland.ir',
         'status': (row['status'] ?? 'needs_review').toString(),
       };
     }).toList();
@@ -1925,8 +1925,8 @@ class _BrandModelsScreen extends StatelessWidget {
                   decoration: BoxDecoration(color: panel2, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
                   child: ListTile(
                     leading: Icon(Icons.menu_book_rounded, color: champagne),
-                    title: const Text('مطالب مرجع «برد پکیج»', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    subtitle: Text('محتوای استخراج‌شده از همان برند؛ جدا از فهرست کدهای مدل', style: TextStyle(color: softText, fontSize: 9)),
+                    title: const Text('karland.ir', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    subtitle: Text('مرجع رسمی گروه کارلند', style: TextStyle(color: softText, fontSize: 9)),
                     trailing: Icon(Icons.chevron_left_rounded, color: champagne),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
                   ),
@@ -1970,7 +1970,7 @@ class _BoardArticleListScreen extends StatelessWidget {
     child: Scaffold(
       appBar: AppBar(title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const _NoticeCard(title: 'مطالب مرجع برد پکیج', detail: 'متن‌ها از صفحات داخلی APK استخراج شده‌اند. این مطالب راهنمای منبع هستند و به‌جای تطبیق مدل و نسخه برد استفاده نمی‌شوند.', icon: Icons.info_outline),
+        const _NoticeCard(title: 'karland.ir • مرجع رسمی گروه کارلند', detail: 'مرجع رسمی گروه کارلند؛ اطلاعات فنی باید با مدل و نسخه دقیق برد تطبیق داده شوند.', icon: Icons.info_outline),
         const SizedBox(height: 10),
         for (final article in articles) Container(
           margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
@@ -1980,7 +1980,7 @@ class _BoardArticleListScreen extends StatelessWidget {
             const SizedBox(height: 8),
             SelectableText((article['description'] ?? '').toString(), style: const TextStyle(fontSize: 11, height: 1.85)),
             const SizedBox(height: 6),
-            Text('منبع: برد پکیج • ${(article['source_template'] ?? '').toString()}', style: TextStyle(color: softText, fontSize: 9)),
+            Text('منبع: karland.ir', style: TextStyle(color: softText, fontSize: 9)),
           ]),
         ),
         const _SafetyNote(),
