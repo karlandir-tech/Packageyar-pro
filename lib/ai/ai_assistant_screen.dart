@@ -35,6 +35,19 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     super.dispose();
   }
 
+
+  String _compactContext(String source) {
+    final lines = source
+        .split(RegExp(r'\\r?\\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .take(8)
+        .toList();
+    final compact = lines.join('\\n');
+    if (compact.length <= 900) return compact;
+    return '${compact.substring(0, 900).trimRight()}…';
+  }
+
   Future<void> _send() async {
     final question = _controller.text.trim();
     if (question.isEmpty || _sending) return;
@@ -49,11 +62,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     try {
       final normalized = question
           .replaceAll(RegExp(r'[!؟?.,،؛]+'), ' ')
-          .replaceAll(RegExp(r'\\s+'), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ')
           .trim()
           .toLowerCase();
-      const greetings = {'سلام', 'درود', 'سلام وقت بخیر', 'خوبی', 'چه خبر', 'hi', 'hello'};
-      if (greetings.contains(normalized)) {
+      const greetings = {'سلام', 'درود', 'سلام وقت بخیر', 'سلام علیکم', 'علیک سلام', 'خوبی', 'چه خبر', 'hi', 'hello', 'hey'};
+      if (greetings.contains(normalized) || normalized.startsWith('سلام ') || normalized.startsWith('درود ')) {
         if (!mounted) return;
         setState(() => _messages.add(_ChatMessage(
           text: 'سلام! آماده‌ام. مشکل پکیج یا کد خطا را بگو؛ اگر ممکن است برند و مدل را هم بنویس.',
