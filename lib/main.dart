@@ -675,37 +675,45 @@ class _BrandOrbitCard extends StatefulWidget {
 }
 
 class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProviderStateMixin {
-  static const _brands = <({String name, String? logo})>[
+  List<({String name, String? logo})> _brands = [
     (name: 'بوتان', logo: null),
     (name: 'ایران رادیاتور', logo: 'iran_radiator'),
     (name: 'لورچ', logo: 'lorch'),
     (name: 'ایساتیس', logo: 'eysatis'),
-    (name: 'آریستون', logo: 'ariston'),
-    (name: 'آلزان', logo: 'alzan'),
-    (name: 'آماتیس', logo: 'amatis'),
-    (name: 'ایرفل', logo: 'airfel'),
-    (name: 'ایمرگاز', logo: 'immergas'),
-    (name: 'باکسی', logo: 'baxi'),
-    (name: 'بایماک', logo: 'baymak'),
-    (name: 'بایکان', logo: 'baykan'),
-    (name: 'بوش', logo: 'bosch'),
-    (name: 'دمیرادوکوم', logo: 'demirdokum'),
-    (name: 'فرولی', logo: 'ferroli'),
-    (name: 'وایلانت', logo: 'vaillant'),
-    (name: 'ویسمان', logo: 'viessmann'),
-    (name: 'وستن', logo: 'westen'),
   ];
   late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
   int _index = 0;
   @override
   void initState() {
     super.initState();
+    _loadAllBrands();
     Future.doWhile(() async {
       await Future.delayed(const Duration(milliseconds: 2600));
       if (!mounted) return false;
       setState(() => _index = (_index + 1) % _brands.length);
       return true;
     });
+  }
+
+  Future<void> _loadAllBrands() async {
+    try {
+      final data = await PackageYarData.brands();
+      final rows = (data['brands'] as List? ?? const [])
+          .whereType<Map>()
+          .map((row) => (
+            name: (row['name'] ?? '').toString().trim(),
+            logo: (row['logo_key'] ?? '').toString().trim().isEmpty ? null : row['logo_key'].toString().trim(),
+          ))
+          .where((brand) => brand.name.isNotEmpty)
+          .toList();
+      if (!mounted || rows.isEmpty) return;
+      setState(() {
+        _brands = rows;
+        _index = 0;
+      });
+    } catch (_) {
+      // Keep the four core brands visible if the local brand index cannot load.
+    }
   }
   @override
   void dispose() { _rotation.dispose(); super.dispose(); }
