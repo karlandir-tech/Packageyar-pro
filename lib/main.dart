@@ -825,17 +825,52 @@ class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
   bool _voiceSearchListening = false;
 
   Future<void> _startVoiceSearch() async {
-    final available = await _voiceSearch.initialize(
-      onStatus: (status) { if (mounted) setState(() => _voiceSearchListening = status == 'listening'); },
-      onError: (_) { if (mounted) setState(() => _voiceSearchListening = false); },
-    );
-    if (!available) { if (mounted) _message(context, 'جستجوی صوتی', 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.'); return; }
-    if (_voiceSearchListening) { await _voiceSearch.stop(); return; }
-    setState(() => _voiceSearchListening = true);
-    await _voiceSearch.listen(localeId: 'fa-IR', listenFor: const Duration(seconds: 30), onResult: (result) {
-      if (!mounted) return;
-      setState(() { controller.text = result.recognizedWords; controller.selection = TextSelection.collapsed(offset: controller.text.length); });
-    });
+    try {
+      if (_voiceSearchListening) {
+        await _voiceSearch.stop();
+        if (mounted) setState(() => _voiceSearchListening = false);
+        return;
+      }
+      final available = await _voiceSearch.initialize(
+        onStatus: (status) {
+          if (mounted) setState(() => _voiceSearchListening = status == 'listening');
+        },
+        onError: (error) {
+          if (mounted) {
+            setState(() => _voiceSearchListening = false);
+            _message(context, 'جستجوی صوتی', 'تشخیص گفتار ناموفق بود: ${error.errorMsg}');
+          }
+        },
+      );
+      if (!available) {
+        if (mounted) _message(context, 'جستجوی صوتی', 'سرویس تشخیص گفتار یا مجوز میکروفون در دسترس نیست. تنظیمات میکروفون و سرویس گفتار گوشی را بررسی کنید.');
+        return;
+      }
+      if (mounted) setState(() => _voiceSearchListening = true);
+      await _voiceSearch.listen(
+        localeId: 'fa-IR',
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 4),
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() {
+            controller.value = TextEditingValue(
+              text: result.recognizedWords,
+              selection: TextSelection.collapsed(offset: result.recognizedWords.length),
+            );
+          });
+        },
+      );
+      if (mounted && !_voiceSearch.isListening) {
+        setState(() => _voiceSearchListening = false);
+        _message(context, 'جستجوی صوتی', 'ضبط شروع نشد؛ مجوز میکروفون و سرویس تشخیص گفتار را بررسی کنید.');
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _voiceSearchListening = false);
+        _message(context, 'جستجوی صوتی', 'خطا در شروع میکروفون: $error');
+      }
+    }
   }
 
   @override
