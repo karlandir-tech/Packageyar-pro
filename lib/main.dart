@@ -309,7 +309,7 @@ Future<String> _loadAiKnowledgeContext(String question) async {
       final value = PackageYarData.normalizeSearchText(row[field]);
       if (value.isEmpty) continue;
       for (final term in terms) {
-        if (value.split(RegExp(r'[^\\u0600-\\u06FFa-z0-9]+')).contains(term)) {
+        if (value.split(RegExp(r'[^\u0600-\u06FFa-z0-9]+')).contains(term)) {
           score += field == 'code' ? 5 : field == 'brand' || field == 'family' ? 3 : 1;
         }
       }
