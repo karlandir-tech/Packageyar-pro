@@ -955,13 +955,20 @@ class _DatabaseStatusCard extends StatelessWidget {
 
 
 class ErrorSearchScreen extends StatefulWidget {
-  const ErrorSearchScreen({super.key});
+  final String? initialQuery;
+  const ErrorSearchScreen({super.key, this.initialQuery});
   @override
   State<ErrorSearchScreen> createState() => _ErrorSearchScreenState();
 }
 
 class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
   final controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    controller.text = widget.initialQuery ?? '';
+  }
   final stt.SpeechToText _voiceSearch = stt.SpeechToText();
   bool _voiceSearchListening = false;
 
