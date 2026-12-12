@@ -1,30 +1,55 @@
 # PackageYar PRO AI backend
 
-This small Node.js service keeps the OpenAI API key on the server and exposes
-`POST /v1/assistant/chat` to the Flutter application.
+This Node.js service is an optional online companion for the offline-first Flutter app.
+The app's local database and troubleshooting features must continue working when this
+service is unavailable. The service is not deployed automatically.
 
-## Environment
+## Runtime
 
-- `OPENAI_API_KEY` — required; set only in the hosting provider's secret manager.
-- `OPENAI_MODEL` — optional; defaults to `gpt-6.3-astra`.
+- Node.js 20 or newer
+- Start command: `npm start`
+- Default port: `8080`
+- Health check: `GET /health`
+- Chat endpoint: `POST /v1/assistant/chat`
+
+## Environment variables
+
+Copy `.env.example` to `.env` for local development, then set:
+
+- `OPENAI_API_KEY` — required; keep it only in the host's secret manager in production.
+- `OPENAI_MODEL` — optional model identifier approved for the OpenAI project.
 - `PORT` — optional; defaults to `8080`.
-- `CORS_ORIGIN` — optional browser-origin restriction. Mobile clients do not rely on CORS.
+- `CORS_ORIGIN` — optional browser-origin restriction. Native mobile clients do not rely on CORS.
 
-## Run
+Never commit `.env`, put the API key in Flutter, or include it in an APK.
+
+## Local run
 
 ```sh
 cd backend
-OPENAI_API_KEY="..." npm start
+cp .env.example .env
+# Edit .env and add OPENAI_API_KEY
+npm start
 ```
 
-Health check: `GET /health`
+## Container build
 
-Chat: `POST /v1/assistant/chat`
+From the repository root:
 
-The service applies a small in-memory per-IP rate limit. Before public production
-deployment, place it behind authenticated access, persistent rate limiting,
-request monitoring, and a usage budget. Never place the OpenAI key in Flutter,
-APK assets, GitHub source, or client-side configuration.
+```sh
+docker build -f backend/Dockerfile -t packageyar-ai ./backend
+docker run --rm -p 8080:8080 --env-file backend/.env packageyar-ai
+```
 
-The Flutter app is configured at build time with
+## Before public production deployment
+
+This repository contains deployment scaffolding only; it does not provision hosting,
+configure DNS/TLS, or deploy the service. Do not expose the chat endpoint publicly yet.
+Before production, add app-to-server authentication, persistent rate limiting, request
+monitoring, abuse controls, and a usage budget. The current in-memory per-IP limit is
+only a temporary safeguard and resets when the process restarts.
+
+The Flutter app receives its server base URL at build time with
 `--dart-define=PACKAGEYAR_AI_API_BASE_URL=https://YOUR_API_HOST`.
+Leave this unset until hosting and server security are configured. Offline app features
+must not depend on this URL or on server availability.
