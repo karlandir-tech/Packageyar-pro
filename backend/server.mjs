@@ -104,8 +104,8 @@ const server = http.createServer(async (req, res) => {
       historyMessages.push({ role: item.role, content: item.content.slice(0, 4_000) });
     }
     const contextBlock = knowledge
-      ? "\\n\\nبانک اطلاعات آفلاین پکیج‌یار (ممکن است برخی رکوردها نیازمند بررسی فنی باشند):\\n" + knowledge
-      : "\\n\\nدر این سؤال، نتیجه مرتبطی از بانک آفلاین به دست نیامده است.";
+      ? "\n\nبانک اطلاعات آفلاین پکیج‌یار (ممکن است برخی رکوردها نیازمند بررسی فنی باشند):\n" + knowledge
+      : "\n\nدر این سؤال، نتیجه مرتبطی از بانک آفلاین به دست نیامده است.";
     const messages = [
       { role: "system", content: instructions },
       ...historyMessages,
