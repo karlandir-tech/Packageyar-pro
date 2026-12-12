@@ -45,8 +45,9 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     });
     _scrollToBottom();
 
+    var contextText = '';
     try {
-      final contextText = await widget.knowledgeLoader(question);
+      contextText = await widget.knowledgeLoader(question);
       final history = _messages
           .where((message) => !message.isUser || message.text != question)
           .where((message) => message.text.isNotEmpty)
@@ -69,12 +70,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       setState(() => _messages.add(_ChatMessage(text: answer, isUser: false)));
     } catch (error) {
       if (!mounted) return;
+      // Keep the local repair database useful when the network is unavailable.
+      final offlineReply = contextText.trim().isNotEmpty
+          ? 'اینترنت یا سرور هوش مصنوعی در دسترس نیست؛ بنابراین پاسخی از مدل آنلاین دریافت نشد.\n\nاما این موارد به‌صورت آفلاین در بانک پکیج‌یار پیدا شد. رکوردهای نیازمند بررسی، پاسخ قطعی سازنده محسوب نمی‌شوند:\n\n$contextText'
+          : 'اینترنت یا سرور هوش مصنوعی در دسترس نیست و برای این سؤال هم نتیجه مرتبطی در جست‌وجوی آفلاین پیدا نشد.\n\nامکانات اصلی پکیج‌یار همچنان بدون اینترنت فعال‌اند؛ می‌توانی از بخش جست‌وجوی خطا، عیب‌یابی، آموزش‌ها و بانک قطعات استفاده کنی.';
       setState(() => _messages.add(_ChatMessage(
-        text: error is AiAssistantException
-            ? error.message
-            : 'ارتباط برقرار نشد. اتصال اینترنت و وضعیت سرور را بررسی کن.',
+        text: offlineReply,
         isUser: false,
-        isError: true,
+        isError: false,
       )));
     } finally {
       if (mounted) {
@@ -107,7 +110,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('متخصص هوشمند پکیج‌یار', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              Text('پاسخ‌گویی با تکیه بر بانک فنی کارلند', style: TextStyle(fontSize: 10, color: Colors.grey)),
+              Text('بانک آفلاین همیشه فعال؛ اتصال آنلاین فقط با ارسال سؤال', style: TextStyle(fontSize: 10, color: Colors.grey)),
             ],
           ),
           actions: [
