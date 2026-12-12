@@ -501,7 +501,7 @@ class _MainShellState extends State<MainShell> {
   final List<bool> _visitedTabs = [true, false, false, false];
 
   List<Widget> get pages => [
-    HomeScreen(onOpen: openFeature, onSearch: () => _selectTab(1)),
+    HomeScreen(onOpen: openFeature, onSearch: _openHomeSearch),
     const ErrorSearchScreen(),
     const HistoryScreen(),
     ProfileScreen(themeMode: widget.themeMode, onThemeChanged: widget.onThemeChanged),
@@ -513,6 +513,12 @@ class _MainShellState extends State<MainShell> {
       index = value;
       _visitedTabs[value] = true;
     });
+  }
+
+  void _openHomeSearch(String query) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ErrorSearchScreen(initialQuery: query),
+    ));
   }
 
   void openFeature(Feature feature) {
@@ -593,7 +599,7 @@ const List<Feature> features = [
 
 class HomeScreen extends StatelessWidget {
   final ValueChanged<Feature> onOpen;
-  final VoidCallback onSearch;
+  final ValueChanged<String> onSearch;
   const HomeScreen({super.key, required this.onOpen, required this.onSearch});
 
   @override
@@ -602,12 +608,12 @@ class HomeScreen extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _HomeHeader()),
-          SliverToBoxAdapter(child: _HeroCard(onTap: () => onOpen(const Feature(
-            'عیب‌یابی هوشمند', 'تشخیص مرحله‌ای ایراد دستگاه', Icons.psychology_alt_rounded, 'عیب‌یابی',
+          SliverToBoxAdapter(child: _BrandOrbitCard(onSelect: (brand) => onOpen(Feature(
+            'بانک برندها', 'انتخاب برند $brand', Icons.grid_view_rounded, 'عیب‌یابی',
           )))),
           SliverToBoxAdapter(child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-            child: _SearchLauncher(onTap: onSearch),
+            padding: const EdgeInsets.fromLTRB(18, 17, 18, 0),
+            child: _SmartHomeSearch(onSearch: onSearch),
           )),
           SliverToBoxAdapter(child: _SectionHeading(title: 'دسترسی سریع', action: 'همه بخش‌ها')),
           SliverPadding(
@@ -661,76 +667,194 @@ class _HomeHeader extends StatelessWidget {
   );
 }
 
-class _HeroCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _HeroCard({required this.onTap});
+class _BrandOrbitCard extends StatefulWidget {
+  final ValueChanged<String> onSelect;
+  const _BrandOrbitCard({required this.onSelect});
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.symmetric(horizontal: 18),
-    padding: const EdgeInsets.all(19),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF17253E), Color(0xFF0E172B), Color(0xFF0E172B)],
-      ),
-      borderRadius: BorderRadius.circular(23),
-      border: Border.all(color: champagne.withValues(alpha: .38)),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
-    ),
-    child: Row(children: [
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-          decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(8)),
-          child: Text('SMART DIAGNOSIS', style: TextStyle(color: champagne, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .7)),
-        ),
-        const SizedBox(height: 12),
-        Text('عیب‌یابی هوشمند', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 5),
-        Text('از نشانه خرابی تا مسیر بررسی و تعمیر', style: TextStyle(color: Color(0xFFC0CADD), fontSize: 11, height: 1.6)),
-        const SizedBox(height: 15),
-        FilledButton(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            backgroundColor: champagne, foregroundColor: ink,
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-          ),
-          child: Text('شروع عیب‌یابی', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-        ),
-      ])),
-      const SizedBox(width: 8),
-      Container(
-        width: 83, height: 100,
-        decoration: BoxDecoration(
-          color: champagne.withValues(alpha: .09),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: champagne.withValues(alpha: .18)),
-        ),
-        child: Icon(Icons.settings_suggest_rounded, size: 54, color: champagne),
-      ),
-    ]),
-  );
+  State<_BrandOrbitCard> createState() => _BrandOrbitCardState();
 }
 
-class _SearchLauncher extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SearchLauncher({required this.onTap});
+class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProviderStateMixin {
+  static const _brands = <({String name, String? logo})>[
+    (name: 'بوتان', logo: null),
+    (name: 'ایران رادیاتور', logo: 'iran_radiator'),
+    (name: 'لورچ', logo: 'lorch'),
+    (name: 'ایساتیس', logo: 'eysatis'),
+    (name: 'آریستون', logo: 'ariston'),
+    (name: 'آلزان', logo: 'alzan'),
+    (name: 'آماتیس', logo: 'amatis'),
+    (name: 'ایرفل', logo: 'airfel'),
+    (name: 'ایمرگاز', logo: 'immergas'),
+    (name: 'باکسی', logo: 'baxi'),
+    (name: 'بایماک', logo: 'baymak'),
+    (name: 'بایکان', logo: 'baykan'),
+    (name: 'بوش', logo: 'bosch'),
+    (name: 'دمیرادوکوم', logo: 'demirdokum'),
+    (name: 'فرولی', logo: 'ferroli'),
+    (name: 'وایلانت', logo: 'vaillant'),
+    (name: 'ویسمان', logo: 'viessmann'),
+    (name: 'وستن', logo: 'westen'),
+  ];
+  late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
+  int _index = 0;
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(16),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
-      child: Row(children: [
-        Icon(Icons.search_rounded, color: champagne),
-        SizedBox(width: 11),
-        Expanded(child: Text('جستجوی برند، مدل یا کد خطا...', style: TextStyle(color: softText, fontSize: 12))),
-        Icon(Icons.arrow_back_ios_new_rounded, color: softText, size: 14),
+  void initState() {
+    super.initState();
+    Future.doWhile(() async {
+      await Future.delayed(const Duration(milliseconds: 2600));
+      if (!mounted) return false;
+      setState(() => _index = (_index + 1) % _brands.length);
+      return true;
+    });
+  }
+  @override
+  void dispose() { _rotation.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = _brands[_index];
+    return GestureDetector(
+      onTap: () => widget.onSelect(brand.name),
+      child: Container(
+        height: 188,
+        margin: const EdgeInsets.symmetric(horizontal: 18),
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+            colors: [Color(0xFF253B70), Color(0xFF18264D), Color(0xFF111A39)]),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: const Color(0xFF8DA8FF).withValues(alpha: .42)),
+          boxShadow: [BoxShadow(color: const Color(0xFF536FE0).withValues(alpha: .22), blurRadius: 28, spreadRadius: 1, offset: const Offset(0, 9))],
+        ),
+        child: Stack(children: [
+          Positioned(left: -22, top: -34, child: Container(width: 145, height: 145, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF8B6DFF).withValues(alpha: .12)))),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.auto_awesome_rounded, color: Color(0xFFB9C8FF), size: 17),
+              const SizedBox(width: 7),
+              const Text('دنیای برندهای پکیج', style: TextStyle(color: Color(0xFFEAF0FF), fontSize: 12, fontWeight: FontWeight.w800)),
+              const Spacer(),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)), child: const Text('انتخاب برند', style: TextStyle(color: Color(0xFFD4DEFF), fontSize: 9))),
+            ]),
+            const Spacer(),
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                AnimatedSwitcher(duration: const Duration(milliseconds: 650), transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, .22), end: Offset.zero).animate(animation), child: child)),
+                  child: Text(brand.name, key: ValueKey(brand.name), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900))),
+                const SizedBox(height: 6),
+                const Text('برندها را تماشا کنید و برای ورود لمس کنید', style: TextStyle(color: Color(0xFFB9C7E8), fontSize: 10)),
+                const SizedBox(height: 12),
+                Row(children: List.generate(5, (i) => AnimatedContainer(duration: const Duration(milliseconds: 250), margin: const EdgeInsets.only(left: 4), width: i == _index % 5 ? 19 : 5, height: 5, decoration: BoxDecoration(color: i == _index % 5 ? const Color(0xFF9EB5FF) : Colors.white.withValues(alpha: .28), borderRadius: BorderRadius.circular(8))))),
+              ])),
+              const SizedBox(width: 10),
+              AnimatedBuilder(animation: _rotation, builder: (context, child) => Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()..setEntry(3, 2, .001)..rotateY((_rotation.value * 6.28318) % 6.28318),
+                child: child,
+              ), child: Container(
+                width: 104, height: 104,
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .96),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFB8C9FF), width: 1.5),
+                  boxShadow: [BoxShadow(color: const Color(0xFF9AB3FF).withValues(alpha: .28), blurRadius: 22, spreadRadius: 2)],
+                ),
+                child: brand.logo == null
+                  ? Center(child: Text(brand.name, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF25345A), fontSize: 17, fontWeight: FontWeight.w900)))
+                  : Image.asset('assets/brands/${brand.logo}.png', fit: BoxFit.contain, errorBuilder: (_, __, ___) => Center(child: Text(brand.name, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF25345A), fontWeight: FontWeight.w900)))),
+              )),
+            ]),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _SmartHomeSearch extends StatefulWidget {
+  final ValueChanged<String> onSearch;
+  const _SmartHomeSearch({required this.onSearch});
+  @override
+  State<_SmartHomeSearch> createState() => _SmartHomeSearchState();
+}
+
+class _SmartHomeSearchState extends State<_SmartHomeSearch> {
+  final _controller = TextEditingController();
+  final _speech = stt.SpeechToText();
+  bool _listening = false;
+  static const _suggestions = ['بوتان Perla Pro', 'ایران رادیاتور L24FF', 'لورچ آدنا', 'ایساتیس Newstar', 'کد خطای E01', 'کد خطای F24'];
+
+  Future<void> _listen() async {
+    try {
+      if (_listening) { await _speech.stop(); if (mounted) setState(() => _listening = false); return; }
+      final ready = await _speech.initialize(
+        onStatus: (status) { if (mounted) setState(() => _listening = status == 'listening'); },
+        onError: (error) { if (mounted) { setState(() => _listening = false); _message(context, 'جستجوی صوتی', 'تشخیص گفتار در دسترس نیست: ${error.errorMsg}'); } },
+      );
+      if (!ready) { if (mounted) _message(context, 'جستجوی صوتی', 'مجوز میکروفون یا سرویس گفتار فارسی گوشی در دسترس نیست.'); return; }
+      await _speech.listen(localeId: 'fa-IR', listenFor: const Duration(seconds: 25), pauseFor: const Duration(seconds: 4), onResult: (result) {
+        if (!mounted) return;
+        setState(() { _controller.text = result.recognizedWords; _controller.selection = TextSelection.collapsed(offset: _controller.text.length); });
+      });
+    } catch (error) { if (mounted) { setState(() => _listening = false); _message(context, 'جستجوی صوتی', 'خطا در میکروفون: $error'); } }
+  }
+  @override
+  void dispose() { _controller.dispose(); _speech.stop(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _controller.text.trim().toLowerCase();
+    final matches = q.isEmpty ? const <String>[] : _suggestions.where((x) => x.toLowerCase().contains(q) || q.split(' ').any((part) => part.length > 1 && x.toLowerCase().contains(part))).take(3).toList();
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF1C2C54), Color(0xFF15213F)]),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFF829EFF).withValues(alpha: .42)),
+        boxShadow: [BoxShadow(color: const Color(0xFF506CE0).withValues(alpha: .14), blurRadius: 22, offset: const Offset(0, 7))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('عیب‌یابی هوشمند', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        const Text('برند، مدل دستگاه یا کد خطا را جستجو کنید', style: TextStyle(color: Color(0xFFB9C7E8), fontSize: 10)),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _controller,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: widget.onSearch,
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(color: Color(0xFF17213B), fontSize: 13, fontWeight: FontWeight.w600),
+          decoration: InputDecoration(
+            hintText: 'جستجوی برند، مدل یا کد خطا...',
+            filled: true, fillColor: const Color(0xFFF6F8FF),
+            prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF566DB4)),
+            suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(onPressed: _listen, tooltip: 'جستجوی صوتی', icon: Icon(_listening ? Icons.mic_rounded : Icons.mic_none_rounded, color: _listening ? const Color(0xFFE05A73) : const Color(0xFF566DB4))),
+              IconButton(onPressed: () => widget.onSearch(_controller.text.trim()), tooltip: 'جستجو', icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF566DB4))),
+            ]),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF91A8FF), width: 1.4)),
+          ),
+        ),
+        if (matches.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          for (final item in matches) InkWell(
+            onTap: () { _controller.text = item; widget.onSearch(item); },
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7), child: Row(children: [
+              const Icon(Icons.bolt_rounded, size: 15, color: Color(0xFFB9C8FF)),
+              const SizedBox(width: 7),
+              Expanded(child: Text(item, style: const TextStyle(color: Color(0xFFE4EAFF), fontSize: 11))),
+              const Icon(Icons.north_west_rounded, size: 13, color: Color(0xFF9EAFD8)),
+            ])),
+          ),
+        ],
       ]),
-    ),
-  );
+    );
+  }
 }
 
 class _SectionHeading extends StatelessWidget {
