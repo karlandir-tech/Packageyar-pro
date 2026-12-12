@@ -960,6 +960,18 @@ class _ErrorRecordCard extends StatelessWidget {
     final status = (item['status'] ?? '').toString();
     final verified = status.startsWith('verified');
     final community = status == 'community_reference';
+    final repairDetails = [
+      item['repair_guidance'],
+      item['repair_explanation'],
+      item['repair_steps'],
+      item['solution'],
+    ]
+        .where((value) => value != null && value.toString().trim().isNotEmpty)
+        .map((value) => value is List
+            ? value.map((step) => step.toString().trim()).where((step) => step.isNotEmpty).join('\\n')
+            : value.toString().trim())
+        .where((value) => value.isNotEmpty)
+        .join('\\n\\n');
     final statusLabel = status == 'verified_from_official_manual' ? 'دفترچه سازنده' : status == 'verified' ? 'منبع رسمی' : community ? 'منابع تعمیرکاری' : status == 'needs_review' ? 'نیازمند بررسی' : 'وضعیت نامشخص';
     return Container(
       margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(15),
@@ -981,7 +993,34 @@ class _ErrorRecordCard extends StatelessWidget {
           padding: const EdgeInsets.only(top: 8),
           child: Text('این کد در هر دو منبع ثبت شده؛ متن کامل‌تر نمایش داده شده و نسخه‌های دیگر نیز حفظ شده‌اند.', style: TextStyle(color: softText, fontSize: 9, height: 1.6)),
         ),
-        if ((item['solution'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 9), child: Text('اقدام پیشنهادی: ${item['solution']}', style: const TextStyle(color: errorAccent, fontSize: 11, height: 1.8))),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: champagne.withValues(alpha: .07),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: champagne.withValues(alpha: .35)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                const Icon(Icons.build_circle_outlined, color: champagne, size: 18),
+                const SizedBox(width: 7),
+                const Text('توضیحات تعمیر و رفع ایراد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+              ]),
+              const SizedBox(height: 8),
+              if (repairDetails.isNotEmpty)
+                Text(repairDetails, style: const TextStyle(fontSize: 11, height: 1.9))
+              else
+                Text(
+                  'روش تعمیر اختصاصی این کد هنوز در بانک اطلاعاتی ثبت نشده است. برای جلوگیری از ارائه دستور اشتباه، ابتدا باید راهنمای تعمیر مستند و متناسب با همین برند و مدل به این بخش اضافه شود.',
+                  style: TextStyle(color: softText, fontSize: 10, height: 1.9),
+                ),
+            ],
+          ),
+        ),
         if (community) Padding(
           padding: const EdgeInsets.only(top: 9),
           child: Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(
