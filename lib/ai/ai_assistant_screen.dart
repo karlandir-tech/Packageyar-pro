@@ -48,6 +48,18 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     var contextText = '';
     try {
       contextText = await widget.knowledgeLoader(question);
+
+      // Until the project owner provisions the backend, keep this assistant
+      // fully local: no network attempt, account, or paid ChatGPT plan needed.
+      if (!_service.isConfigured) {
+        final offlineReply = contextText.trim().isNotEmpty
+            ? 'نسخه فعلی دستیار کاملاً رایگان است و هنوز به سرور آنلاین متصل نشده؛ بنابراین پاسخ زیر از بانک آفلاین پکیج‌یار تهیه شده است. رکوردهای نیازمند بررسی، پاسخ قطعی سازنده محسوب نمی‌شوند:\n\n$contextText'
+            : 'نسخه فعلی دستیار کاملاً رایگان است و هنوز به سرور آنلاین متصل نشده است. برای این سؤال نتیجه مرتبطی در بانک آفلاین پیدا نشد؛ از بخش جست‌وجوی خطا، عیب‌یابی، آموزش‌ها و بانک قطعات هم می‌توانی استفاده کنی.';
+        if (!mounted) return;
+        setState(() => _messages.add(_ChatMessage(text: offlineReply, isUser: false)));
+        return;
+      }
+
       final history = _messages
           .where((message) => !message.isUser || message.text != question)
           .where((message) => message.text.isNotEmpty)
@@ -110,7 +122,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('متخصص هوشمند پکیج‌یار', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              Text('بانک آفلاین همیشه فعال؛ اتصال آنلاین فقط با ارسال سؤال', style: TextStyle(fontSize: 10, color: Colors.grey)),
+              Text('فعلاً رایگان؛ پاسخ‌گویی از بانک آفلاین، بدون نیاز به اشتراک ChatGPT', style: TextStyle(fontSize: 10, color: Colors.grey)),
             ],
           ),
           actions: [
