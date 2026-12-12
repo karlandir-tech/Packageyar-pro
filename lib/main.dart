@@ -2527,6 +2527,10 @@ class _ReadAloudButtonState extends State<_ReadAloudButton> {
   void initState() {
     super.initState();
     _tts.setCompletionHandler(() { if (mounted) setState(() => _playing = false); });
+    _tts.setErrorHandler((message) {
+      if (!mounted) return;
+      setState(() => _playing = false);
+    });
   }
 
   @override
@@ -2538,10 +2542,26 @@ class _ReadAloudButtonState extends State<_ReadAloudButton> {
       if (mounted) setState(() => _playing = false);
       return;
     }
-    await _tts.setLanguage('fa-IR');
-    await _tts.setSpeechRate(.48);
-    if (mounted) setState(() => _playing = true);
-    await _tts.speak(widget.text);
+    try {
+      final value = widget.text.trim();
+      if (value.isEmpty) return;
+      final supported = await _tts.isLanguageAvailable('fa-IR');
+      if (supported != true) {
+        if (mounted) _message(context, 'خواندن صوتی', 'صدای فارسی روی گوشی نصب یا پشتیبانی نمی‌شود. بسته صدای فارسی را در تنظیمات تبدیل متن به گفتار نصب کنید.');
+        return;
+      }
+      await _tts.stop();
+      await _tts.setLanguage('fa-IR');
+      await _tts.setSpeechRate(.48);
+      await _tts.setVolume(1.0);
+      if (mounted) setState(() => _playing = true);
+      await _tts.speak(value);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _playing = false);
+        _message(context, 'خواندن صوتی', 'پخش متن ناموفق بود: $error');
+      }
+    }
   }
 
   @override
