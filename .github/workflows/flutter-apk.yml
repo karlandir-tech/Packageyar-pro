@@ -114,9 +114,9 @@ jobs:
               else:
                   text = re.sub(r'(android\s*\{)', r'\1\n    namespace = "com.packageyar.pro"', text, count=1)
               if re.search(r'applicationId\s*=\s*"[^"]+"', text):
-                  text = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "com.packageyar.pro.beta"', text, count=1)
+                  text = re.sub(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "com.packageyar.pro"', text, count=1)
               else:
-                  text = re.sub(r'(defaultConfig\s*\{)', r'\1\n        applicationId = "com.packageyar.pro.beta"', text, count=1)
+                  text = re.sub(r'(defaultConfig\s*\{)', r'\1\n        applicationId = "com.packageyar.pro"', text, count=1)
               text = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', text)
           else:
               if re.search(r'namespace\s+["\'][^"\']+["\']', text):
@@ -124,9 +124,9 @@ jobs:
               else:
                   text = re.sub(r'(android\s*\{)', r"\1\n    namespace 'com.packageyar.pro'", text, count=1)
               if re.search(r'applicationId\s+["\'][^"\']+["\']', text):
-                  text = re.sub(r'applicationId\s+["\'][^"\']+["\']', "applicationId 'com.packageyar.pro.beta'", text, count=1)
+                  text = re.sub(r'applicationId\s+["\'][^"\']+["\']', "applicationId 'com.packageyar.pro'", text, count=1)
               else:
-                  text = re.sub(r'(defaultConfig\s*\{)', r"\1\n        applicationId 'com.packageyar.pro.beta'", text, count=1)
+                  text = re.sub(r'(defaultConfig\s*\{)', r"\1\n        applicationId 'com.packageyar.pro'", text, count=1)
               text = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', text)
           gradle.write_text(text, encoding='utf-8')
 
@@ -180,7 +180,7 @@ jobs:
           set -euo pipefail
           test -f android/app/build.gradle || test -f android/app/build.gradle.kts
           test -f android/app/src/main/AndroidManifest.xml
-          grep -R -q 'com.packageyar.pro.beta' android/app/build.gradle*
+          grep -R -q "applicationId ['\\\"]com.packageyar.pro['\\\"]" android/app/build.gradle*
           test -f android/app/src/main/java/com/packageyar/pro/MainActivity.java
           grep -q '^package com.packageyar.pro;' android/app/src/main/java/com/packageyar/pro/MainActivity.java
           if find android/app/src/main -name 'MainActivity.kt' -o -name 'MainActivity.java' | grep -v 'com/packageyar/pro/MainActivity.java' | grep -q .; then
