@@ -1,8 +1,11 @@
 import http from "node:http";
 
 const PORT = Number(process.env.PORT || 8080);
+const AI_PROVIDER = (process.env.AI_PROVIDER || "groq").toLowerCase();
+const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
+const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
-const OPENAI_MODEL = process.env.OPENAI_MODEL || "gpt-6.3-astra";
+const OPENAI_MODEL = process.env.OPENAI_MODEL || "";
 const MAX_BODY_BYTES = 48 * 1024;
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 12;
@@ -75,14 +78,16 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   if (req.method === "GET" && req.url === "/health") {
-    return send(res, 200, { status: "ok", service: "packageyar-ai", configured: Boolean(OPENAI_API_KEY) });
+    const configured = AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(OPENAI_API_KEY);
+    return send(res, 200, { status: "ok", service: "packageyar-ai", provider: AI_PROVIDER, configured });
   }
   if (req.method !== "POST" || req.url !== "/v1/assistant/chat") {
     return send(res, 404, { error: "مسیر درخواست پیدا نشد." });
   }
   const ip = req.socket.remoteAddress || "unknown";
   if (!allowRequest(ip)) return send(res, 429, { error: "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن." });
-  if (!OPENAI_API_KEY) return send(res, 503, { error: "کلید اتصال هوش مصنوعی روی سرور تنظیم نشده است." });
+  const providerConfigured = AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : AI_PROVIDER === "openai" && Boolean(OPENAI_API_KEY);
+  if (!providerConfigured) return send(res, 503, { error: "تنظیمات ارائه‌دهنده هوش مصنوعی روی سرور کامل نیست." });
 
   try {
     const body = await readBody(req);
@@ -93,49 +98,68 @@ const server = http.createServer(async (req, res) => {
       return send(res, 400, { error: "متن سؤال خالی یا بیش از حد طولانی است." });
     }
 
-    const input = [];
+    const historyMessages = [];
     for (const item of history) {
       if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") continue;
-      input.push({ role: item.role, content: item.content.slice(0, 4_000) });
+      historyMessages.push({ role: item.role, content: item.content.slice(0, 4_000) });
     }
     const contextBlock = knowledge
-      ? "\n\nبانک اطلاعات آفلاین پکیج‌یار (ممکن است برخی رکوردها نیازمند بررسی فنی باشند):\n" + knowledge
-      : "\n\nدر این سؤال، نتیجه مرتبطی از بانک آفلاین به دست نیامده است.";
-    input.push({ role: "user", content: question + contextBlock });
+      ? "\\n\\nبانک اطلاعات آفلاین پکیج‌یار (ممکن است برخی رکوردها نیازمند بررسی فنی باشند):\\n" + knowledge
+      : "\\n\\nدر این سؤال، نتیجه مرتبطی از بانک آفلاین به دست نیامده است.";
+    const messages = [
+      { role: "system", content: instructions },
+      ...historyMessages,
+      { role: "user", content: question + contextBlock },
+    ];
 
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${OPENAI_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: OPENAI_MODEL,
-        instructions,
-        input,
-        store: false,
-        max_output_tokens: 1200,
-      }),
-      signal: AbortSignal.timeout(55_000),
-    });
-
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const detail = result?.error?.message || "سرویس هوش مصنوعی درخواست را نپذیرفت.";
-      console.error("OpenAI API error", upstream.status, detail);
-      return send(res, 502, { error: "ارتباط با سرویس هوش مصنوعی برقرار نشد. تنظیمات سرور را بررسی کنید." });
+    let upstream;
+    let answer = "";
+    if (AI_PROVIDER === "groq") {
+      upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${GROQ_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: GROQ_MODEL,
+          messages,
+          temperature: 0.2,
+          max_tokens: 1200,
+        }),
+        signal: AbortSignal.timeout(55_000),
+      });
+      const result = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("Groq API error", upstream.status, result?.error?.message || "unknown");
+        return send(res, 502, { error: "سرویس هوش مصنوعی رایگان فعلاً پاسخ‌گو نیست یا سهمیه آن تمام شده است." });
+      }
+      answer = result?.choices?.[0]?.message?.content?.trim() || "";
+    } else {
+      upstream = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${OPENAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          messages,
+          temperature: 0.2,
+          max_tokens: 1200,
+        }),
+        signal: AbortSignal.timeout(55_000),
+      });
+      const result = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("OpenAI API error", upstream.status, result?.error?.message || "unknown");
+        return send(res, 502, { error: "ارتباط با سرویس هوش مصنوعی برقرار نشد. تنظیمات سرور را بررسی کنید." });
+      }
+      answer = result?.choices?.[0]?.message?.content?.trim() || "";
     }
 
-    const answer = (result.output || [])
-      .filter((item) => item.type === "message")
-      .flatMap((item) => item.content || [])
-      .filter((item) => item.type === "output_text")
-      .map((item) => item.text || "")
-      .join("\n")
-      .trim();
-
     if (!answer) return send(res, 502, { error: "پاسخ متنی معتبری از هوش مصنوعی دریافت نشد." });
-    return send(res, 200, { answer, model: OPENAI_MODEL });
+    return send(res, 200, { answer, model: AI_PROVIDER === "groq" ? GROQ_MODEL : OPENAI_MODEL, provider: AI_PROVIDER });
   } catch (error) {
     console.error("PackageYar assistant error", error);
     return send(res, 400, { error: error.message || "پردازش درخواست ناموفق بود." });
