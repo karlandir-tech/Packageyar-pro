@@ -298,31 +298,54 @@ class PackageYarData {
 Future<String> _loadAiKnowledgeContext(String question) async {
   final query = PackageYarData.normalizeSearchText(question);
   if (query.isEmpty) return '';
+  const stopWords = {'برای', 'از', 'به', 'با', 'در', 'را', 'و', 'که', 'این', 'آن', 'من', 'چی', 'چطور', 'چگونه', 'مشکل', 'دارم', 'میشه', 'لطفا'};
+  final terms = query.split(' ').where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
+  if (terms.isEmpty) return '';
   final buffer = StringBuffer();
+
+  int scoreRow(Map<String, dynamic> row, List<String> fields) {
+    var score = 0;
+    for (final field in fields) {
+      final value = PackageYarData.normalizeSearchText(row[field]);
+      if (value.isEmpty) continue;
+      for (final term in terms) {
+        if (value.split(RegExp(r'[^\\u0600-\\u06FFa-z0-9]+')).contains(term)) {
+          score += field == 'code' ? 5 : field == 'brand' || field == 'family' ? 3 : 1;
+        }
+      }
+    }
+    return score;
+  }
+
   try {
     final errors = await PackageYarData.errorEntries();
-    final matchedErrors = errors.where((row) =>
-      PackageYarData.matchesError(row, question) ||
-      query.split(' ').where((part) => part.length > 2).any((part) =>
-        PackageYarData.normalizeSearchText(row['summary']).contains(part))
-    ).take(4);
-    for (final row in matchedErrors) {
+    final ranked = errors.map((row) => (row: row, score: scoreRow(
+      row, ['brand', 'family', 'code', 'summary', 'description', 'possible_causes', 'safe_checks'],
+    ))).where((entry) => entry.score >= 2).toList()
+      ..sort((a, b) => b.score.compareTo(a.score));
+    for (final entry in ranked.take(3)) {
+      final row = entry.row;
       buffer.writeln('کد خطا: ${row['brand']} | مدل: ${row['family']} | کد: ${row['code']}');
-      buffer.writeln('شرح ثبت‌شده: ${row['summary']}');
-      if ((row['solution'] ?? '').toString().isNotEmpty) buffer.writeln('اقدام ثبت‌شده: ${row['solution']}');
-      buffer.writeln('اعتبار منبع: ${row['status'] ?? 'نیازمند بررسی'}؛ منبع نمایشی: ${row['source'] ?? 'نامشخص'}');
+      buffer.writeln('شرح: ${row['summary']}');
+      if ((row['solution'] ?? '').toString().trim().isNotEmpty) buffer.writeln('اقدام ثبت‌شده: ${row['solution']}');
+      buffer.writeln('اعتبار: ${row['status'] ?? 'نیازمند بررسی'}');
       buffer.writeln();
     }
   } catch (_) {}
+
   try {
     final guides = await PackageYarData.guideEntries();
-    final matchedGuides = guides.where((row) => PackageYarData.matchesGuide(row, question)).take(3);
-    for (final row in matchedGuides) {
-      buffer.writeln('راهنمای فنی: ${row['title']} | دسته: ${row['category']} | برند: ${row['brand']}');
-      buffer.writeln('خلاصه: ${row['summary']}');
+    final ranked = guides.map((row) => (row: row, score: scoreRow(
+      row, ['brand', 'title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance'],
+    ))).where((entry) => entry.score >= 2).toList()
+      ..sort((a, b) => b.score.compareTo(a.score));
+    for (final entry in ranked.take(2)) {
+      final row = entry.row;
+      buffer.writeln('راهنمای مرتبط: ${row['title']} | دسته: ${row['category']} | برند: ${row['brand']}');
+      if ((row['summary'] ?? '').toString().isNotEmpty) buffer.writeln('خلاصه: ${row['summary']}');
+      if ((row['diagnostic_steps'] as List? ?? const []).isNotEmpty) buffer.writeln('مراحل بررسی: ${(row['diagnostic_steps'] as List).join('؛ ')}');
       if ((row['repair_guidance'] ?? '').toString().isNotEmpty) buffer.writeln('راهنمای تعمیر: ${row['repair_guidance']}');
       if ((row['safety'] ?? '').toString().isNotEmpty) buffer.writeln('ایمنی: ${row['safety']}');
-      buffer.writeln('وضعیت: ${row['status'] ?? 'نیازمند بررسی'}');
       buffer.writeln();
     }
   } catch (_) {}
