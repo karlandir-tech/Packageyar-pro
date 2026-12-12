@@ -53,3 +53,17 @@ The Flutter app receives its server base URL at build time with
 `--dart-define=PACKAGEYAR_AI_API_BASE_URL=https://YOUR_API_HOST`.
 Leave this unset until hosting and server security are configured. Offline app features
 must not depend on this URL or on server availability.
+
+
+## Current product policy
+
+The app is intended to be free to use at this stage. Users do not need a ChatGPT
+Free, Plus, or Pro account to use PackageYar. Until the owner explicitly configures
+and deploys the backend, the in-app assistant uses only matching local offline
+knowledge and does not attempt a network request. Core troubleshooting and reference
+features must remain available offline.
+
+If online AI is enabled later, API usage is billed separately to the project owner's
+API account; a ChatGPT subscription does not pay for API usage. Any future user
+quota or paid tier requires a separate product decision and must not silently
+disable existing offline features.
