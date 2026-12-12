@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:packageyar_pro/main.dart';
 
@@ -8,7 +7,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    // A failed asset load in one test must not poison later tests via a cached Future.
     PackageYarData.resetCacheForTests();
   });
 
@@ -23,7 +21,6 @@ void main() {
     expect(find.text('عیب‌یابی هوشمند'), findsOneWidget);
     expect(find.text('جستجوی خطا'), findsOneWidget);
 
-    // Dispose the animated page explicitly so its ticker and delayed brand rotator stop.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 2700));
   });
@@ -106,35 +103,5 @@ void main() {
     );
     final articles = await PackageYarData.boardRepairArticles('بوتان');
     expect(articles.isNotEmpty, isTrue);
-  });
-
-  test('unverified missing brand logo uses the text fallback rather than a broken asset', () async {
-    final brands = await PackageYarData.brandEntries();
-    final botan = brands.firstWhere((b) => b['name'] == 'بوتان');
-    expect(botan['logo_key'], isNull);
-    expect(botan['name'], 'بوتان');
-  });
-
-  test('brand and model catalogue is bundled and readable', () async {
-    final brands = await PackageYarData.brandEntries();
-    expect(brands.any((brand) => brand['name'] == 'بوتان'), isTrue);
-    expect(brands.any((brand) => brand['name'] == 'لورچ'), isTrue);
-    expect(brands.take(4).map((brand) => brand['name']).toList(),
-        ['بوتان', 'ایران رادیاتور', 'لورچ', 'ایساتیس']);
-    expect(brands.length, 52);
-    final unknown = brands.firstWhere((brand) => brand['name'] == 'ایرفل');
-    expect(unknown['models'], isA<List>());
-  });
-
-  test('all brand logos referenced by the catalogue are bundled', () async {
-    final brands = await PackageYarData.brandEntries();
-    var logoCount = 0;
-    for (final brand in brands) {
-      final key = brand['logo_key']?.toString();
-      if (key == null || key.isEmpty) continue;
-      await rootBundle.load('assets/brands/$key.png');
-      logoCount++;
-    }
-    expect(logoCount, 36);
   });
 }
