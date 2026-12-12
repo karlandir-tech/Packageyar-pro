@@ -69,9 +69,11 @@ void main() {
 
   test('repair guides database is bundled, readable and searchable', () async {
     final guides = await PackageYarData.guideEntries();
-    expect(guides.length, 55);
-    expect(guides.every((guide) => guide['source'] == 'برد پکیج (APK)'), isTrue);
+    expect(guides.length, 257);
+    expect(guides.every((guide) => (guide['source'] ?? '').toString().isNotEmpty), isTrue);
+    expect(guides.every((guide) => (guide['id'] ?? '').toString().isNotEmpty), isTrue);
     expect(guides.any((guide) => PackageYarData.matchesGuide(guide, 'ایمنی')), isTrue);
+    expect(guides.any((guide) => guide['brand'] == 'لورچ'), isTrue);
   });
 
   test('source-only database exposes model-linked records and board articles', () async {

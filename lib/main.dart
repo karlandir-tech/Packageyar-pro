@@ -209,19 +209,28 @@ class PackageYarData {
   }
 
   static Future<List<Map<String, dynamic>>> guideEntries() async {
-    final data = await sourceOnly();
-    final board = data['board_package_apk'] as Map? ?? const {};
-    final rows = board['repair_articles'] as List? ?? const [];
-    return rows.whereType<Map>().map((e) {
-      final row = Map<String, dynamic>.from(e);
-      final description = (row['description'] ?? '').toString();
+    // Use the structured, curated offline guide database. The older v100
+    // implementation accidentally displayed only the 55 raw board-APK
+    // articles and left the packaged 257 structured guides unused.
+    final data = await guides();
+    final rows = data['guides'] as List? ?? const [];
+    return rows.whereType<Map>().map((value) {
+      final row = Map<String, dynamic>.from(value);
+      final description = (row['repair_guidance'] ?? row['summary'] ?? '').toString();
       return <String, dynamic>{
-        'id': 'board-${row['source_template']}-${row['source_section_index']}',
-        'brand': row['category'] == 'عیوب شایع و تعمیر برد' ? row['title'] : 'عمومی',
-        'title': row['title'], 'category': row['category'], 'summary': description.length > 320 ? '${description.substring(0, 320)}…' : description,
-        'symptoms': <String>[], 'models': <String>[], 'diagnostic_steps': <String>[],
-        'repair_guidance': description, 'safety': '', 'source': row['source'],
-        'status': 'source_extracted', 'source_template': row['source_template'],
+        ...row,
+        'id': (row['id'] ?? '').toString(),
+        'brand': (row['brand'] ?? 'عمومی').toString(),
+        'title': (row['title'] ?? 'راهنمای تعمیر').toString(),
+        'category': (row['category'] ?? 'عمومی').toString(),
+        'summary': (row['summary'] ?? description).toString(),
+        'symptoms': row['symptoms'] is List ? row['symptoms'] : <String>[],
+        'models': row['models'] is List ? row['models'] : <String>[],
+        'diagnostic_steps': row['diagnostic_steps'] is List ? row['diagnostic_steps'] : <String>[],
+        'repair_guidance': description,
+        'safety': (row['safety'] ?? '').toString(),
+        'source': (row['source'] ?? 'منبع ثبت نشده').toString(),
+        'status': (row['status'] ?? 'needs_review').toString(),
       };
     }).toList();
   }
