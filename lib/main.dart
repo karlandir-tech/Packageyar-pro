@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'ai/ai_assistant_screen.dart';
 
 void main() => runApp(const PackageYarApp());
 
@@ -294,6 +295,40 @@ class PackageYarData {
   }
 }
 
+Future<String> _loadAiKnowledgeContext(String question) async {
+  final query = PackageYarData.normalizeSearchText(question);
+  if (query.isEmpty) return '';
+  final buffer = StringBuffer();
+  try {
+    final errors = await PackageYarData.errorEntries();
+    final matchedErrors = errors.where((row) =>
+      PackageYarData.matchesError(row, question) ||
+      query.split(' ').where((part) => part.length > 2).any((part) =>
+        PackageYarData.normalizeSearchText(row['summary']).contains(part))
+    ).take(4);
+    for (final row in matchedErrors) {
+      buffer.writeln('کد خطا: ${row['brand']} | مدل: ${row['family']} | کد: ${row['code']}');
+      buffer.writeln('شرح ثبت‌شده: ${row['summary']}');
+      if ((row['solution'] ?? '').toString().isNotEmpty) buffer.writeln('اقدام ثبت‌شده: ${row['solution']}');
+      buffer.writeln('اعتبار منبع: ${row['status'] ?? 'نیازمند بررسی'}؛ منبع نمایشی: ${row['source'] ?? 'نامشخص'}');
+      buffer.writeln();
+    }
+  } catch (_) {}
+  try {
+    final guides = await PackageYarData.guideEntries();
+    final matchedGuides = guides.where((row) => PackageYarData.matchesGuide(row, question)).take(3);
+    for (final row in matchedGuides) {
+      buffer.writeln('راهنمای فنی: ${row['title']} | دسته: ${row['category']} | برند: ${row['brand']}');
+      buffer.writeln('خلاصه: ${row['summary']}');
+      if ((row['repair_guidance'] ?? '').toString().isNotEmpty) buffer.writeln('راهنمای تعمیر: ${row['repair_guidance']}');
+      if ((row['safety'] ?? '').toString().isNotEmpty) buffer.writeln('ایمنی: ${row['safety']}');
+      buffer.writeln('وضعیت: ${row['status'] ?? 'نیازمند بررسی'}');
+      buffer.writeln();
+    }
+  } catch (_) {}
+  return buffer.toString().trim();
+}
+
 class PackageYarApp extends StatefulWidget {
   const PackageYarApp({super.key});
   @override
@@ -461,7 +496,9 @@ class _MainShellState extends State<MainShell> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => feature.tag == 'دستیار صوتی'
           ? const VoiceAssistantScreen()
-          : FeatureScreen(feature: feature),
+          : feature.tag == 'هوش مصنوعی'
+              ? AiAssistantScreen(knowledgeLoader: _loadAiKnowledgeContext)
+              : FeatureScreen(feature: feature),
     ));
   }
 
@@ -517,6 +554,7 @@ const List<Feature> features = [
   Feature('ثبت گزارش تعمیر', 'ثبت جزئیات و نتیجه هر سرویس', Icons.note_add_outlined, 'گزارش کار'),
   Feature('تست و اندازه‌گیری', 'راهنمای ابزار و روش‌های سنجش', Icons.tune_rounded, 'اندازه‌گیری'),
   Feature('دستیار صوتی', 'جستجو و راهنمای صوتی فارسی و انگلیسی', Icons.record_voice_over_rounded, 'دستیار صوتی'),
+  Feature('دستیار هوشمند پکیج‌یار', 'گفت‌وگوی تخصصی با تکیه بر بانک فنی کارلند', Icons.auto_awesome_rounded, 'هوش مصنوعی'),
   Feature('منابع فنی', 'مراجع و مستندات قابل استناد', Icons.library_books_outlined, 'مستندات'),
   Feature('پنل مدیریت', 'مدیریت و انتشار محتوای بانک', Icons.admin_panel_settings_outlined, 'مدیریت محتوا'),
 ];
