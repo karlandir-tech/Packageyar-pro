@@ -218,7 +218,7 @@ jobs:
                   if quote:
                       if escaped:
                           escaped = False
-                      elif c == '\\\\':
+                      elif c == '\\':
                           escaped = True
                       elif c == quote:
                           quote = None
