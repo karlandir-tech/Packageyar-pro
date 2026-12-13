@@ -336,7 +336,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-         flutter test --reporter expanded --timeout 2m
+          flutter test --reporter expanded --timeout 2m
       - name: Build release APK
         working-directory: ${{ steps.project.outputs.project_dir }}
         shell: bash
