@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show rootBundle, SystemNavigator;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
@@ -139,17 +139,45 @@ class PackageYarData {
   }
 
   static Future<List<Map<String, dynamic>>> sourceModelsForBrand(String brand) async {
-    final rows = await errorEntries();
-    final matches = rows.where((e) => _canonicalBrandKey(e['brand']) == _canonicalBrandKey(brand)).toList();
-    final models = <String>{};
-    var unassignedCount = 0;
-    for (final row in matches) {
-      final model = (row['family'] ?? '').toString().trim();
-      if (model.isNotEmpty) { models.add(model); } else { unassignedCount++; }
+    final catalogue = await brandEntries();
+    final brandKey = _canonicalBrandKey(brand);
+    Map<String, dynamic>? selected;
+    for (final entry in catalogue) {
+      if (_canonicalBrandKey(entry['name']) == brandKey) {
+        selected = entry;
+        break;
+      }
     }
-    final result = models.map((model) => <String, dynamic>{'name': model, 'filter_key': model, 'record_count': matches.where((e) => e['family'] == model).length}).toList();
-    if (unassignedCount > 0) result.add({'name': 'مدل در منبع مشخص نشده • کدهای عمومی برند', 'filter_key': '__unassigned__', 'record_count': unassignedCount});
-    return result..sort((a,b) => (a['name'] as String).compareTo(b['name'] as String));
+    if (selected == null) return <Map<String, dynamic>>[];
+
+    final rows = await errorEntries();
+    final matchingRows = rows.where((row) => _canonicalBrandKey(row['brand']) == brandKey).toList();
+    final rawModels = (selected['models'] as List? ?? const [])
+        .map((value) => value.toString().trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList();
+    final result = <Map<String, dynamic>>[];
+    for (final model in rawModels) {
+      final modelKey = normalizeSearchText(model);
+      final count = matchingRows.where((row) =>
+          normalizeSearchText(row['family'] ?? row['model']) == modelKey).length;
+      result.add(<String, dynamic>{
+        'name': model,
+        'filter_key': model,
+        'record_count': count,
+      });
+    }
+    final unassignedCount = matchingRows.where((row) =>
+        normalizeSearchText(row['family'] ?? row['model']).isEmpty).length;
+    if (unassignedCount > 0) {
+      result.add(<String, dynamic>{
+        'name': 'کدهای عمومی برند • مدل نامشخص',
+        'filter_key': '__unassigned__',
+        'record_count': unassignedCount,
+      });
+    }
+    return result;
   }
 
   static Future<List<Map<String, dynamic>>> sourceErrorsForModel(String brand, String model) async {
@@ -615,6 +643,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int index = 0;
   final List<bool> _visitedTabs = [true, false, false, false];
+  DateTime _lastBackPress = DateTime.fromMillisecondsSinceEpoch(0);
 
   List<Widget> get pages => [
     HomeScreen(onOpen: openFeature, onSearch: _openHomeSearch),
@@ -659,7 +688,24 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final tabPages = pages;
-    return Directionality(
+    return WillPopScope(
+      onWillPop: () async {
+        final now = DateTime.now();
+        if (now.difference(_lastBackPress) < const Duration(seconds: 2)) {
+          await SystemNavigator.pop();
+          return false;
+        }
+        _lastBackPress = now;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+            content: Text('برای خروج، یک بار دیگر دکمه برگشت را بزنید.'),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+          ));
+        return false;
+      },
+      child: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         // Build tabs on first visit instead of eagerly loading every database
@@ -701,6 +747,7 @@ class _MainShellState extends State<MainShell> {
             NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'پروفایل'),
           ],
         ),
+      ),
       ),
     );
   }
@@ -761,9 +808,9 @@ class HomeScreen extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _HomeHeader()),
-          SliverToBoxAdapter(child: _BrandOrbitCard(onSelect: (brand) => onOpen(Feature(
-            'بانک برندها', 'انتخاب برند $brand', Icons.grid_view_rounded, 'عیب‌یابی',
-          )))),
+          SliverToBoxAdapter(child: _BrandOrbitCard(onSelect: (brand) => Navigator.of(context).push(
+            _softPageRoute(builder: (_) => _BrandModelsScreen(brand: brand)),
+          ))),
           SliverToBoxAdapter(child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 17, 18, 0),
             child: _SmartHomeSearch(onSearch: onSearch),
@@ -837,6 +884,7 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> {
   late final Timer _brandTimer;
   int _index = 0;
   bool _isPaused = false;
+  double _dragOffset = 0;
   @override
   void initState() {
     super.initState();
@@ -878,7 +926,25 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> {
       onTapCancel: () => setState(() => _isPaused = false),
       onTapUp: (_) => setState(() => _isPaused = false),
       onTap: () => widget.onSelect(brand.name),
-      child: Container(
+      onHorizontalDragStart: (_) => setState(() { _isPaused = true; _dragOffset = 0; }),
+      onHorizontalDragUpdate: (details) => setState(() {
+        _dragOffset = (_dragOffset + details.delta.dx / MediaQuery.sizeOf(context).width).clamp(-0.42, 0.42);
+      }),
+      onHorizontalDragEnd: (details) {
+        final moved = _dragOffset;
+        setState(() {
+          if (moved.abs() > .10 || details.primaryVelocity!.abs() > 250) {
+            final direction = moved.abs() > .10 ? moved.sign : -details.primaryVelocity!.sign;
+            _index = (_index + (direction < 0 ? 1 : -1) + _brands.length) % _brands.length;
+          }
+          _dragOffset = 0;
+          _isPaused = false;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        transformAlignment: Alignment.center,
+        transform: Matrix4.identity()..setEntry(3, 2, .0018)..rotateY(_dragOffset * .72),
         height: 188,
         margin: const EdgeInsets.symmetric(horizontal: 18),
         padding: const EdgeInsets.all(17),
@@ -1364,7 +1430,7 @@ class _ErrorRecordCard extends StatelessWidget {
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [Expanded(child: Text('${item['brand'] ?? ''}  •  ${item['code'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14))),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: verified ? green.withValues(alpha: .13) : errorAccent.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel, style: TextStyle(color: verified ? green : champagne, fontSize: 9)))
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: verified ? green.withValues(alpha: .13) : softText.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel, style: TextStyle(color: verified ? green : softText, fontSize: 9)))
         ]),
         if ((item['family'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(item['family'].toString(), style: TextStyle(color: softText, fontSize: 10))),
         if ((item['led_green'] ?? item['led_red'] ?? item['lock_state']) != null) Padding(padding: const EdgeInsets.only(top: 7), child: Text('چراغ سبز: ${item['led_green'] ?? '—'}  |  چراغ قرمز: ${item['led_red'] ?? '—'}  |  وضعیت: ${item['lock_state'] ?? '—'}', style: TextStyle(color: softText, fontSize: 10, height: 1.6))),
@@ -1388,23 +1454,32 @@ class _ErrorRecordCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: champagne.withValues(alpha: .35)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              collapsedIconColor: softText,
+              iconColor: champagne,
+              title: Row(children: [
                 Icon(Icons.build_circle_outlined, color: champagne, size: 18),
                 const SizedBox(width: 7),
-                const Text('توضیحات تعمیر و رفع ایراد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12)),
+                const Expanded(child: Text('توضیحات تعمیر و رفع ایراد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
               ]),
-              const SizedBox(height: 8),
-              if (repairDetails.isNotEmpty)
-                Text(repairDetails, style: const TextStyle(fontSize: 11, height: 1.9))
-              else
-                Text(
-                  'روش تعمیر اختصاصی این کد هنوز در بانک اطلاعاتی ثبت نشده است. برای جلوگیری از ارائه دستور اشتباه، ابتدا باید راهنمای تعمیر مستند و متناسب با همین برند و مدل به این بخش اضافه شود.',
-                  style: TextStyle(color: softText, fontSize: 10, height: 1.9),
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    repairDetails.isNotEmpty
+                        ? repairDetails
+                        : 'روش تعمیر اختصاصی این کد هنوز در بانک ثبت نشده است. برای جلوگیری از دستور اشتباه، راهنمای مستند همین برند و مدل لازم است.',
+                    maxLines: 12,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: softText, fontSize: 10, height: 1.8),
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
         if (community) Padding(
@@ -2380,12 +2455,13 @@ class _BrandModelsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text(brand, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, foregroundColor: _lightPalette ? const Color(0xFF17253E) : Colors.white, title: Text(brand, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: PackageYarData.sourceModelsForBrand(brand),
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری مدل‌ها: ${snapshot.error}'));
+          if (snapshot.connectionState != ConnectionState.done) return Center(child: CircularProgressIndicator(color: champagne));
+          if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('بارگذاری مدل‌ها ناموفق بود. دوباره تلاش کنید.', style: TextStyle(color: softText))));
           final models = snapshot.data ?? const <Map<String, dynamic>>[];
           return ListView(padding: const EdgeInsets.all(18), children: [
             Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)), child: Row(children: [
@@ -2460,7 +2536,8 @@ class _BoardArticleListScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         const _NoticeCard(title: 'karland.ir • مرجع رسمی گروه کارلند', detail: 'مرجع رسمی گروه کارلند؛ اطلاعات فنی باید با مدل و نسخه دقیق برد تطبیق داده شوند.', icon: Icons.info_outline),
         const SizedBox(height: 10),
@@ -2517,7 +2594,8 @@ class _BoardBrandReferenceScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text('مرجع برد پکیج • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, title: Text('مرجع برد پکیج • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(17), children: [
         const _NoticeCard(title: 'متن استخراج‌شده از APK برد پکیج', detail: 'این بخش متن منبع را حفظ می‌کند. کدهای این متن تا زمانی که مدل دقیق و مرز هر رکورد روشن نباشد، به مدل دیگری نسبت داده نمی‌شوند.', icon: Icons.info_outline),
         const SizedBox(height: 10),
