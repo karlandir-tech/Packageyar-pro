@@ -233,7 +233,7 @@ jobs:
                           return start, i
               raise SystemExit('Unbalanced Gradle braces')
 
-          a0, a1 = block_bounds(source, r'\\bandroid\\s*\\{')
+          a0, a1 = block_bounds(source, r'\bandroid\s*\{')
           android = source[a0+1:a1]
           if is_kts:
               signing = '''
@@ -246,18 +246,18 @@ jobs:
                   }
               }
               '''
-              build_match = re.search(r'\\bbuildTypes\\s*\\{', android)
+              build_match = re.search(r'\bbuildTypes\s*\{', android)
               if not build_match:
                   raise SystemExit('buildTypes block not found in Kotlin Gradle file')
               source = source[:a0+1] + android[:build_match.start()] + signing + android[build_match.start():] + source[a1:]
-              a0, a1 = block_bounds(source, r'\\bandroid\\s*\\{')
+              a0, a1 = block_bounds(source, r'\bandroid\s*\{')
               android = source[a0+1:a1]
-              b0, b1 = block_bounds(android, r'\\bbuildTypes\\s*\\{')
+              b0, b1 = block_bounds(android, r'\bbuildTypes\s*\{')
               build_types = android[b0+1:b1]
-              r0, r1 = block_bounds(build_types, r'\\brelease\\s*\\{')
+              r0, r1 = block_bounds(build_types, r'\brelease\s*\{')
               release = build_types[r0+1:r1]
               if 'signingConfig' not in release:
-                  release = '\\n            signingConfig = signingConfigs.getByName("release")\\n' + release
+                  release = '\n            signingConfig = signingConfigs.getByName("release")\\n' + release
               build_types = build_types[:r0+1] + release + build_types[r1:]
               android = android[:b0+1] + build_types + android[b1:]
           else:
@@ -271,16 +271,16 @@ jobs:
                   }
               }
               '''
-              build_match = re.search(r'\\bbuildTypes\\s*\\{', android)
+              build_match = re.search(r'\bbuildTypes\s*\{', android)
               if not build_match:
                   raise SystemExit('buildTypes block not found in Groovy Gradle file')
               android = android[:build_match.start()] + signing + android[build_match.start():]
-              b0, b1 = block_bounds(android, r'\\bbuildTypes\\s*\\{')
+              b0, b1 = block_bounds(android, r'\bbuildTypes\s*\{')
               build_types = android[b0+1:b1]
-              r0, r1 = block_bounds(build_types, r'\\brelease\\s*\\{')
+              r0, r1 = block_bounds(build_types, r'\brelease\s*\{')
               release = build_types[r0+1:r1]
               if 'signingConfig' not in release:
-                  release = '\\n            signingConfig signingConfigs.release\\n' + release
+                  release = '\n            signingConfig signingConfigs.release\\n' + release
               build_types = build_types[:r0+1] + release + build_types[r1:]
               android = android[:b0+1] + build_types + android[b1:]
 
