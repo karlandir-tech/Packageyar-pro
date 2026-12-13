@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'ai_assistant_service.dart';
@@ -17,18 +19,24 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   final _service = AiAssistantService();
   final List<_ChatMessage> _messages = [];
   bool _sending = false;
+  bool _onlineReady = false;
+  bool _availabilityChecked = false;
+  Timer? _availabilityTimer;
 
   @override
   void initState() {
     super.initState();
     _messages.add(_ChatMessage(
-      text: 'سلام! من دستیار هوشمند پکیج‌یار هستم. برند، مدل و نشانه‌های خرابی دستگاه را بنویس تا بر اساس اطلاعات فنی موجود راهنمایی‌ات کنم.',
+      text: 'سلام! دستیار پکیج‌یار آماده پاسخ‌گویی است. برند، مدل و نشانه خرابی یا کد خطا را بنویس. تا زمان فعال‌شدن سرور، پاسخ‌ها از بانک آفلاین برنامه ارائه می‌شوند.',
       isUser: false,
     ));
+    _refreshAvailability();
+    _availabilityTimer = Timer.periodic(const Duration(seconds: 20), (_) => _refreshAvailability());
   }
 
   @override
   void dispose() {
+    _availabilityTimer?.cancel();
     _controller.dispose();
     _scrollController.dispose();
     _service.dispose();
@@ -46,6 +54,58 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     final compact = lines.join('\\n');
     if (compact.length <= 900) return compact;
     return '${compact.substring(0, 900).trimRight()}…';
+  }
+
+
+  Future<void> _refreshAvailability() async {
+    final ready = _service.isConfigured && await _service.isOnlineReady();
+    if (!mounted) return;
+    if (!_availabilityChecked) {
+      setState(() {
+        _onlineReady = ready;
+        _availabilityChecked = true;
+      });
+      return;
+    }
+    if (ready == _onlineReady) return;
+    setState(() {
+      _onlineReady = ready;
+      _messages.add(_ChatMessage(
+        text: ready
+            ? 'اتصال برقرار شد؛ دستیار آنلاین آماده پاسخ‌گویی است.'
+            : 'ارتباط با سرور برقرار نیست؛ دستیار در حالت آفلاین آماده پاسخ‌گویی است.',
+        isUser: false,
+      ));
+    });
+    _scrollToBottom();
+  }
+
+  List<TextSpan> _formattedSpans(String text, TextStyle base) {
+    final spans = <TextSpan>[];
+    final lines = text.split('\\n');
+    for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+      final line = lines[lineIndex];
+      if (line.startsWith('### ')) {
+        spans.add(TextSpan(
+          text: line.substring(4) + (lineIndex == lines.length - 1 ? '' : '\\n'),
+          style: base.copyWith(fontWeight: FontWeight.w900, fontSize: base.fontSize! + 1),
+        ));
+        continue;
+      }
+      final parts = RegExp(r'\\*\\*(.+?)\\*\\*').allMatches(line);
+      var cursor = 0;
+      for (final part in parts) {
+        if (part.start > cursor) spans.add(TextSpan(text: line.substring(cursor, part.start)));
+        spans.add(TextSpan(
+          text: part.group(1),
+          style: base.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary),
+        ));
+        cursor = part.end;
+      }
+      if (cursor < line.length) spans.add(TextSpan(text: line.substring(cursor)));
+      if (lineIndex != lines.length - 1) spans.add(const TextSpan(text: '\\n'));
+    }
+    return spans;
   }
 
   Future<void> _send() async {
@@ -80,7 +140,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       // fully local: no network attempt, account, or paid ChatGPT plan needed.
       if (!_service.isConfigured) {
         final offlineReply = contextText.trim().isNotEmpty
-            ? 'پاسخ آفلاین از اطلاعات موجود پکیج‌یار:\\n$contextText\\n\\nتوجه: اطلاعاتی که وضعیت «نیازمند بررسی» دارند، تأییدیه سازنده نیستند.'
+            ? '### پاسخ بر اساس اطلاعات مرتبط\\n$contextText\\n\\nتوجه: رکوردهای «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.'
             : 'برای این سؤال در بانک آفلاین پاسخ مرتبطی پیدا نکردم. برند، مدل و نشانه خرابی یا کد خطا را دقیق‌تر بنویس.';
         if (!mounted) return;
         setState(() => _messages.add(_ChatMessage(text: offlineReply, isUser: false)));
@@ -111,7 +171,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       if (!mounted) return;
       // Keep the local repair database useful when the network is unavailable.
       final offlineReply = contextText.trim().isNotEmpty
-          ? 'اتصال آنلاین برقرار نشد؛ این اطلاعات از بانک آفلاین پیدا شد:\\n$contextText'
+          ? '### پاسخ آفلاین بر اساس اطلاعات مرتبط\\n$contextText'
           : 'اتصال آنلاین برقرار نشد و پاسخ مرتبطی در بانک آفلاین پیدا نکردم. لطفاً برند، مدل و کد خطا یا علائم خرابی را بنویس.';
       setState(() => _messages.add(_ChatMessage(
         text: offlineReply,
@@ -161,6 +221,24 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         ),
         body: Column(
           children: [
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: (_onlineReady ? Colors.green : colors.primary).withValues(alpha: .10),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: (_onlineReady ? Colors.green : colors.primary).withValues(alpha: .25)),
+              ),
+              child: Row(children: [
+                Icon(_onlineReady ? Icons.cloud_done_rounded : Icons.offline_bolt_rounded, size: 17, color: _onlineReady ? Colors.green : colors.primary),
+                const SizedBox(width: 8),
+                Expanded(child: Text(
+                  _onlineReady ? 'دستیار آنلاین آماده پاسخ‌گویی است' : 'دستیار آماده است • پاسخ‌گویی از بانک آفلاین',
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                )),
+              ]),
+            ),
             Expanded(
               child: ListView.builder(
                 controller: _scrollController,
@@ -203,12 +281,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                               : colors.outlineVariant.withValues(alpha: .45),
                         ),
                       ),
-                      child: SelectableText(
-                        message.text,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.85,
-                          color: message.isError ? Colors.redAccent : null,
+                      child: SelectableText.rich(
+                        TextSpan(
+                          style: TextStyle(fontSize: 13, height: 1.85, color: message.isError ? Colors.redAccent : colors.onSurface),
+                          children: _formattedSpans(message.text, TextStyle(fontSize: 13, height: 1.85, color: message.isError ? Colors.redAccent : colors.onSurface)),
                         ),
                       ),
                     ),
