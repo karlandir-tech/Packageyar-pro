@@ -257,7 +257,7 @@ jobs:
               r0, r1 = block_bounds(build_types, r'\brelease\s*\{')
               release = build_types[r0+1:r1]
               if 'signingConfig' not in release:
-                  release = '\n            signingConfig = signingConfigs.getByName("release")\\n' + release
+                  release = '\n            signingConfig = signingConfigs.getByName("release")\n' + release
               build_types = build_types[:r0+1] + release + build_types[r1:]
               android = android[:b0+1] + build_types + android[b1:]
           else:
@@ -280,7 +280,7 @@ jobs:
               r0, r1 = block_bounds(build_types, r'\brelease\s*\{')
               release = build_types[r0+1:r1]
               if 'signingConfig' not in release:
-                  release = '\n            signingConfig signingConfigs.release\\n' + release
+                  release = '\n            signingConfig signingConfigs.release\n' + release
               build_types = build_types[:r0+1] + release + build_types[r1:]
               android = android[:b0+1] + build_types + android[b1:]
 
