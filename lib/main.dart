@@ -1523,10 +1523,16 @@ class _ComponentReferenceGallery extends StatelessWidget {
               decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(10), border: Border.all(color: line)),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(9),
-                child: id == '__pending__'
-                    ? _emptyComponentPhoto(_views[index])
-                    : Image.asset('assets/components/$id/${['front', 'back', 'side', 'connectors'][index]}.jpg', fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => _emptyComponentPhoto(_views[index])),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: Duration(milliseconds: 420 + (index * 70)),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
+                  child: id == '__pending__'
+                      ? _emptyComponentPhoto(_views[index])
+                      : Image.asset('assets/components/$id/${['front', 'back', 'side', 'connectors'][index]}.jpg', fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) => _emptyComponentPhoto(_views[index])),
+                ),
               ),
             ),
           )),
