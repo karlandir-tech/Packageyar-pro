@@ -1589,7 +1589,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _addRecord() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const RepairReportFormScreen()),
+      _softPageRoute(builder: (_) => const RepairReportFormScreen()),
     );
     if (created == true && mounted) setState(_reload);
   }
@@ -2045,7 +2045,7 @@ class _ModuleLandingScreen extends StatelessWidget {
           for (final entry in entries)
             _ModuleEntryTile(
               entry: entry,
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              onTap: () => Navigator.of(context).push(_softPageRoute(
                 builder: (_) => _ModuleSectionScreen(feature: feature, entry: entry),
               )),
             ),
@@ -2172,7 +2172,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                           return _BrandLogoCard(
                             brand: brand,
                             logoKey: entry['logo_key']?.toString(),
-                            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            onTap: () => Navigator.of(context).push(_softPageRoute(
                               builder: (_) => _BrandModelsScreen(brand: brand),
                             )),
                           );
@@ -2193,7 +2193,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                     _SectionHeading(title: 'راهنماهای تعمیر آفلاین', action: '${visible.length} از ${all.length} راهنما'),
                     const SizedBox(height: 10),
                     if (visible.isEmpty) const _NoticeCard(title: 'راهنمایی پیدا نشد', detail: 'عبارت جستجو را تغییر دهید.', icon: Icons.search_off_rounded),
-                    for (final guide in visible) _RepairGuideCard(guide: guide, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RepairGuideDetailScreen(guide: guide)))),
+                    for (final guide in visible) _RepairGuideCard(guide: guide, onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => RepairGuideDetailScreen(guide: guide)))),
                   ]);
                 },
               ),
@@ -2398,7 +2398,7 @@ class _BrandModelsScreen extends StatelessWidget {
                 title: Text(model['name'].toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
                 subtitle: Text('${model['record_count']} رکورد خطا • مشاهده کدها و شرح عیب‌یابی', style: TextStyle(color: softText, fontSize: 9)),
                 trailing: Icon(Icons.chevron_left_rounded, color: champagne),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _ModelErrorsScreen(brand: brand, model: model['filter_key'].toString()))),
+                onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _ModelErrorsScreen(brand: brand, model: model['filter_key'].toString()))),
               )),
             ),
             const SizedBox(height: 8),
@@ -2414,7 +2414,7 @@ class _BrandModelsScreen extends StatelessWidget {
                     title: const Text('karland.ir', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     subtitle: Text('مرجع رسمی گروه کارلند', style: TextStyle(color: softText, fontSize: 9)),
                     trailing: Icon(Icons.chevron_left_rounded, color: champagne),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
+                    onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
                   ),
                 );
               },
@@ -2433,7 +2433,7 @@ class _BrandModelsScreen extends StatelessWidget {
                     title: const Text('عیوب شایع و روش‌های تعمیر در برد پکیج', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     subtitle: Text('${articles.length} مطلب استخراج‌شده از منبع', style: TextStyle(color: softText, fontSize: 9)),
                     trailing: Icon(Icons.chevron_left_rounded, color: champagne),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardArticleListScreen(brand: brand, articles: articles))),
+                    onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _BoardArticleListScreen(brand: brand, articles: articles))),
                   ),
                 );
               },
