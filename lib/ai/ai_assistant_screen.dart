@@ -44,16 +44,16 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   }
 
 
-  String _compactContext(String source) {
+  String _compactContext(String source, {int maxLength = 1100}) {
     final lines = source
         .split(RegExp(r'\r?\n'))
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
-        .take(8)
+        .take(10)
         .toList();
     final compact = lines.join('\n');
-    if (compact.length <= 900) return compact;
-    return '${compact.substring(0, 900).trimRight()}…';
+    if (compact.length <= maxLength) return compact;
+    return '${compact.substring(0, maxLength).trimRight()}…';
   }
 
 
@@ -141,13 +141,14 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         return;
       }
       contextText = await widget.knowledgeLoader(question);
+      final offlineContext = _compactContext(contextText);
 
-      // Until the project owner provisions the backend, keep this assistant
-      // fully local: no network attempt, account, or paid ChatGPT plan needed.
+      // Until the project owner provisions the backend, this is a local
+      // database lookup, not a generative AI answer.
       if (!_service.isConfigured) {
-        final offlineReply = contextText.trim().isNotEmpty
-            ? '### پاسخ بر اساس اطلاعات مرتبط\n$contextText\n\nتوجه: رکوردهای «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.'
-            : 'برای این سؤال در بانک آفلاین پاسخ مرتبطی پیدا نکردم. برند، مدل و نشانه خرابی یا کد خطا را دقیق‌تر بنویس.';
+        final offlineReply = offlineContext.trim().isNotEmpty
+            ? '### نتیجه جست‌وجو در بانک آفلاین\n$offlineContext\n\nاین اطلاعات از رکوردهای محلی استخراج شده‌اند و هنوز پاسخ تولیدیِ هوش مصنوعی نیستند. موارد «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.'
+            : 'برای این سؤال در بانک آفلاین، رکورد مرتبط و قابل اتکایی پیدا نکردم. برند، مدل و کد خطا یا نشانه خرابی را دقیق‌تر بنویس.';
         if (!mounted) return;
         setState(() => _messages.add(_ChatMessage(text: offlineReply, isUser: false)));
         return;
@@ -168,7 +169,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
           .toList();
       final answer = await _service.ask(
         question: question,
-        knowledgeContext: contextText,
+        knowledgeContext: _compactContext(contextText, maxLength: 2200),
         history: history,
       );
       if (!mounted) return;
@@ -176,9 +177,10 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
     } catch (error) {
       if (!mounted) return;
       // Keep the local repair database useful when the network is unavailable.
-      final offlineReply = contextText.trim().isNotEmpty
-          ? '### پاسخ آفلاین بر اساس اطلاعات مرتبط\n$contextText'
-          : 'اتصال آنلاین برقرار نشد و پاسخ مرتبطی در بانک آفلاین پیدا نکردم. لطفاً برند، مدل و کد خطا یا علائم خرابی را بنویس.';
+      final offlineContext = _compactContext(contextText);
+      final offlineReply = offlineContext.trim().isNotEmpty
+          ? '### نتیجه جست‌وجو در بانک آفلاین\n$offlineContext\n\nاین نتیجه از بانک محلی است؛ سرور هوش مصنوعی در دسترس نیست.'
+          : 'اتصال آنلاین برقرار نشد و رکورد مرتبطی در بانک آفلاین پیدا نکردم. لطفاً برند، مدل و کد خطا یا علائم خرابی را دقیق‌تر بنویس.';
       setState(() => _messages.add(_ChatMessage(
         text: offlineReply,
         isUser: false,
