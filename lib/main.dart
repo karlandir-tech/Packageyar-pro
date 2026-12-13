@@ -298,58 +298,166 @@ class PackageYarData {
 Future<String> _loadAiKnowledgeContext(String question) async {
   final query = PackageYarData.normalizeSearchText(question);
   if (query.isEmpty) return '';
-  const stopWords = {'برای', 'از', 'به', 'با', 'در', 'را', 'و', 'که', 'این', 'آن', 'من', 'چی', 'چطور', 'چگونه', 'مشکل', 'دارم', 'میشه', 'لطفا'};
-  final terms = query.split(' ').where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
-  if (terms.isEmpty) return '';
-  final buffer = StringBuffer();
+  const stopWords = {
+    'برای', 'از', 'به', 'با', 'در', 'را', 'و', 'که', 'این', 'آن', 'من',
+    'چی', 'چطور', 'چگونه', 'مشکل', 'دارم', 'میشه', 'لطفا', 'پکیج',
+    'دستگاه', 'می', 'کند', 'کرده', 'است', 'هست', 'یک', 'رو', 'چه',
+    'چرا', 'نمی', 'کار', 'کارکرد', 'سلام'
+  };
+  final allTerms = query.split(RegExp(r'[^\u0600-\u06FFa-z0-9]+'))
+      .where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
+  String canonical(Object? value) => PackageYarData.normalizeSearchText(value)
+      .replaceAll(RegExp(r'[^\u0600-\u06FFa-z0-9]+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  int scoreRow(Map<String, dynamic> row, List<String> fields) {
-    var score = 0;
-    for (final field in fields) {
-      final value = PackageYarData.normalizeSearchText(row[field]);
-      if (value.isEmpty) continue;
-      for (final term in terms) {
-        if (value.split(RegExp(r'[^\u0600-\u06FFa-z0-9]+')).contains(term)) {
-          score += field == 'code' ? 5 : field == 'brand' || field == 'family' ? 3 : 1;
+  String? selectedBrand;
+  String? selectedModel;
+  try {
+    final brands = await PackageYarData.brandEntries();
+    for (final brand in brands) {
+      final brandName = (brand['name'] ?? '').toString();
+      final models = (brand['models'] as List? ?? const []).map((e) => e.toString()).toList();
+      for (final model in models) {
+        final key = canonical(model);
+        if (key.length >= 3 && (' ' + query + ' ').contains(' ' + key + ' ')) {
+          if (selectedModel == null || key.length > canonical(selectedModel).length) {
+            selectedModel = model;
+            selectedBrand = brandName;
+          }
         }
       }
     }
-    return score;
+    if (selectedBrand == null) {
+      for (final brand in brands) {
+        final name = canonical(brand['name']);
+        if (name.isNotEmpty && (' ' + query + ' ').contains(' ' + name + ' ')) {
+          selectedBrand = brand['name'].toString();
+          break;
+        }
+      }
+    }
+  } catch (_) {}
+
+  final codeMatch = RegExp(r'\b(?:e|f|a)?\s*\d{1,3}\b', caseSensitive: false).firstMatch(query);
+  final errorCode = codeMatch?.group(0)?.replaceAll(' ', '').toUpperCase();
+  final modelTerms = canonical(selectedModel).split(' ').where((e) => e.isNotEmpty).toSet();
+  final brandTerms = canonical(selectedBrand).split(' ').where((e) => e.isNotEmpty).toSet();
+  final symptomTerms = allTerms.where((term) => !modelTerms.contains(term) && !brandTerms.contains(term))
+      .where((term) => !RegExp(r'^\d+$').hasMatch(term) && !RegExp(r'^[a-z]?\d+$').hasMatch(term)).toSet();
+
+  final out = StringBuffer();
+  if (selectedBrand != null || selectedModel != null || errorCode != null) {
+    out.writeln('زمینه تشخیص:');
+    if (selectedBrand != null) out.writeln('برند: ' + selectedBrand);
+    if (selectedModel != null) out.writeln('مدل: ' + selectedModel);
+    if (errorCode != null) out.writeln('کد اعلام‌شده: ' + errorCode);
+    out.writeln();
+  }
+  if (selectedModel != null && errorCode == null && symptomTerms.isEmpty) {
+    return out.toString() + 'برای مدل ' + selectedModel + ' شناسایی انجام شد؛ اما هنوز علامت خرابی یا کد خطا مشخص نیست. لطفاً کد نمایشگر، وضعیت چراغ‌ها یا شرح دقیق علائم را بنویس.';
+  }
+  if (selectedBrand != null && selectedModel == null && errorCode == null && symptomTerms.isEmpty) {
+    return out.toString() + 'برند دستگاه مشخص شد، اما مدل و نشانه خرابی مشخص نیست. لطفاً مدل روی پلاک یا کد خطا را بنویس.';
   }
 
+  int overlapScore(Map<String, dynamic> row, List<String> fields) {
+    final haystack = fields.map((field) {
+      final value = row[field];
+      if (value is Iterable) return value.map(canonical).join(' ');
+      return canonical(value);
+    }).join(' ');
+    return symptomTerms.where((term) => haystack.contains(term)).length;
+  }
+  bool sameBrand(Map<String, dynamic> row) =>
+      selectedBrand == null || canonical(row['brand']) == canonical(selectedBrand);
+  bool sameModel(Map<String, dynamic> row) {
+    if (selectedModel == null) return true;
+    final rowModel = canonical(row['family'] ?? row['model']);
+    final requested = canonical(selectedModel);
+    return rowModel == requested || (rowModel.isNotEmpty && requested.contains(rowModel));
+  }
+
+  final matchedErrors = <({Map<String, dynamic> row, int score})>[];
   try {
     final errors = await PackageYarData.errorEntries();
-    final ranked = errors.map((row) => (row: row, score: scoreRow(
-      row, ['brand', 'family', 'code', 'summary', 'description', 'possible_causes', 'safe_checks'],
-    ))).where((entry) => entry.score >= 2).toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
-    for (final entry in ranked.take(3)) {
-      final row = entry.row;
-      buffer.writeln('کد خطا: ${row['brand']} | مدل: ${row['family']} | کد: ${row['code']}');
-      buffer.writeln('شرح: ${row['summary']}');
-      if ((row['solution'] ?? '').toString().trim().isNotEmpty) buffer.writeln('اقدام ثبت‌شده: ${row['solution']}');
-      buffer.writeln('اعتبار: ${row['status'] ?? 'نیازمند بررسی'}');
-      buffer.writeln();
+    for (final row in errors) {
+      if (!sameBrand(row) || !sameModel(row)) continue;
+      final rowCode = canonical(row['code']).replaceAll(' ', '').toUpperCase();
+      if (errorCode != null) {
+        if (rowCode == errorCode) matchedErrors.add((row: row, score: 100));
+        continue;
+      }
+      if (symptomTerms.isEmpty) continue;
+      final score = overlapScore(row, ['summary', 'description', 'solution', 'possible_causes', 'safe_checks']);
+      if (score > 0) matchedErrors.add((row: row, score: score));
     }
+    matchedErrors.sort((a, b) => b.score.compareTo(a.score));
   } catch (_) {}
 
+  var usedRecords = 0;
+  for (final match in matchedErrors.take(2)) {
+    final row = match.row;
+    out.writeln('### رکورد خطای مرتبط');
+    out.writeln('**' + row['brand'].toString() + ' — ' + (row['family'] ?? 'مدل نامشخص').toString() + ' — ' + row['code'].toString() + '**');
+    final description = (row['summary'] ?? row['description'] ?? '').toString().trim();
+    if (description.isNotEmpty) out.writeln(description);
+    final solution = (row['solution'] ?? '').toString().trim();
+    if (solution.isNotEmpty) out.writeln('اقدام ثبت‌شده: ' + solution);
+    out.writeln('وضعیت منبع: ' + (row['status'] ?? 'نیازمند بررسی فنی').toString());
+    out.writeln();
+    usedRecords++;
+  }
+
+  final matchedGuides = <({Map<String, dynamic> row, int score})>[];
   try {
     final guides = await PackageYarData.guideEntries();
-    final ranked = guides.map((row) => (row: row, score: scoreRow(
-      row, ['brand', 'title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance'],
-    ))).where((entry) => entry.score >= 2).toList()
-      ..sort((a, b) => b.score.compareTo(a.score));
-    for (final entry in ranked.take(2)) {
-      final row = entry.row;
-      buffer.writeln('راهنمای مرتبط: ${row['title']} | دسته: ${row['category']} | برند: ${row['brand']}');
-      if ((row['summary'] ?? '').toString().isNotEmpty) buffer.writeln('خلاصه: ${row['summary']}');
-      if ((row['diagnostic_steps'] as List? ?? const []).isNotEmpty) buffer.writeln('مراحل بررسی: ${(row['diagnostic_steps'] as List).join('؛ ')}');
-      if ((row['repair_guidance'] ?? '').toString().isNotEmpty) buffer.writeln('راهنمای تعمیر: ${row['repair_guidance']}');
-      if ((row['safety'] ?? '').toString().isNotEmpty) buffer.writeln('ایمنی: ${row['safety']}');
-      buffer.writeln();
+    for (final row in guides) {
+      if (selectedBrand != null && canonical(row['brand']) != canonical(selectedBrand)) continue;
+      final models = (row['models'] as List? ?? const []).map(canonical).toList();
+      if (selectedModel != null && models.isNotEmpty &&
+          !models.any((m) => m == canonical(selectedModel) || m.contains(canonical(selectedModel)))) continue;
+      if (errorCode != null && !canonical(row).contains(canonical(errorCode))) continue;
+      final score = overlapScore(row, ['title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance']);
+      if (score > 0 || (errorCode != null && canonical(row).contains(canonical(errorCode)))) {
+        matchedGuides.add((row: row, score: score + (selectedModel != null ? 2 : 0)));
+      }
     }
+    matchedGuides.sort((a, b) => b.score.compareTo(a.score));
   } catch (_) {}
-  return buffer.toString().trim();
+
+  for (final match in matchedGuides.take(2)) {
+    final row = match.row;
+    out.writeln('### راهنمای تعمیر مرتبط');
+    out.writeln('**' + row['title'].toString() + '**');
+    final summary = (row['summary'] ?? '').toString().trim();
+    if (summary.isNotEmpty) out.writeln(summary);
+    final steps = (row['diagnostic_steps'] as List? ?? const []).map((e) => e.toString()).where((e) => e.trim().isNotEmpty).take(4).toList();
+    if (steps.isNotEmpty) {
+      out.writeln('مراحل بررسی:');
+      for (var i = 0; i < steps.length; i++) {
+        out.writeln((i + 1).toString() + '. ' + steps[i]);
+      }
+    }
+    final repair = (row['repair_guidance'] ?? '').toString().trim();
+    if (repair.isNotEmpty) out.writeln('راهنمای تعمیر: ' + repair);
+    final safety = (row['safety'] ?? '').toString().trim();
+    if (safety.isNotEmpty) out.writeln('ایمنی: ' + safety);
+    out.writeln('وضعیت منبع: ' + (row['status'] ?? 'نیازمند بررسی').toString());
+    out.writeln();
+    usedRecords++;
+  }
+
+  if (usedRecords == 0) {
+    if (selectedModel != null) {
+      return out.toString() + 'در بانک فعلی، مطلبی که هم‌زمان با مدل ' + selectedModel + ' و علائم گفته‌شده تطبیق داشته باشد پیدا نشد. برای جلوگیری از نمایش راهنمای مدل دیگر، نتیجه نامرتبط نشان داده نمی‌شود. لطفاً کد خطا یا نشانه دقیق‌تری بفرست.';
+    }
+    if (selectedBrand != null) {
+      return out.toString() + 'برای این شرح، رکوردی با تطبیق کافی در بانک ' + selectedBrand + ' پیدا نشد. مدل دقیق و کد/علامت خرابی را مشخص کن.';
+    }
+    return '';
+  }
+  out.writeln('نکته: رکوردهای دارای وضعیت «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.');
+  return out.toString().trim();
 }
 
 class PackageYarApp extends StatefulWidget {
