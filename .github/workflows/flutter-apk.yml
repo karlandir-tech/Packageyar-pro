@@ -173,6 +173,124 @@ jobs:
           print('Android identity, MainActivity package, and permissions normalized.')
           PYCODE
 
+      - name: Configure permanent release signing
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name. Add all four Android signing secrets before building a release APK."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/packageyar-release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          export PACKAGEYAR_KEYSTORE_PATH="$KEYSTORE_PATH"
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path('android/app/build.gradle.kts')
+          is_kts = path.exists()
+          if not is_kts:
+              path = Path('android/app/build.gradle')
+          if not path.exists():
+              raise SystemExit('Android app Gradle file not found')
+          source = path.read_text(encoding='utf-8')
+
+          def block_bounds(text, pattern):
+              match = re.search(pattern, text)
+              if not match:
+                  raise SystemExit(f'Could not locate Gradle block: {pattern}')
+              start = text.find('{', match.start())
+              depth = 0
+              quote = None
+              escaped = False
+              for i in range(start, len(text)):
+                  c = text[i]
+                  if quote:
+                      if escaped:
+                          escaped = False
+                      elif c == '\\\\':
+                          escaped = True
+                      elif c == quote:
+                          quote = None
+                      continue
+                  if c in ("'", '"'):
+                      quote = c
+                  elif c == '{':
+                      depth += 1
+                  elif c == '}':
+                      depth -= 1
+                      if depth == 0:
+                          return start, i
+              raise SystemExit('Unbalanced Gradle braces')
+
+          a0, a1 = block_bounds(source, r'\\bandroid\\s*\\{')
+          android = source[a0+1:a1]
+          if is_kts:
+              signing = '''
+              signingConfigs {
+                  create("release") {
+                      storeFile = file(System.getenv("PACKAGEYAR_KEYSTORE_PATH"))
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              '''
+              build_match = re.search(r'\\bbuildTypes\\s*\\{', android)
+              if not build_match:
+                  raise SystemExit('buildTypes block not found in Kotlin Gradle file')
+              source = source[:a0+1] + android[:build_match.start()] + signing + android[build_match.start():] + source[a1:]
+              a0, a1 = block_bounds(source, r'\\bandroid\\s*\\{')
+              android = source[a0+1:a1]
+              b0, b1 = block_bounds(android, r'\\bbuildTypes\\s*\\{')
+              build_types = android[b0+1:b1]
+              r0, r1 = block_bounds(build_types, r'\\brelease\\s*\\{')
+              release = build_types[r0+1:r1]
+              if 'signingConfig' not in release:
+                  release = '\\n            signingConfig = signingConfigs.getByName("release")\\n' + release
+              build_types = build_types[:r0+1] + release + build_types[r1:]
+              android = android[:b0+1] + build_types + android[b1:]
+          else:
+              signing = '''
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv('PACKAGEYAR_KEYSTORE_PATH'))
+                      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                      keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+                  }
+              }
+              '''
+              build_match = re.search(r'\\bbuildTypes\\s*\\{', android)
+              if not build_match:
+                  raise SystemExit('buildTypes block not found in Groovy Gradle file')
+              android = android[:build_match.start()] + signing + android[build_match.start():]
+              b0, b1 = block_bounds(android, r'\\bbuildTypes\\s*\\{')
+              build_types = android[b0+1:b1]
+              r0, r1 = block_bounds(build_types, r'\\brelease\\s*\\{')
+              release = build_types[r0+1:r1]
+              if 'signingConfig' not in release:
+                  release = '\\n            signingConfig signingConfigs.release\\n' + release
+              build_types = build_types[:r0+1] + release + build_types[r1:]
+              android = android[:b0+1] + build_types + android[b1:]
+
+          source = source[:a0+1] + android + source[a1:]
+          path.write_text(source, encoding='utf-8')
+          print('Permanent Android release signing configured.')
+          PY
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "Release keystore validated and configured."
+  
       - name: Verify Android configuration
         working-directory: ${{ steps.project.outputs.project_dir }}
         shell: bash
