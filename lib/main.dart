@@ -688,12 +688,14 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final tabPages = pages;
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
         final now = DateTime.now();
         if (now.difference(_lastBackPress) < const Duration(seconds: 2)) {
-          await SystemNavigator.pop();
-          return false;
+          SystemNavigator.pop();
+          return;
         }
         _lastBackPress = now;
         ScaffoldMessenger.of(context)
@@ -703,7 +705,6 @@ class _MainShellState extends State<MainShell> {
             duration: Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ));
-        return false;
       },
       child: Directionality(
       textDirection: TextDirection.rtl,
@@ -933,8 +934,9 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> {
       onHorizontalDragEnd: (details) {
         final moved = _dragOffset;
         setState(() {
-          if (moved.abs() > .10 || details.primaryVelocity!.abs() > 250) {
-            final direction = moved.abs() > .10 ? moved.sign : -details.primaryVelocity!.sign;
+          final velocity = details.primaryVelocity ?? 0;
+          if (moved.abs() > .10 || velocity.abs() > 250) {
+            final direction = moved.abs() > .10 ? moved.sign : -velocity.sign;
             _index = (_index + (direction < 0 ? 1 : -1) + _brands.length) % _brands.length;
           }
           _dragOffset = 0;
@@ -2467,8 +2469,8 @@ class _BrandModelsScreen extends StatelessWidget {
             Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)), child: Row(children: [
               Icon(Icons.devices_other_rounded, color: champagne, size: 28), const SizedBox(width: 11),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('مدل‌های دارای کد در دو منبع مرجع', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 5), Text('${models.length} مدل/گروه دارای رکورد کد خطا از برد پکیج و عیب‌یابی پکیج', style: TextStyle(color: softText, fontSize: 10)),
+                Text('مدل‌های ثبت‌شده برای این برند', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 5), Text('${models.length} مدل از فهرست اصلی برندها؛ تعداد کدهای موجود برای هر مدل جداگانه نمایش داده می‌شود.', style: TextStyle(color: softText, fontSize: 10)),
               ])),
             ])),
             const SizedBox(height: 15),
