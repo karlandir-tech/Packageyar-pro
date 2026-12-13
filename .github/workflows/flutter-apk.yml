@@ -288,7 +288,7 @@ jobs:
           path.write_text(source, encoding='utf-8')
           print('Permanent Android release signing configured.')
           PY
-          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          "$JAVA_HOME/bin/keytool" -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS"
           echo "Release keystore validated and configured."
   
       - name: Verify Android configuration
