@@ -27,7 +27,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   void initState() {
     super.initState();
     _messages.add(_ChatMessage(
-      text: 'سلام! دستیار پکیج‌یار آماده پاسخ‌گویی است. برند، مدل و نشانه خرابی یا کد خطا را بنویس. تا زمان فعال‌شدن سرور، پاسخ‌ها از بانک آفلاین برنامه ارائه می‌شوند.',
+      text: 'سلام! دستیار پکیج‌یار آماده پاسخ‌گویی است. برند، مدل و نشانه خرابی یا کد خطا را بنویس تا پاسخ دقیق همان دستگاه را دریافت کنی.',
       isUser: false,
     ));
     _refreshAvailability();
@@ -64,6 +64,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       setState(() {
         _onlineReady = ready;
         _availabilityChecked = true;
+        _messages.add(_ChatMessage(
+          text: ready
+              ? 'اتصال برقرار شد؛ دستیار آنلاین آماده پاسخ‌گویی است.'
+              : 'دستیار در حالت آفلاین آماده پاسخ‌گویی است و از اطلاعات محلی استفاده می‌کند.',
+          isUser: false,
+        ));
       });
       return;
     }
@@ -209,7 +215,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('متخصص هوشمند پکیج‌یار', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              Text('فعلاً رایگان؛ پاسخ‌گویی از بانک آفلاین، بدون نیاز به اشتراک ChatGPT', style: TextStyle(fontSize: 10, color: Colors.grey)),
+              Text('پاسخ متناسب با برند و مدل • حالت آنلاین و آفلاین', style: TextStyle(fontSize: 10, color: Colors.grey)),
             ],
           ),
           actions: [
