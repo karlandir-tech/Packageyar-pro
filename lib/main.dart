@@ -11,12 +11,12 @@ import 'ai/ai_assistant_screen.dart';
 void main() => runApp(const PackageYarApp());
 
 bool _lightPalette = false;
-Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF243650);
-Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF17243A);
-Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF1D2D47);
-Color get champagne => _lightPalette ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A);
-Color get softText => _lightPalette ? const Color(0xFF647084) : const Color(0xFFAAB5CA);
-Color get line => _lightPalette ? const Color(0xFFDCE3ED) : const Color(0xFF344765);
+Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF071735);
+Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF10264A);
+Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF15345F);
+Color get champagne => _lightPalette ? const Color(0xFF9A6B18) : const Color(0xFFE8B943);
+Color get softText => _lightPalette ? const Color(0xFF647084) : const Color(0xFFB8C6DA);
+Color get line => _lightPalette ? const Color(0xFFDCE3ED) : const Color(0xFF29466E);
 Color get green => _lightPalette ? const Color(0xFF16845D) : const Color(0xFF65C7A2);
 const Color errorAccent = Color(0xFFFF8A80);
 
@@ -537,27 +537,27 @@ class _PackageYarAppState extends State<PackageYarApp> with WidgetsBindingObserv
   ThemeData _buildTheme(Brightness brightness) {
     final light = brightness == Brightness.light;
     final scheme = ColorScheme.fromSeed(
-      seedColor: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+      seedColor: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943),
       brightness: brightness,
-      surface: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+      surface: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
     );
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      scaffoldBackgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF101B35),
+      scaffoldBackgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF071735),
       colorScheme: scheme.copyWith(
-        primary: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
-        secondary: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+        primary: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943),
+        secondary: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF101B35),
+        backgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF071735),
         foregroundColor: light ? const Color(0xFF17253E) : Colors.white,
         centerTitle: false,
         elevation: 0,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
-        indicatorColor: (light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A)).withValues(alpha: .16),
+        backgroundColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
+        indicatorColor: (light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943)).withValues(alpha: .16),
         labelTextStyle: WidgetStatePropertyAll(TextStyle(
           color: light ? const Color(0xFF334155) : const Color(0xFFAAB5CA),
           fontSize: 11,
@@ -565,24 +565,24 @@ class _PackageYarAppState extends State<PackageYarApp> with WidgetsBindingObserv
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+        fillColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
         hintStyle: TextStyle(color: light ? const Color(0xFF647084) : const Color(0xFFAAB5CA), fontSize: 13),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765)),
+          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF29466E)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765)),
+          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF29466E)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A), width: 1.3),
+          borderSide: BorderSide(color: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943), width: 1.3),
         ),
       ),
-      cardColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
-      dividerColor: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765),
+      cardColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
+      dividerColor: light ? const Color(0xFFDCE3ED) : const Color(0xFF29466E),
     );
   }
 
@@ -631,13 +631,13 @@ class _MainShellState extends State<MainShell> {
   }
 
   void _openHomeSearch(String query) {
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(_softPageRoute(
       builder: (_) => ErrorSearchScreen(initialQuery: query),
     ));
   }
 
   void openFeature(Feature feature) {
-    Navigator.of(context).push(MaterialPageRoute(
+    Navigator.of(context).push(_softPageRoute(
       builder: (_) => feature.tag == 'عیب‌یابی'
           ? _ModuleSectionScreen(
               feature: feature,
@@ -711,6 +711,27 @@ const List<Feature> features = [
   Feature('منابع فنی', 'مراجع و مستندات قابل استناد', Icons.library_books_outlined, 'مستندات'),
   Feature('پنل مدیریت', 'مدیریت و انتشار محتوای بانک', Icons.admin_panel_settings_outlined, 'مدیریت محتوا'),
 ];
+
+
+Route<T> _softPageRoute<T>(WidgetBuilder builder) {
+  return PageRouteBuilder<T>(
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionDuration: const Duration(milliseconds: 420),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+      final slide = Tween<Offset>(begin: const Offset(0, .035), end: Offset.zero).animate(curved);
+      final scale = Tween<double>(begin: .985, end: 1).animate(curved);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: slide,
+          child: ScaleTransition(scale: scale, child: child),
+        ),
+      );
+    },
+  );
+}
 
 class HomeScreen extends StatelessWidget {
   final ValueChanged<Feature> onOpen;
@@ -789,24 +810,23 @@ class _BrandOrbitCard extends StatefulWidget {
   State<_BrandOrbitCard> createState() => _BrandOrbitCardState();
 }
 
-class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProviderStateMixin {
+class _BrandOrbitCardState extends State<_BrandOrbitCard> {
   List<({String name, String? logo})> _brands = [
     (name: 'بوتان', logo: null),
     (name: 'ایران رادیاتور', logo: 'iran_radiator'),
     (name: 'لورچ', logo: 'lorch'),
     (name: 'ایساتیس', logo: 'eysatis'),
   ];
-  late final AnimationController _rotation = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
+  late final Timer _brandTimer;
   int _index = 0;
+  bool _isPaused = false;
   @override
   void initState() {
     super.initState();
     _loadAllBrands();
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(milliseconds: 2600));
-      if (!mounted) return false;
+    _brandTimer = Timer.periodic(const Duration(milliseconds: 3200), (_) {
+      if (!mounted || _isPaused || _brands.length < 2) return;
       setState(() => _index = (_index + 1) % _brands.length);
-      return true;
     });
   }
 
@@ -831,12 +851,15 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProvi
     }
   }
   @override
-  void dispose() { _rotation.dispose(); super.dispose(); }
+  void dispose() { _brandTimer.cancel(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
     final brand = _brands[_index];
     return GestureDetector(
+      onTapDown: (_) => setState(() => _isPaused = true),
+      onTapCancel: () => setState(() => _isPaused = false),
+      onTapUp: (_) => setState(() => _isPaused = false),
       onTap: () => widget.onSelect(brand.name),
       child: Container(
         height: 188,
@@ -844,10 +867,13 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProvi
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
           gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
-            colors: [Color(0xFF253B70), Color(0xFF18264D), Color(0xFF111A39)]),
+            colors: [Color(0xFF173B70), Color(0xFF10264A), Color(0xFF071735)]),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: const Color(0xFF8DA8FF).withValues(alpha: .42)),
-          boxShadow: [BoxShadow(color: const Color(0xFF536FE0).withValues(alpha: .22), blurRadius: 28, spreadRadius: 1, offset: const Offset(0, 9))],
+          border: Border.all(color: const Color(0xFFE8B943).withValues(alpha: .58)),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF3769B4).withValues(alpha: .24), blurRadius: 28, spreadRadius: 1, offset: const Offset(0, 9)),
+            BoxShadow(color: const Color(0xFFE8B943).withValues(alpha: .08), blurRadius: 18, spreadRadius: -4),
+          ],
         ),
         child: Stack(children: [
           Positioned(left: -22, top: -34, child: Container(width: 145, height: 145, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF8B6DFF).withValues(alpha: .12)))),
@@ -862,7 +888,24 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProvi
             const Spacer(),
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                AnimatedSwitcher(duration: const Duration(milliseconds: 650), transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, .22), end: Offset.zero).animate(animation), child: child)),
+                AnimatedSwitcher(
+                duration: const Duration(milliseconds: 900),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final rotation = Tween<double>(begin: 1.15, end: 0).animate(
+                    CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+                  );
+                  return AnimatedBuilder(
+                    animation: rotation,
+                    child: FadeTransition(opacity: animation, child: child),
+                    builder: (context, animatedChild) => Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..setEntry(3, 2, .0014)..rotateY(rotation.value),
+                      child: animatedChild,
+                    ),
+                  );
+                },
                   child: Text(brand.name, key: ValueKey(brand.name), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900))),
                 const SizedBox(height: 6),
                 const Text('برندها را تماشا کنید و برای ورود لمس کنید', style: TextStyle(color: Color(0xFFB9C7E8), fontSize: 10)),
@@ -870,23 +913,39 @@ class _BrandOrbitCardState extends State<_BrandOrbitCard> with SingleTickerProvi
                 Row(children: List.generate(5, (i) => AnimatedContainer(duration: const Duration(milliseconds: 250), margin: const EdgeInsets.only(left: 4), width: i == _index % 5 ? 19 : 5, height: 5, decoration: BoxDecoration(color: i == _index % 5 ? const Color(0xFF9EB5FF) : Colors.white.withValues(alpha: .28), borderRadius: BorderRadius.circular(8))))),
               ])),
               const SizedBox(width: 10),
-              AnimatedBuilder(animation: _rotation, builder: (context, child) => Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()..setEntry(3, 2, .001)..rotateY((_rotation.value * 6.28318) % 6.28318),
-                child: child,
-              ), child: Container(
-                width: 104, height: 104,
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 950),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final angle = Tween<double>(begin: 1.35, end: 0).animate(
+                    CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+                  );
+                  return AnimatedBuilder(
+                    animation: angle,
+                    child: FadeTransition(opacity: animation, child: child),
+                    builder: (context, animatedChild) => Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..setEntry(3, 2, .0018)..rotateY(angle.value),
+                      child: animatedChild,
+                    ),
+                  );
+                },
+                child: Container(
+                key: ValueKey('brand-logo-${brand.name}'),
+                width: 108, height: 108,
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: .96),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFB8C9FF), width: 1.5),
-                  boxShadow: [BoxShadow(color: const Color(0xFF9AB3FF).withValues(alpha: .28), blurRadius: 22, spreadRadius: 2)],
+                  border: Border.all(color: const Color(0xFFE8B943), width: 1.6),
+                  boxShadow: [BoxShadow(color: const Color(0xFFE8B943).withValues(alpha: .18), blurRadius: 22, spreadRadius: 2)],
                 ),
                 child: brand.logo == null
                   ? Center(child: Text(brand.name, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF25345A), fontSize: 17, fontWeight: FontWeight.w900)))
                   : Image.asset('assets/brands/${brand.logo}.png', fit: BoxFit.contain, errorBuilder: (_, __, ___) => Center(child: Text(brand.name, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF25345A), fontWeight: FontWeight.w900)))),
-              )),
+              ),
+              ),
             ]),
           ]),
         ]),
@@ -932,10 +991,10 @@ class _SmartHomeSearchState extends State<_SmartHomeSearch> {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF1C2C54), Color(0xFF15213F)]),
+        gradient: const LinearGradient(colors: [Color(0xFF15345F), Color(0xFF10264A), Color(0xFF071735)]),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFF829EFF).withValues(alpha: .42)),
-        boxShadow: [BoxShadow(color: const Color(0xFF506CE0).withValues(alpha: .14), blurRadius: 22, offset: const Offset(0, 7))],
+        border: Border.all(color: const Color(0xFFE8B943).withValues(alpha: .48)),
+        boxShadow: [BoxShadow(color: const Color(0xFF3769B4).withValues(alpha: .18), blurRadius: 22, offset: const Offset(0, 7))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('عیب‌یابی هوشمند', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
@@ -994,17 +1053,28 @@ class _SectionHeading extends StatelessWidget {
   );
 }
 
-class _FeatureCard extends StatelessWidget {
+class _FeatureCard extends StatefulWidget {
   final Feature feature;
   final VoidCallback onTap;
   const _FeatureCard({required this.feature, required this.onTap});
   @override
-  Widget build(BuildContext context) => Material(
+  State<_FeatureCard> createState() => _FeatureCardState();
+}
+
+class _FeatureCardState extends State<_FeatureCard> {
+  bool _pressed = false;
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: _pressed ? .975 : 1,
+    duration: const Duration(milliseconds: 130),
+    curve: Curves.easeOut,
+    child: Material(
     // Keep the cards navy in both themes; lift the light-theme shade slightly.
-    color: _lightPalette ? const Color(0xFF1A2944) : const Color(0xFF101A30),
+    color: _lightPalette ? const Color(0xFF1A2944) : const Color(0xFF10264A),
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
-      onTap: onTap,
+      onTap: widget.onTap,
+      onHighlightChanged: (value) => setState(() => _pressed = value),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(13),
@@ -1034,17 +1104,18 @@ class _FeatureCard extends StatelessWidget {
                 color: champagne.withValues(alpha: _lightPalette ? .15 : .10),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(feature.icon, color: champagne, size: 22),
+              child: Icon(widget.feature.icon, color: champagne, size: 22),
             ),
             const Spacer(),
             Icon(Icons.arrow_outward_rounded, color: const Color(0xFFD8E2F2), size: 15),
           ]),
           const Spacer(),
-          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 12, fontWeight: FontWeight.w800)),
+          Text(widget.feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(feature.tag, style: const TextStyle(color: Color(0xFFD3DEEF), fontSize: 10, fontWeight: FontWeight.w500)),
+          Text(widget.feature.tag, style: const TextStyle(color: Color(0xFFD3DEEF), fontSize: 10, fontWeight: FontWeight.w500)),
         ]),
       ),
+    ),
     ),
   );
 }
@@ -2673,13 +2744,13 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
                 value: _language,
                 dropdownColor: const Color(0xFF17253E),
                 style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-                iconEnabledColor: const Color(0xFFE3C77A),
+                iconEnabledColor: const Color(0xFFE8B943),
                 decoration: InputDecoration(
                   labelText: 'زبان گفتار و پاسخ صوتی',
                   labelStyle: const TextStyle(color: Color(0xFFE8EDF6), fontSize: 12, fontWeight: FontWeight.w600),
                   floatingLabelStyle: const TextStyle(color: Color(0xFFE3C77A), fontSize: 12, fontWeight: FontWeight.w700),
                   filled: true,
-                  fillColor: const Color(0xFF0E172B),
+                  fillColor: const Color(0xFF10264A),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
