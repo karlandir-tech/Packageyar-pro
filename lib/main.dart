@@ -668,7 +668,7 @@ class _MainShellState extends State<MainShell> {
 
   void openFeature(Feature feature) {
     Navigator.of(context).push(_softPageRoute(
-      builder: (_) => feature.tag == 'عیب‌یابی'
+      builder: (_) => (feature.tag == 'عیب‌یابی' || feature.tag == 'بانک دستگاه‌ها')
           ? _ModuleSectionScreen(
               feature: feature,
               entry: const _ModuleEntry(
