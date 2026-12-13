@@ -730,7 +730,7 @@ const List<Feature> features = [
 ];
 
 
-Route<T> _softPageRoute<T>(WidgetBuilder builder) {
+Route<T> _softPageRoute<T>({required WidgetBuilder builder}) {
   return PageRouteBuilder<T>(
     pageBuilder: (context, animation, secondaryAnimation) => builder(context),
     transitionDuration: const Duration(milliseconds: 420),
@@ -1364,15 +1364,15 @@ class _ErrorRecordCard extends StatelessWidget {
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [Expanded(child: Text('${item['brand'] ?? ''}  •  ${item['code'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14))),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: verified ? green.withValues(alpha: .13) : errorAccent.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel, style: TextStyle(color: verified ? green : errorAccent, fontSize: 9)))
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: verified ? green.withValues(alpha: .13) : errorAccent.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel, style: TextStyle(color: verified ? green : champagne, fontSize: 9)))
         ]),
         if ((item['family'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(item['family'].toString(), style: TextStyle(color: softText, fontSize: 10))),
         if ((item['led_green'] ?? item['led_red'] ?? item['lock_state']) != null) Padding(padding: const EdgeInsets.only(top: 7), child: Text('چراغ سبز: ${item['led_green'] ?? '—'}  |  چراغ قرمز: ${item['led_red'] ?? '—'}  |  وضعیت: ${item['lock_state'] ?? '—'}', style: TextStyle(color: softText, fontSize: 10, height: 1.6))),
-        const SizedBox(height: 9), Text((item['summary'] ?? '').toString(), style: const TextStyle(color: errorAccent, fontSize: 12, height: 1.8, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 9), Text((item['summary'] ?? '').toString(), maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(color: softText, fontSize: 11, height: 1.7, fontWeight: FontWeight.w500)),
         _ComponentReferenceGallery(item: item),
         if (models.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('مدل‌های مرجع: $models', style: TextStyle(color: softText, fontSize: 10))),
-        if (causes.isNotEmpty) ...[const SizedBox(height: 10), const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in causes) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: const TextStyle(color: errorAccent, fontSize: 11, height: 1.6)))],
-        if (checks.isNotEmpty) ...[const SizedBox(height: 10), const Text('بررسی‌های اولیه', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in checks) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: const TextStyle(fontSize: 11, height: 1.5)))],
+        if (causes.isNotEmpty) ...[const SizedBox(height: 10), const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in causes.take(3)) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: TextStyle(color: softText, fontSize: 10, height: 1.6)))],
+        if (checks.isNotEmpty) ...[const SizedBox(height: 10), const Text('بررسی‌های اولیه', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in checks.take(3)) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: TextStyle(color: softText, fontSize: 10, height: 1.5)))],
         if ((item['safety'] ?? '').toString().isNotEmpty) Container(width: double.infinity, margin: const EdgeInsets.only(top: 11), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFF9B3D3D).withValues(alpha: .12), borderRadius: BorderRadius.circular(11)), child: Text('هشدار ایمنی: ${item['safety']}', style: const TextStyle(color: Color(0xFFE7A4A4), fontSize: 10, height: 1.7))),
         if (((item['source_title'] ?? item['source']) ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('منبع: ${item['source_title'] ?? item['source']} • ${item['source_page'] ?? ''}', style: TextStyle(color: softText, fontSize: 9, height: 1.6))),
         if ((item['source_variants'] as List? ?? const []).length > 1) Padding(
@@ -2488,12 +2488,13 @@ class _ModelErrorsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text(model == '__unassigned__' ? '$brand • کدهای عمومی برند' : '$brand • $model', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, title: Text(model == '__unassigned__' ? '$brand • کدهای عمومی برند' : '$brand • $model', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: PackageYarData.sourceErrorsForModel(brand, model),
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری کدها: ${snapshot.error}'));
+          if (snapshot.connectionState != ConnectionState.done) return Center(child: CircularProgressIndicator(color: champagne));
+          if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('بارگذاری کدها ناموفق بود. دوباره تلاش کنید.', style: TextStyle(color: softText))));
           final rows = snapshot.data ?? const <Map<String, dynamic>>[];
           return ListView(padding: const EdgeInsets.all(16), children: [
             _SectionHeading(title: model == '__unassigned__' ? 'کدهای عمومی برند؛ مدل در منبع مشخص نشده' : 'کدهای خطای $model', action: '${rows.length} رکورد مستقل'),
