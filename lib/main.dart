@@ -340,6 +340,9 @@ Future<String> _loadAiKnowledgeContext(String question) async {
 
   final codeMatch = RegExp(r'\b(?:e|f|a)?\s*\d{1,3}\b', caseSensitive: false).firstMatch(query);
   final errorCode = codeMatch?.group(0)?.replaceAll(' ', '').toUpperCase();
+  if (selectedBrand == null && selectedModel == null && (errorCode != null || allTerms.isNotEmpty)) {
+    return 'برای اینکه پاسخ اشتباه از برند یا مدل دیگری نمایش داده نشود، لطفاً نام برند و مدل دقیق پکیج را هم بنویس. کد خطا یا علائم خرابی را نیز ذکر کن.';
+  }
   final modelTerms = canonical(selectedModel).split(' ').where((e) => e.isNotEmpty).toSet();
   final brandTerms = canonical(selectedBrand).split(' ').where((e) => e.isNotEmpty).toSet();
   final symptomTerms = allTerms.where((term) => !modelTerms.contains(term) && !brandTerms.contains(term))
@@ -374,7 +377,7 @@ Future<String> _loadAiKnowledgeContext(String question) async {
     if (selectedModel == null) return true;
     final rowModel = canonical(row['family'] ?? row['model']);
     final requested = canonical(selectedModel);
-    return rowModel == requested || (rowModel.isNotEmpty && requested.contains(rowModel));
+    return rowModel.isNotEmpty && (rowModel == requested || rowModel.contains(requested) || requested.contains(rowModel));
   }
 
   final matchedErrors = <({Map<String, dynamic> row, int score})>[];
@@ -414,8 +417,8 @@ Future<String> _loadAiKnowledgeContext(String question) async {
     for (final row in guides) {
       if (selectedBrand != null && canonical(row['brand']) != canonical(selectedBrand)) continue;
       final models = (row['models'] as List? ?? const []).map(canonical).toList();
-      if (selectedModel != null && models.isNotEmpty &&
-          !models.any((m) => m == canonical(selectedModel) || m.contains(canonical(selectedModel)))) continue;
+      if (selectedModel != null &&
+          !models.any((m) => m == canonical(selectedModel) || m.contains(canonical(selectedModel)) || canonical(selectedModel).contains(m))) continue;
       if (errorCode != null && !canonical(row).contains(canonical(errorCode))) continue;
       final score = overlapScore(row, ['title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance']);
       if (score > 0 || (errorCode != null && canonical(row).contains(canonical(errorCode)))) {
