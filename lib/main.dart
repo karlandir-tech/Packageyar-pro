@@ -338,8 +338,9 @@ Future<String> _loadAiKnowledgeContext(String question) async {
     }
   } catch (_) {}
 
-  final codeMatch = RegExp(r'\b(?:e|f|a)?\s*\d{1,3}\b', caseSensitive: false).firstMatch(query);
-  final errorCode = codeMatch?.group(0)?.replaceAll(' ', '').toUpperCase();
+  final prefixedCode = RegExp(r'\b[efa]\s*\d{1,3}\b', caseSensitive: false).firstMatch(query);
+  final numericCode = RegExp(r'(?:کد|خطا|ارور)\s*(\d{1,3})').firstMatch(query);
+  final errorCode = (prefixedCode?.group(0) ?? numericCode?.group(1))?.replaceAll(' ', '').toUpperCase();
   if (selectedBrand == null && selectedModel == null && (errorCode != null || allTerms.isNotEmpty)) {
     return 'برای اینکه پاسخ اشتباه از برند یا مدل دیگری نمایش داده نشود، لطفاً نام برند و مدل دقیق پکیج را هم بنویس. کد خطا یا علائم خرابی را نیز ذکر کن.';
   }
