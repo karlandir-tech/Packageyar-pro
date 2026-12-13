@@ -1,4 +1,5 @@
 // PackageYar PRO Flutter application
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -664,11 +665,27 @@ class _MainShellState extends State<MainShell> {
         // Build tabs on first visit instead of eagerly loading every database
         // while the home screen is opening. Visited tabs remain mounted so
         // their local search/history state is preserved.
-        body: IndexedStack(
-          index: index,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
             for (var i = 0; i < tabPages.length; i++)
-              _visitedTabs[i] ? tabPages[i] : const SizedBox.shrink(),
+              if (_visitedTabs[i])
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: index != i,
+                    child: AnimatedOpacity(
+                      opacity: index == i ? 1 : 0,
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedSlide(
+                        offset: index == i ? Offset.zero : const Offset(0, .018),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        child: TickerMode(enabled: index == i, child: tabPages[i]),
+                      ),
+                    ),
+                  ),
+                ),
           ],
         ),
         bottomNavigationBar: NavigationBar(
