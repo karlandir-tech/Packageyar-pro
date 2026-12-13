@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle, SystemNavigator;
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
@@ -22,272 +22,30 @@ Color get green => _lightPalette ? const Color(0xFF16845D) : const Color(0xFF65C
 const Color errorAccent = Color(0xFFFF8A80);
 
 
-/// Offline data access. Source files are packaged as Flutter assets.
+/// Empty data facade for the UI-only reset.
+/// No legacy database assets or records are loaded by this application.
 class PackageYarData {
-  static Future<Map<String, dynamic>>? _errors;
-  static Future<Map<String, dynamic>>? _brands;
-  static Future<Map<String, dynamic>>? _guides;
-  static Future<Map<String, dynamic>>? _sourceOnly;
-  static Future<List<Map<String, dynamic>>>? _sourceErrorEntries;
-
-  static Future<Map<String, dynamic>> errors() => sourceOnly();
-  static Future<Map<String, dynamic>> brands() => _brands ??= _read('assets/database/brands_models.fa.json').catchError((Object error) {
-    _brands = null;
-    throw error;
-  });
-  static Future<Map<String, dynamic>> guides() => _guides ??= _read('assets/database/repair_guides.fa.json').catchError((Object error) {
-    _guides = null;
-    throw error;
-  });
-  static Future<Map<String, dynamic>> sourceOnly() => _sourceOnly ??= _read('assets/database/error_codes.sources_only.fa.json').catchError((Object error) {
-    _sourceOnly = null;
-    throw error;
-  });
-
   @visibleForTesting
-  static void resetCacheForTests() {
-    _errors = null;
-    _brands = null;
-    _guides = null;
-    _sourceOnly = null;
-    _sourceErrorEntries = null;
-  }
+  static void resetCacheForTests() {}
 
-  static Future<Map<String, dynamic>> _read(String path) async {
-    final raw = await rootBundle.loadString(path);
-    return jsonDecode(raw) as Map<String, dynamic>;
-  }
+  static Future<Map<String, dynamic>> errors() async => <String, dynamic>{};
+  static Future<Map<String, dynamic>> brands() async => <String, dynamic>{'brands': <dynamic>[]};
+  static Future<Map<String, dynamic>> guides() async => <String, dynamic>{'guides': <dynamic>[]};
+  static Future<Map<String, dynamic>> sourceOnly() async => <String, dynamic>{};
 
-  static String _canonicalBrandKey(Object? value) {
-    var text = normalizeSearchText(value);
-    // When a Persian brand name exists, ignore the optional Latin transliteration
-    // so the same manufacturer in the two APKs is treated as one brand.
-    if (RegExp(r'[\u0600-\u06FF]').hasMatch(text)) {
-      text = text.replaceAll(RegExp(r'[a-z0-9]+'), ' ');
-    }
-    return text.replaceAll(RegExp(r'[^\u0600-\u06FFa-z0-9]+'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
-  }
+  static Future<List<Map<String, dynamic>>> errorEntries() async => <Map<String, dynamic>>[];
+  static Future<List<Map<String, dynamic>>> sourceModelsForBrand(String brand) async => <Map<String, dynamic>>[];
+  static Future<List<Map<String, dynamic>>> sourceErrorsForModel(String brand, String model) async => <Map<String, dynamic>>[];
+  static Future<List<Map<String, dynamic>>> boardRepairArticles(String brand) async => <Map<String, dynamic>>[];
+  static Future<Map<String, dynamic>?> boardSectionForBrand(String brand) async => null;
+  static Future<List<Map<String, dynamic>>> unresolvedErrorEntries() async => <Map<String, dynamic>>[];
+  static Future<List<Map<String, dynamic>>> brandEntries() async => <Map<String, dynamic>>[];
+  static Future<List<Map<String, dynamic>>> guideEntries() async => <Map<String, dynamic>>[];
 
-  static String _cleanSourceText(Object? value) => (value ?? '').toString()
-      .replaceAll('\u00a0', ' ')
-      .replaceAll('\r\n', '\n')
-      .replaceAll('\r', '\n')
-      .replaceAll(RegExp(r'[ \t]+'), ' ')
-      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-      .trim();
+  static bool matchesGuide(Map<String, dynamic> item, String query) => false;
+  static bool matchesError(Map<String, dynamic> item, String query) => false;
 
-  static Future<List<Map<String, dynamic>>> errorEntries() =>
-      _sourceErrorEntries ??= _buildErrorEntries().catchError((Object error) {
-        _sourceErrorEntries = null;
-        throw error;
-      });
-
-  static Future<List<Map<String, dynamic>>> _buildErrorEntries() async {
-    final data = await sourceOnly();
-    final trouble = data['troubleshooting_apk'] as Map? ?? const {};
-    final troubleRows = trouble['records'] as List? ?? const [];
-    final board = data['board_package_apk'] as Map? ?? const {};
-    final boardRows = board['error_records'] as List? ?? const [];
-    final grouped = <String, Map<String, dynamic>>{};
-
-    void addRecord(Map<String, dynamic> row, String sourceName) {
-      final brand = (row['brand'] ?? '').toString().trim();
-      final model = (row['model'] ?? row['family'] ?? '').toString().trim();
-      final code = (row['code'] ?? '').toString().trim();
-      final description = _cleanSourceText(row['description'] ?? row['summary']);
-      if (brand.isEmpty || code.isEmpty) return;
-      final key = '${_canonicalBrandKey(brand)}|${normalizeSearchText(model)}|${normalizeSearchText(code)}';
-      final variant = <String, dynamic>{
-        'source': 'karland.ir',
-        'origin_source': sourceName,
-        'description': description,
-        'source_page_refs': row['source_page_refs'] ?? (row['source_section_index'] == null ? const [] : ['section_${row['source_section_index']}']),
-      };
-      final existing = grouped[key];
-      if (existing == null) {
-        grouped[key] = <String, dynamic>{
-          'brand': brand, 'code': code, 'family': model,
-          'compatible_models': model.isEmpty ? <String>[] : [model],
-          'summary': description.isEmpty ? 'در فایل منبع برای این کد شرح متنی ثبت نشده است.' : description,
-          'description': description, 'source': 'karland.ir',
-          'source_variants': <Map<String, dynamic>>[variant],
-          'status': 'needs_review',
-          'technical_status': 'استخراج مستقیم از دو APK؛ تطبیق فنی مستقل انجام نشده است.',
-          'editorial_status': 'فقط پاک‌سازی فاصله‌ها و شکست خطوط؛ معنی فنی متن تغییر داده نشده است.',
-        };
-        return;
-      }
-      final variants = existing['source_variants'] as List<Map<String, dynamic>>;
-      if (!variants.any((v) => v['origin_source'] == sourceName && v['description'] == description)) variants.add(variant);
-      existing['source'] = 'karland.ir';
-      // Keep the most informative source text as the primary display, while
-      // retaining every distinct source wording in source_variants.
-      if (description.length > (existing['description'] ?? '').toString().length) {
-        existing['description'] = description;
-        existing['summary'] = description;
-        existing['brand'] = brand;
-      }
-    }
-
-    for (final value in troubleRows.whereType<Map>()) {
-      addRecord(Map<String, dynamic>.from(value), 'عیب‌یابی پکیج');
-    }
-    for (final value in boardRows.whereType<Map>()) {
-      addRecord(Map<String, dynamic>.from(value), 'برد پکیج');
-    }
-    final result = grouped.values.toList();
-    result.sort((a, b) {
-      final brandOrder = _canonicalBrandKey(a['brand']).compareTo(_canonicalBrandKey(b['brand']));
-      if (brandOrder != 0) return brandOrder;
-      final modelOrder = normalizeSearchText(a['family']).compareTo(normalizeSearchText(b['family']));
-      if (modelOrder != 0) return modelOrder;
-      return normalizeSearchText(a['code']).compareTo(normalizeSearchText(b['code']));
-    });
-    return result;
-  }
-
-  static Future<List<Map<String, dynamic>>> sourceModelsForBrand(String brand) async {
-    final catalogue = await brandEntries();
-    final brandKey = _canonicalBrandKey(brand);
-    Map<String, dynamic>? selected;
-    for (final entry in catalogue) {
-      if (_canonicalBrandKey(entry['name']) == brandKey) {
-        selected = entry;
-        break;
-      }
-    }
-    if (selected == null) return <Map<String, dynamic>>[];
-
-    final rows = await errorEntries();
-    final matchingRows = rows.where((row) => _canonicalBrandKey(row['brand']) == brandKey).toList();
-    final rawModels = (selected['models'] as List? ?? const [])
-        .map((value) => value.toString().trim())
-        .where((value) => value.isNotEmpty)
-        .toSet()
-        .toList();
-    final result = <Map<String, dynamic>>[];
-    for (final model in rawModels) {
-      final modelKey = normalizeSearchText(model);
-      final count = matchingRows.where((row) =>
-          normalizeSearchText(row['family'] ?? row['model']) == modelKey).length;
-      result.add(<String, dynamic>{
-        'name': model,
-        'filter_key': model,
-        'record_count': count,
-      });
-    }
-    final unassignedCount = matchingRows.where((row) =>
-        normalizeSearchText(row['family'] ?? row['model']).isEmpty).length;
-    if (unassignedCount > 0) {
-      result.add(<String, dynamic>{
-        'name': 'کدهای عمومی برند • مدل نامشخص',
-        'filter_key': '__unassigned__',
-        'record_count': unassignedCount,
-      });
-    }
-    return result;
-  }
-
-  static Future<List<Map<String, dynamic>>> sourceErrorsForModel(String brand, String model) async {
-    final rows = await errorEntries();
-    final b = _canonicalBrandKey(brand), m = normalizeSearchText(model);
-    return rows.where((e) {
-      final eb = _canonicalBrandKey(e['brand']);
-      final modelMatches = model == '__unassigned__' ? normalizeSearchText(e['family']).isEmpty : normalizeSearchText(e['family']) == m;
-      return eb == b && modelMatches;
-    }).toList();
-  }
-
-  static Future<List<Map<String, dynamic>>> boardRepairArticles(String brand) async {
-    final data = await sourceOnly();
-    final board = data['board_package_apk'] as Map? ?? const {};
-    final rows = board['repair_articles'] as List? ?? const [];
-    final needle = normalizeSearchText(brand);
-    return rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((row) {
-      final title = normalizeSearchText(row['title']);
-      final category = normalizeSearchText(row['category']);
-      if (category.contains('عیوب شایع')) return title == needle || title.contains(needle) || needle.contains(title);
-      const useful = ['عیب یابی دستگاه', 'توصیه های ایمنی', 'شیرگاز', 'فلومتر', 'پمپ سیرکولاسیون', 'فن الکتریکی', 'ان تی سی', 'محرک شیر سراهی', 'ریگلاژ پکیج', 'شستشوی مدار'];
-      return useful.contains(title);
-    }).toList();
-  }
-
-  static Future<Map<String, dynamic>?> boardSectionForBrand(String brand) async {
-    final data = await sourceOnly();
-    final board = data['board_package_apk'] as Map? ?? const {};
-    final rows = board['sections'] as List? ?? const [];
-    final needle = normalizeSearchText(brand);
-    for (final value in rows.whereType<Map>()) {
-      final row = Map<String, dynamic>.from(value);
-      final candidate = normalizeSearchText(row['brand']);
-      if (candidate == needle || candidate.contains(needle) || needle.contains(candidate)) {
-        final errorRows = (board['error_records'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => normalizeSearchText(e['brand']) == candidate).map((e) => <String, dynamic>{
-          'brand': e['brand'], 'code': e['code'], 'family': e['model'],
-          'compatible_models': (e['model'] ?? '').toString().isEmpty ? <String>[] : [e['model']],
-          'summary': e['description'], 'description': e['description'], 'source': 'karland.ir',
-          'status': 'needs_review', 'technical_status': 'استخراج از APK برد پکیج؛ تأیید فنی مستقل نشده است.',
-        }).toList();
-        row['error_records'] = errorRows;
-        return row;
-      }
-    }
-    return null;
-  }
-
-  static Future<List<Map<String, dynamic>>> unresolvedErrorEntries() async {
-    final data = await errors();
-    final rows = data['unresolved_entries'] as List? ?? const [];
-    return rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-  }
-
-  static Future<List<Map<String, dynamic>>> brandEntries() async {
-    final data = await brands();
-    final rows = data['brands'] as List? ?? const [];
-    return rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-  }
-
-  static Future<List<Map<String, dynamic>>> guideEntries() async {
-    // Use the structured, curated offline guide database. The older v100
-    // implementation accidentally displayed only the 55 raw board-APK
-    // articles and left the packaged 257 structured guides unused.
-    final data = await guides();
-    final rows = data['guides'] as List? ?? const [];
-    return rows.whereType<Map>().map((value) {
-      final row = Map<String, dynamic>.from(value);
-      final description = (row['repair_guidance'] ?? row['summary'] ?? '').toString();
-      return <String, dynamic>{
-        ...row,
-        'id': (row['id'] ?? '').toString(),
-        'brand': (row['brand'] ?? 'عمومی').toString(),
-        'title': (row['title'] ?? 'راهنمای تعمیر').toString(),
-        'category': (row['category'] ?? 'عمومی').toString(),
-        'summary': (row['summary'] ?? description).toString(),
-        'symptoms': row['symptoms'] is List ? row['symptoms'] : <String>[],
-        'models': row['models'] is List ? row['models'] : <String>[],
-        'diagnostic_steps': row['diagnostic_steps'] is List ? row['diagnostic_steps'] : <String>[],
-        'repair_guidance': description,
-        'safety': (row['safety'] ?? '').toString(),
-        'source': 'karland.ir',
-        'status': (row['status'] ?? 'needs_review').toString(),
-      };
-    }).toList();
-  }
-
-  static bool matchesGuide(Map<String, dynamic> item, String query) {
-    final needle = normalizeSearchText(query);
-    if (needle.isEmpty) return false;
-    const fields = ['brand', 'title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance', 'safety', 'source'];
-    for (final key in fields) {
-      final value = item[key];
-      final values = value is Iterable ? value : [value];
-      for (final part in values) {
-        if (normalizeSearchText(part).contains(needle)) return true;
-      }
-    }
-    return false;
-  }
-
-  /// Normalize Persian/Arabic text and digits before local offline search.
+  /// Normalize Persian/Arabic text and digits for UI search fields.
   static String normalizeSearchText(Object? value) {
     var text = (value ?? '').toString().toLowerCase();
     const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
@@ -304,204 +62,14 @@ class PackageYarData {
         .replaceAll('ة', 'ه')
         .replaceAll('ۀ', 'ه')
         .replaceAll('أ', 'ا')
-        .replaceAll('إ', 'ا')
-        .replaceAll('ؤ', 'و')
-        .replaceAll('ئ', 'ی')
-        .replaceAll(RegExp(r'[\u200c\u200e\u200f\u202a-\u202e]'), '')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
-  }
-
-  /// Search across all user-facing diagnostic fields, not only the title.
-  static bool matchesError(Map<String, dynamic> item, String query) {
-    final needle = normalizeSearchText(query);
-    if (needle.isEmpty) return false;
-    final searchable = <String>[
-      'brand', 'family', 'code', 'summary', 'description', 'solution', 'safety', 'source',
-      'source_url', 'source_title', 'source_page', 'status', 'technical_status', 'editorial_status', 'provenance_note', 'provenance_type', 'compatible_models', 'models',
-      'possible_causes', 'safe_checks', 'led_green', 'led_red', 'lock_state',
-    ];
-    for (final key in searchable) {
-      final value = item[key];
-      final values = value is Iterable ? value : [value];
-      for (final part in values) {
-        if (normalizeSearchText(part).contains(needle)) return true;
-      }
-    }
-    return false;
   }
 }
 
 Future<String> _loadAiKnowledgeContext(String question) async {
-  final query = PackageYarData.normalizeSearchText(question);
-  if (query.isEmpty) return '';
-  const stopWords = {
-    'برای', 'از', 'به', 'با', 'در', 'را', 'و', 'که', 'این', 'آن', 'من',
-    'چی', 'چطور', 'چگونه', 'مشکل', 'دارم', 'میشه', 'لطفا', 'پکیج',
-    'دستگاه', 'می', 'کند', 'کرده', 'است', 'هست', 'یک', 'رو', 'چه',
-    'چرا', 'نمی', 'کار', 'کارکرد', 'سلام', 'مدل', 'مشکلش', 'بهش', 'میگم', 'بگم', 'مثلا', 'یه', 'بعد', 'حالا'
-  };
-  String canonical(Object? value) => PackageYarData.normalizeSearchText(value)
-      .replaceAll(RegExp(r'[^\u0600-\u06FFa-z0-9]+'), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ').trim();
-  final queryKey = canonical(question);
-  final allTerms = queryKey.split(' ').where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
-
-  String? selectedBrand;
-  String? selectedModel;
-  try {
-    final brands = await PackageYarData.brandEntries();
-    for (final brand in brands) {
-      final brandName = (brand['name'] ?? '').toString();
-      final models = (brand['models'] as List? ?? const []).map((e) => e.toString()).toList();
-      for (final model in models) {
-        final key = canonical(model);
-        final modelMentioned = key.length >= 3 && (' ' + queryKey + ' ').contains(' ' + key + ' ');
-        final optimaAlias = key == 'optima' && queryKey.contains('اپتیما');
-        if (modelMentioned || optimaAlias) {
-          if (selectedModel == null || key.length > canonical(selectedModel).length) {
-            selectedModel = model;
-            selectedBrand = brandName;
-          }
-        }
-      }
-    }
-    if (selectedBrand == null) {
-      for (final brand in brands) {
-        final name = canonical(brand['name']);
-        if (name.isNotEmpty && (' ' + queryKey + ' ').contains(' ' + name + ' ')) {
-          selectedBrand = brand['name'].toString();
-          break;
-        }
-      }
-    }
-  } catch (_) {}
-
-  final prefixedCode = RegExp(r'\b[efa]\s*\d{1,3}\b', caseSensitive: false).firstMatch(query);
-  final numericCode = RegExp(r'(?:کد|خطا|ارور)\s*(\d{1,3})').firstMatch(query);
-  final errorCode = (prefixedCode?.group(0) ?? numericCode?.group(1))?.replaceAll(' ', '').toUpperCase();
-  if (selectedBrand == null && selectedModel == null && (errorCode != null || allTerms.isNotEmpty)) {
-    return 'برای اینکه پاسخ اشتباه از برند یا مدل دیگری نمایش داده نشود، لطفاً نام برند و مدل دقیق پکیج را هم بنویس. کد خطا یا علائم خرابی را نیز ذکر کن.';
-  }
-  final modelTerms = canonical(selectedModel).split(' ').where((e) => e.isNotEmpty).toSet();
-  if (canonical(selectedModel) == 'optima') modelTerms.add('اپتیما');
-  final brandTerms = canonical(selectedBrand).split(' ').where((e) => e.isNotEmpty).toSet();
-  final symptomTerms = allTerms.where((term) => !modelTerms.contains(term) && !brandTerms.contains(term))
-      .where((term) => !RegExp(r'^\d+$').hasMatch(term) && !RegExp(r'^[a-z]?\d+$').hasMatch(term)).toSet();
-
-  final out = StringBuffer();
-  if (selectedBrand != null || selectedModel != null || errorCode != null) {
-    out.writeln('زمینه تشخیص:');
-    if (selectedBrand != null) out.writeln('برند: ' + selectedBrand);
-    if (selectedModel != null) out.writeln('مدل: ' + selectedModel);
-    if (errorCode != null) out.writeln('کد اعلام‌شده: ' + errorCode);
-    out.writeln();
-  }
-  if (selectedModel != null && errorCode == null && symptomTerms.isEmpty) {
-    return out.toString() + 'برای مدل ' + selectedModel + ' شناسایی انجام شد؛ اما هنوز علامت خرابی یا کد خطا مشخص نیست. لطفاً کد نمایشگر، وضعیت چراغ‌ها یا شرح دقیق علائم را بنویس.';
-  }
-  if (selectedBrand != null && selectedModel == null && errorCode == null && symptomTerms.isEmpty) {
-    return out.toString() + 'برند دستگاه مشخص شد، اما مدل و نشانه خرابی مشخص نیست. لطفاً مدل روی پلاک یا کد خطا را بنویس.';
-  }
-
-  int overlapScore(Map<String, dynamic> row, List<String> fields) {
-    final haystack = fields.map((field) {
-      final value = row[field];
-      if (value is Iterable) return value.map(canonical).join(' ');
-      return canonical(value);
-    }).join(' ');
-    return symptomTerms.where((term) => haystack.contains(term)).length;
-  }
-  bool sameBrand(Map<String, dynamic> row) =>
-      selectedBrand == null || canonical(row['brand']) == canonical(selectedBrand);
-  bool sameModel(Map<String, dynamic> row) {
-    if (selectedModel == null) return true;
-    final rowModel = canonical(row['family'] ?? row['model']);
-    final requested = canonical(selectedModel);
-    return rowModel.isNotEmpty && (rowModel == requested || rowModel.contains(requested) || requested.contains(rowModel));
-  }
-
-  final matchedErrors = <({Map<String, dynamic> row, int score})>[];
-  try {
-    final errors = await PackageYarData.errorEntries();
-    for (final row in errors) {
-      if (!sameBrand(row) || !sameModel(row)) continue;
-      final rowCode = canonical(row['code']).replaceAll(' ', '').toUpperCase();
-      if (errorCode != null) {
-        if (rowCode == errorCode) matchedErrors.add((row: row, score: 100));
-        continue;
-      }
-      if (symptomTerms.isEmpty) continue;
-      final score = overlapScore(row, ['summary', 'description', 'solution', 'possible_causes', 'safe_checks']);
-      if (score > 0) matchedErrors.add((row: row, score: score));
-    }
-    matchedErrors.sort((a, b) => b.score.compareTo(a.score));
-  } catch (_) {}
-
-  var usedRecords = 0;
-  for (final match in matchedErrors.take(2)) {
-    final row = match.row;
-    out.writeln('### رکورد خطای مرتبط');
-    out.writeln('**' + row['brand'].toString() + ' — ' + (row['family'] ?? 'مدل نامشخص').toString() + ' — ' + row['code'].toString() + '**');
-    final description = (row['summary'] ?? row['description'] ?? '').toString().trim();
-    if (description.isNotEmpty) out.writeln(description);
-    final solution = (row['solution'] ?? '').toString().trim();
-    if (solution.isNotEmpty) out.writeln('اقدام ثبت‌شده: ' + solution);
-    out.writeln('وضعیت منبع: ' + (row['status'] ?? 'نیازمند بررسی فنی').toString());
-    out.writeln();
-    usedRecords++;
-  }
-
-  final matchedGuides = <({Map<String, dynamic> row, int score})>[];
-  try {
-    final guides = await PackageYarData.guideEntries();
-    for (final row in guides) {
-      if (selectedBrand != null && canonical(row['brand']) != canonical(selectedBrand)) continue;
-      final models = (row['models'] as List? ?? const []).map(canonical).toList();
-      if (selectedModel != null &&
-          !models.any((m) => m == canonical(selectedModel) || m.contains(canonical(selectedModel)) || canonical(selectedModel).contains(m))) continue;
-      if (errorCode != null && !canonical(row).contains(canonical(errorCode))) continue;
-      final score = overlapScore(row, ['title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance']);
-      if (score > 0 || (errorCode != null && canonical(row).contains(canonical(errorCode)))) {
-        matchedGuides.add((row: row, score: score + (selectedModel != null ? 2 : 0)));
-      }
-    }
-    matchedGuides.sort((a, b) => b.score.compareTo(a.score));
-  } catch (_) {}
-
-  for (final match in matchedGuides.take(2)) {
-    final row = match.row;
-    out.writeln('### راهنمای تعمیر مرتبط');
-    out.writeln('**' + row['title'].toString() + '**');
-    final summary = (row['summary'] ?? '').toString().trim();
-    if (summary.isNotEmpty) out.writeln(summary);
-    final steps = (row['diagnostic_steps'] as List? ?? const []).map((e) => e.toString()).where((e) => e.trim().isNotEmpty).take(4).toList();
-    if (steps.isNotEmpty) {
-      out.writeln('مراحل بررسی:');
-      for (var i = 0; i < steps.length; i++) {
-        out.writeln((i + 1).toString() + '. ' + steps[i]);
-      }
-    }
-    final repair = (row['repair_guidance'] ?? '').toString().trim();
-    if (repair.isNotEmpty) out.writeln('راهنمای تعمیر: ' + repair);
-    final safety = (row['safety'] ?? '').toString().trim();
-    if (safety.isNotEmpty) out.writeln('ایمنی: ' + safety);
-    out.writeln('وضعیت منبع: ' + (row['status'] ?? 'نیازمند بررسی').toString());
-    out.writeln();
-    usedRecords++;
-  }
-
-  if (usedRecords == 0) {
-    if (selectedModel != null) {
-      return out.toString() + 'در بانک فعلی، مطلبی که هم‌زمان با مدل ' + selectedModel + ' و علائم گفته‌شده تطبیق داشته باشد پیدا نشد. برای جلوگیری از نمایش راهنمای مدل دیگر، نتیجه نامرتبط نشان داده نمی‌شود. لطفاً کد خطا یا نشانه دقیق‌تری بفرست.';
-    }
-    if (selectedBrand != null) {
-      return out.toString() + 'برای این شرح، رکوردی با تطبیق کافی در بانک ' + selectedBrand + ' پیدا نشد. مدل دقیق و کد/علامت خرابی را مشخص کن.';
-    }
-    return '';
-  }
-  out.writeln('نکته: رکوردهای دارای وضعیت «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.');
-  return out.toString().trim();
+  // Legacy database retrieval is disabled in the UI-only baseline.
+  return '';
 }
 
 class PackageYarApp extends StatefulWidget {
@@ -2503,8 +2071,8 @@ class _BrandModelsScreen extends StatelessWidget {
                   decoration: BoxDecoration(color: panel2, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
                   child: ListTile(
                     leading: Icon(Icons.menu_book_rounded, color: champagne),
-                    title: const Text('karland.ir', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    subtitle: Text('مرجع رسمی گروه کارلند', style: TextStyle(color: softText, fontSize: 9)),
+                    title: const Text('منابع فنی', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    subtitle: Text('پس از ایجاد بانک جدید، منابع معتبر اینجا نمایش داده می‌شوند.', style: TextStyle(color: softText, fontSize: 9)),
                     trailing: Icon(Icons.chevron_left_rounded, color: champagne),
                     onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
                   ),
@@ -2686,7 +2254,7 @@ class _BoardArticleListScreen extends StatelessWidget {
       backgroundColor: ink,
       appBar: AppBar(backgroundColor: ink, title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const _NoticeCard(title: 'karland.ir • مرجع رسمی گروه کارلند', detail: 'مرجع رسمی گروه کارلند؛ اطلاعات فنی باید با مدل و نسخه دقیق برد تطبیق داده شوند.', icon: Icons.info_outline),
+        const _NoticeCard(title: 'منابع فنی', detail: 'پس از ایجاد بانک اطلاعاتی جدید، منابع معتبر و مرتبط با مدل دستگاه در این بخش نمایش داده می‌شوند.', icon: Icons.info_outline),
         const SizedBox(height: 10),
         for (final article in articles) Container(
           margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
@@ -2696,7 +2264,7 @@ class _BoardArticleListScreen extends StatelessWidget {
             const SizedBox(height: 8),
             SelectableText((article['description'] ?? '').toString(), style: const TextStyle(fontSize: 11, height: 1.85)),
             const SizedBox(height: 6),
-            Text('منبع: karland.ir', style: TextStyle(color: softText, fontSize: 9)),
+            Text('منبع: پس از ثبت محتوای جدید مشخص می‌شود', style: TextStyle(color: softText, fontSize: 9)),
           ]),
         ),
         const _SafetyNote(),

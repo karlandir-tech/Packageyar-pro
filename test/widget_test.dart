@@ -10,13 +10,11 @@ void main() {
     PackageYarData.resetCacheForTests();
   });
 
-  testWidgets('PackageYar home screen renders', (WidgetTester tester) async {
+  testWidgets('PackageYar home screen renders without legacy database', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const PackageYarApp());
-
-    // The home page intentionally contains an infinite brand-carousel animation.
-    // pumpAndSettle can never complete while that animation is active.
     await tester.pump(const Duration(milliseconds: 700));
+
     expect(find.text('پکیج‌یار'), findsOneWidget);
     expect(find.text('عیب‌یابی هوشمند'), findsOneWidget);
     expect(find.text('جستجوی خطا'), findsOneWidget);
@@ -25,83 +23,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2700));
   });
 
-  test('offline error database is bundled and readable', () async {
-    final entries = await PackageYarData.errorEntries();
-    expect(entries.length, 3410);
-    expect(entries.any((entry) => entry['brand'].toString().contains('ایران رادیاتور') && entry['code'] == 'E10'), isTrue);
+  test('legacy data facade is empty', () async {
+    expect(await PackageYarData.errorEntries(), isEmpty);
+    expect(await PackageYarData.brandEntries(), isEmpty);
+    expect(await PackageYarData.guideEntries(), isEmpty);
+    expect(await PackageYarData.sourceModelsForBrand('بوتان'), isEmpty);
+    expect(await PackageYarData.sourceErrorsForModel('بوتان', 'model'), isEmpty);
+    expect(await PackageYarData.boardRepairArticles('بوتان'), isEmpty);
+    expect(await PackageYarData.boardSectionForBrand('بوتان'), isNull);
   });
 
-  test('extracted source records are searchable but never marked verified', () async {
-    final entries = await PackageYarData.errorEntries();
-    final extracted = entries.where((e) => e['status'] == 'needs_review').toList();
-    expect(extracted.length, 3410);
-    expect(extracted.every((e) => (e['source'] ?? e['source_url'] ?? '').toString().isNotEmpty), isTrue);
-    expect(extracted.every((e) => e['status'] == 'needs_review'), isTrue);
-  });
-
-  test('error-code sources are branded karland.ir while original extraction origins remain traceable', () async {
-    final entries = await PackageYarData.errorEntries();
-    expect(entries.length, 3410);
-    expect(entries.every((e) => (e['source'] ?? '').toString().isNotEmpty), isTrue);
-    expect(entries.every((e) => e['status'] == 'needs_review'), isTrue);
-    final allVariants = entries.expand((e) => (e['source_variants'] as List? ?? const []));
-    final sourceNames = allVariants.map((v) => (v as Map)['source'].toString()).toSet();
-    expect(sourceNames, {'karland.ir'});
-    expect(allVariants.every((v) => (v as Map)['origin_source'].toString().isNotEmpty), isTrue);
-    expect(allVariants.map((v) => (v as Map)['origin_source']).toSet(), {'برد پکیج', 'عیب‌یابی پکیج'});
-    final sourceData = await PackageYarData.sourceOnly();
-    expect((sourceData['troubleshooting_apk'] as Map)['records'].length, 1603);
-    expect((sourceData['board_package_apk'] as Map)['error_records'].length, 2018);
-  });
-
-  test('search normalizes Persian digits and Arabic keyboard variants', () {
+  test('search normalization remains available to the UI', () {
     expect(PackageYarData.normalizeSearchText('E۱۰ كد ي'), 'e10 کد ی');
-  });
-
-  test('offline error search includes causes and safety checks', () {
-    final sample = <String, dynamic>{
-      'brand': 'بوتان',
-      'code': 'E10',
-      'possible_causes': ['افت فشار آب مدار'],
-      'safe_checks': ['فشارسنج دستگاه را بررسی کنید'],
-    };
-    expect(PackageYarData.matchesError(sample, 'افت فشار آب'), isTrue);
-    expect(PackageYarData.matchesError(sample, 'فشارسنج'), isTrue);
-    expect(PackageYarData.matchesError(sample, 'E۱۰'), isTrue);
-  });
-
-  test('repair guides database is bundled, readable and searchable', () async {
-    final guides = await PackageYarData.guideEntries();
-    expect(guides.length, 257);
-    expect(guides.every((guide) => (guide['source'] ?? '').toString().isNotEmpty), isTrue);
-    expect(guides.every((guide) => (guide['id'] ?? '').toString().isNotEmpty), isTrue);
-    expect(guides.any((guide) => PackageYarData.matchesGuide(guide, 'ایمنی')), isTrue);
-    expect(guides.any((guide) => guide['brand'] == 'لورچ'), isTrue);
-  });
-
-  test('source-only database exposes model-linked records and board articles', () async {
-    final botanModels = await PackageYarData.sourceModelsForBrand('بوتان');
-    expect(botanModels.isNotEmpty, isTrue);
-    final firstModel = botanModels.first['name'].toString();
-    final errors = await PackageYarData.sourceErrorsForModel('بوتان', firstModel);
-    expect(errors.isNotEmpty, isTrue);
-    final board = await PackageYarData.boardSectionForBrand('بوتان');
-    expect(board, isNotNull);
-    expect((board!['error_records'] as List).isNotEmpty, isTrue);
-    final lorchBoard = await PackageYarData.boardSectionForBrand('لورچ');
-    expect((lorchBoard!['error_records'] as List).length, 24);
-    final lorchGroups = await PackageYarData.sourceModelsForBrand('لورچ');
-    expect(lorchGroups.any((m) => m['filter_key'] == '__unassigned__'), isTrue);
-    final lorchUnassigned = await PackageYarData.sourceErrorsForModel('لورچ', '__unassigned__');
-    expect(lorchUnassigned.length, 26);
-    expect(
-      lorchUnassigned.fold<int>(
-        0,
-        (total, row) => total + (row['source_variants'] as List).length,
-      ),
-      47,
-    );
-    final articles = await PackageYarData.boardRepairArticles('بوتان');
-    expect(articles.isNotEmpty, isTrue);
   });
 }
