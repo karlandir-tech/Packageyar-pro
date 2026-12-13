@@ -28,6 +28,7 @@ class PackageYarData {
   static Future<Map<String, dynamic>>? _brands;
   static Future<Map<String, dynamic>>? _guides;
   static Future<Map<String, dynamic>>? _sourceOnly;
+  static Future<List<Map<String, dynamic>>>? _sourceErrorEntries;
 
   static Future<Map<String, dynamic>> errors() => sourceOnly();
   static Future<Map<String, dynamic>> brands() => _brands ??= _read('assets/database/brands_models.fa.json').catchError((Object error) {
@@ -49,6 +50,7 @@ class PackageYarData {
     _brands = null;
     _guides = null;
     _sourceOnly = null;
+    _sourceErrorEntries = null;
   }
 
   static Future<Map<String, dynamic>> _read(String path) async {
@@ -74,7 +76,13 @@ class PackageYarData {
       .replaceAll(RegExp(r'\n{3,}'), '\n\n')
       .trim();
 
-  static Future<List<Map<String, dynamic>>> errorEntries() async {
+  static Future<List<Map<String, dynamic>>> errorEntries() =>
+      _sourceErrorEntries ??= _buildErrorEntries().catchError((Object error) {
+        _sourceErrorEntries = null;
+        throw error;
+      });
+
+  static Future<List<Map<String, dynamic>>> _buildErrorEntries() async {
     final data = await sourceOnly();
     final trouble = data['troubleshooting_apk'] as Map? ?? const {};
     final troubleRows = trouble['records'] as List? ?? const [];
