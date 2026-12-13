@@ -46,12 +46,12 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   String _compactContext(String source) {
     final lines = source
-        .split(RegExp(r'\\r?\\n'))
+        .split(RegExp(r'\r?\n'))
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .take(8)
         .toList();
-    final compact = lines.join('\\n');
+    final compact = lines.join('\n');
     if (compact.length <= 900) return compact;
     return '${compact.substring(0, 900).trimRight()}…';
   }
@@ -82,17 +82,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
 
   List<TextSpan> _formattedSpans(String text, TextStyle base) {
     final spans = <TextSpan>[];
-    final lines = text.split('\\n');
+    final lines = text.split('\n');
     for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
       final line = lines[lineIndex];
       if (line.startsWith('### ')) {
         spans.add(TextSpan(
-          text: line.substring(4) + (lineIndex == lines.length - 1 ? '' : '\\n'),
+          text: line.substring(4) + (lineIndex == lines.length - 1 ? '' : '\n'),
           style: base.copyWith(fontWeight: FontWeight.w900, fontSize: base.fontSize! + 1),
         ));
         continue;
       }
-      final parts = RegExp(r'\\*\\*(.+?)\\*\\*').allMatches(line);
+      final parts = RegExp(r'\*\*(.+?)\*\*').allMatches(line);
       var cursor = 0;
       for (final part in parts) {
         if (part.start > cursor) spans.add(TextSpan(text: line.substring(cursor, part.start)));
@@ -103,7 +103,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         cursor = part.end;
       }
       if (cursor < line.length) spans.add(TextSpan(text: line.substring(cursor)));
-      if (lineIndex != lines.length - 1) spans.add(const TextSpan(text: '\\n'));
+      if (lineIndex != lines.length - 1) spans.add(const TextSpan(text: '\n'));
     }
     return spans;
   }
@@ -140,7 +140,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       // fully local: no network attempt, account, or paid ChatGPT plan needed.
       if (!_service.isConfigured) {
         final offlineReply = contextText.trim().isNotEmpty
-            ? '### پاسخ بر اساس اطلاعات مرتبط\\n$contextText\\n\\nتوجه: رکوردهای «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.'
+            ? '### پاسخ بر اساس اطلاعات مرتبط\n$contextText\n\nتوجه: رکوردهای «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.'
             : 'برای این سؤال در بانک آفلاین پاسخ مرتبطی پیدا نکردم. برند، مدل و نشانه خرابی یا کد خطا را دقیق‌تر بنویس.';
         if (!mounted) return;
         setState(() => _messages.add(_ChatMessage(text: offlineReply, isUser: false)));
@@ -171,7 +171,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       if (!mounted) return;
       // Keep the local repair database useful when the network is unavailable.
       final offlineReply = contextText.trim().isNotEmpty
-          ? '### پاسخ آفلاین بر اساس اطلاعات مرتبط\\n$contextText'
+          ? '### پاسخ آفلاین بر اساس اطلاعات مرتبط\n$contextText'
           : 'اتصال آنلاین برقرار نشد و پاسخ مرتبطی در بانک آفلاین پیدا نکردم. لطفاً برند، مدل و کد خطا یا علائم خرابی را بنویس.';
       setState(() => _messages.add(_ChatMessage(
         text: offlineReply,
