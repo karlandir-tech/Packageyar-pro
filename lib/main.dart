@@ -1,21 +1,23 @@
 // PackageYar PRO Flutter application
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show rootBundle, SystemNavigator;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
+import 'ai/ai_assistant_screen.dart';
 
 void main() => runApp(const PackageYarApp());
 
 bool _lightPalette = false;
-Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF243650);
-Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF17243A);
-Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF1D2D47);
-Color get champagne => _lightPalette ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A);
-Color get softText => _lightPalette ? const Color(0xFF647084) : const Color(0xFFAAB5CA);
-Color get line => _lightPalette ? const Color(0xFFDCE3ED) : const Color(0xFF344765);
+Color get ink => _lightPalette ? const Color(0xFFF2F5FA) : const Color(0xFF071735);
+Color get panel => _lightPalette ? const Color(0xFFFFFFFF) : const Color(0xFF10264A);
+Color get panel2 => _lightPalette ? const Color(0xFFF7F9FC) : const Color(0xFF15345F);
+Color get champagne => _lightPalette ? const Color(0xFF9A6B18) : const Color(0xFFE8B943);
+Color get softText => _lightPalette ? const Color(0xFF647084) : const Color(0xFFB8C6DA);
+Color get line => _lightPalette ? const Color(0xFFDCE3ED) : const Color(0xFF29466E);
 Color get green => _lightPalette ? const Color(0xFF16845D) : const Color(0xFF65C7A2);
 const Color errorAccent = Color(0xFFFF8A80);
 
@@ -88,7 +90,8 @@ class PackageYarData {
       if (brand.isEmpty || code.isEmpty) return;
       final key = '${_canonicalBrandKey(brand)}|${normalizeSearchText(model)}|${normalizeSearchText(code)}';
       final variant = <String, dynamic>{
-        'source': sourceName,
+        'source': 'karland.ir',
+        'origin_source': sourceName,
         'description': description,
         'source_page_refs': row['source_page_refs'] ?? (row['source_section_index'] == null ? const [] : ['section_${row['source_section_index']}']),
       };
@@ -98,7 +101,7 @@ class PackageYarData {
           'brand': brand, 'code': code, 'family': model,
           'compatible_models': model.isEmpty ? <String>[] : [model],
           'summary': description.isEmpty ? 'در فایل منبع برای این کد شرح متنی ثبت نشده است.' : description,
-          'description': description, 'source': sourceName,
+          'description': description, 'source': 'karland.ir',
           'source_variants': <Map<String, dynamic>>[variant],
           'status': 'needs_review',
           'technical_status': 'استخراج مستقیم از دو APK؛ تطبیق فنی مستقل انجام نشده است.',
@@ -107,9 +110,8 @@ class PackageYarData {
         return;
       }
       final variants = existing['source_variants'] as List<Map<String, dynamic>>;
-      if (!variants.any((v) => v['source'] == sourceName && v['description'] == description)) variants.add(variant);
-      final sources = (existing['source'] ?? '').toString().split(' + ');
-      if (!sources.contains(sourceName)) existing['source'] = [...sources, sourceName].join(' + ');
+      if (!variants.any((v) => v['origin_source'] == sourceName && v['description'] == description)) variants.add(variant);
+      existing['source'] = 'karland.ir';
       // Keep the most informative source text as the primary display, while
       // retaining every distinct source wording in source_variants.
       if (description.length > (existing['description'] ?? '').toString().length) {
@@ -137,17 +139,45 @@ class PackageYarData {
   }
 
   static Future<List<Map<String, dynamic>>> sourceModelsForBrand(String brand) async {
-    final rows = await errorEntries();
-    final matches = rows.where((e) => _canonicalBrandKey(e['brand']) == _canonicalBrandKey(brand)).toList();
-    final models = <String>{};
-    var unassignedCount = 0;
-    for (final row in matches) {
-      final model = (row['family'] ?? '').toString().trim();
-      if (model.isNotEmpty) { models.add(model); } else { unassignedCount++; }
+    final catalogue = await brandEntries();
+    final brandKey = _canonicalBrandKey(brand);
+    Map<String, dynamic>? selected;
+    for (final entry in catalogue) {
+      if (_canonicalBrandKey(entry['name']) == brandKey) {
+        selected = entry;
+        break;
+      }
     }
-    final result = models.map((model) => <String, dynamic>{'name': model, 'filter_key': model, 'record_count': matches.where((e) => e['family'] == model).length}).toList();
-    if (unassignedCount > 0) result.add({'name': 'مدل در منبع مشخص نشده • کدهای عمومی برند', 'filter_key': '__unassigned__', 'record_count': unassignedCount});
-    return result..sort((a,b) => (a['name'] as String).compareTo(b['name'] as String));
+    if (selected == null) return <Map<String, dynamic>>[];
+
+    final rows = await errorEntries();
+    final matchingRows = rows.where((row) => _canonicalBrandKey(row['brand']) == brandKey).toList();
+    final rawModels = (selected['models'] as List? ?? const [])
+        .map((value) => value.toString().trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList();
+    final result = <Map<String, dynamic>>[];
+    for (final model in rawModels) {
+      final modelKey = normalizeSearchText(model);
+      final count = matchingRows.where((row) =>
+          normalizeSearchText(row['family'] ?? row['model']) == modelKey).length;
+      result.add(<String, dynamic>{
+        'name': model,
+        'filter_key': model,
+        'record_count': count,
+      });
+    }
+    final unassignedCount = matchingRows.where((row) =>
+        normalizeSearchText(row['family'] ?? row['model']).isEmpty).length;
+    if (unassignedCount > 0) {
+      result.add(<String, dynamic>{
+        'name': 'کدهای عمومی برند • مدل نامشخص',
+        'filter_key': '__unassigned__',
+        'record_count': unassignedCount,
+      });
+    }
+    return result;
   }
 
   static Future<List<Map<String, dynamic>>> sourceErrorsForModel(String brand, String model) async {
@@ -186,7 +216,7 @@ class PackageYarData {
         final errorRows = (board['error_records'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => normalizeSearchText(e['brand']) == candidate).map((e) => <String, dynamic>{
           'brand': e['brand'], 'code': e['code'], 'family': e['model'],
           'compatible_models': (e['model'] ?? '').toString().isEmpty ? <String>[] : [e['model']],
-          'summary': e['description'], 'description': e['description'], 'source': e['source'],
+          'summary': e['description'], 'description': e['description'], 'source': 'karland.ir',
           'status': 'needs_review', 'technical_status': 'استخراج از APK برد پکیج؛ تأیید فنی مستقل نشده است.',
         }).toList();
         row['error_records'] = errorRows;
@@ -229,7 +259,7 @@ class PackageYarData {
         'diagnostic_steps': row['diagnostic_steps'] is List ? row['diagnostic_steps'] : <String>[],
         'repair_guidance': description,
         'safety': (row['safety'] ?? '').toString(),
-        'source': (row['source'] ?? 'منبع ثبت نشده').toString(),
+        'source': 'karland.ir',
         'status': (row['status'] ?? 'needs_review').toString(),
       };
     }).toList();
@@ -292,6 +322,178 @@ class PackageYarData {
     }
     return false;
   }
+}
+
+Future<String> _loadAiKnowledgeContext(String question) async {
+  final query = PackageYarData.normalizeSearchText(question);
+  if (query.isEmpty) return '';
+  const stopWords = {
+    'برای', 'از', 'به', 'با', 'در', 'را', 'و', 'که', 'این', 'آن', 'من',
+    'چی', 'چطور', 'چگونه', 'مشکل', 'دارم', 'میشه', 'لطفا', 'پکیج',
+    'دستگاه', 'می', 'کند', 'کرده', 'است', 'هست', 'یک', 'رو', 'چه',
+    'چرا', 'نمی', 'کار', 'کارکرد', 'سلام', 'مدل', 'مشکلش', 'بهش', 'میگم', 'بگم', 'مثلا', 'یه', 'بعد', 'حالا'
+  };
+  String canonical(Object? value) => PackageYarData.normalizeSearchText(value)
+      .replaceAll(RegExp(r'[^\u0600-\u06FFa-z0-9]+'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ').trim();
+  final queryKey = canonical(question);
+  final allTerms = queryKey.split(' ').where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
+
+  String? selectedBrand;
+  String? selectedModel;
+  try {
+    final brands = await PackageYarData.brandEntries();
+    for (final brand in brands) {
+      final brandName = (brand['name'] ?? '').toString();
+      final models = (brand['models'] as List? ?? const []).map((e) => e.toString()).toList();
+      for (final model in models) {
+        final key = canonical(model);
+        final modelMentioned = key.length >= 3 && (' ' + queryKey + ' ').contains(' ' + key + ' ');
+        final optimaAlias = key == 'optima' && queryKey.contains('اپتیما');
+        if (modelMentioned || optimaAlias) {
+          if (selectedModel == null || key.length > canonical(selectedModel).length) {
+            selectedModel = model;
+            selectedBrand = brandName;
+          }
+        }
+      }
+    }
+    if (selectedBrand == null) {
+      for (final brand in brands) {
+        final name = canonical(brand['name']);
+        if (name.isNotEmpty && (' ' + queryKey + ' ').contains(' ' + name + ' ')) {
+          selectedBrand = brand['name'].toString();
+          break;
+        }
+      }
+    }
+  } catch (_) {}
+
+  final prefixedCode = RegExp(r'\b[efa]\s*\d{1,3}\b', caseSensitive: false).firstMatch(query);
+  final numericCode = RegExp(r'(?:کد|خطا|ارور)\s*(\d{1,3})').firstMatch(query);
+  final errorCode = (prefixedCode?.group(0) ?? numericCode?.group(1))?.replaceAll(' ', '').toUpperCase();
+  if (selectedBrand == null && selectedModel == null && (errorCode != null || allTerms.isNotEmpty)) {
+    return 'برای اینکه پاسخ اشتباه از برند یا مدل دیگری نمایش داده نشود، لطفاً نام برند و مدل دقیق پکیج را هم بنویس. کد خطا یا علائم خرابی را نیز ذکر کن.';
+  }
+  final modelTerms = canonical(selectedModel).split(' ').where((e) => e.isNotEmpty).toSet();
+  if (canonical(selectedModel) == 'optima') modelTerms.add('اپتیما');
+  final brandTerms = canonical(selectedBrand).split(' ').where((e) => e.isNotEmpty).toSet();
+  final symptomTerms = allTerms.where((term) => !modelTerms.contains(term) && !brandTerms.contains(term))
+      .where((term) => !RegExp(r'^\d+$').hasMatch(term) && !RegExp(r'^[a-z]?\d+$').hasMatch(term)).toSet();
+
+  final out = StringBuffer();
+  if (selectedBrand != null || selectedModel != null || errorCode != null) {
+    out.writeln('زمینه تشخیص:');
+    if (selectedBrand != null) out.writeln('برند: ' + selectedBrand);
+    if (selectedModel != null) out.writeln('مدل: ' + selectedModel);
+    if (errorCode != null) out.writeln('کد اعلام‌شده: ' + errorCode);
+    out.writeln();
+  }
+  if (selectedModel != null && errorCode == null && symptomTerms.isEmpty) {
+    return out.toString() + 'برای مدل ' + selectedModel + ' شناسایی انجام شد؛ اما هنوز علامت خرابی یا کد خطا مشخص نیست. لطفاً کد نمایشگر، وضعیت چراغ‌ها یا شرح دقیق علائم را بنویس.';
+  }
+  if (selectedBrand != null && selectedModel == null && errorCode == null && symptomTerms.isEmpty) {
+    return out.toString() + 'برند دستگاه مشخص شد، اما مدل و نشانه خرابی مشخص نیست. لطفاً مدل روی پلاک یا کد خطا را بنویس.';
+  }
+
+  int overlapScore(Map<String, dynamic> row, List<String> fields) {
+    final haystack = fields.map((field) {
+      final value = row[field];
+      if (value is Iterable) return value.map(canonical).join(' ');
+      return canonical(value);
+    }).join(' ');
+    return symptomTerms.where((term) => haystack.contains(term)).length;
+  }
+  bool sameBrand(Map<String, dynamic> row) =>
+      selectedBrand == null || canonical(row['brand']) == canonical(selectedBrand);
+  bool sameModel(Map<String, dynamic> row) {
+    if (selectedModel == null) return true;
+    final rowModel = canonical(row['family'] ?? row['model']);
+    final requested = canonical(selectedModel);
+    return rowModel.isNotEmpty && (rowModel == requested || rowModel.contains(requested) || requested.contains(rowModel));
+  }
+
+  final matchedErrors = <({Map<String, dynamic> row, int score})>[];
+  try {
+    final errors = await PackageYarData.errorEntries();
+    for (final row in errors) {
+      if (!sameBrand(row) || !sameModel(row)) continue;
+      final rowCode = canonical(row['code']).replaceAll(' ', '').toUpperCase();
+      if (errorCode != null) {
+        if (rowCode == errorCode) matchedErrors.add((row: row, score: 100));
+        continue;
+      }
+      if (symptomTerms.isEmpty) continue;
+      final score = overlapScore(row, ['summary', 'description', 'solution', 'possible_causes', 'safe_checks']);
+      if (score > 0) matchedErrors.add((row: row, score: score));
+    }
+    matchedErrors.sort((a, b) => b.score.compareTo(a.score));
+  } catch (_) {}
+
+  var usedRecords = 0;
+  for (final match in matchedErrors.take(2)) {
+    final row = match.row;
+    out.writeln('### رکورد خطای مرتبط');
+    out.writeln('**' + row['brand'].toString() + ' — ' + (row['family'] ?? 'مدل نامشخص').toString() + ' — ' + row['code'].toString() + '**');
+    final description = (row['summary'] ?? row['description'] ?? '').toString().trim();
+    if (description.isNotEmpty) out.writeln(description);
+    final solution = (row['solution'] ?? '').toString().trim();
+    if (solution.isNotEmpty) out.writeln('اقدام ثبت‌شده: ' + solution);
+    out.writeln('وضعیت منبع: ' + (row['status'] ?? 'نیازمند بررسی فنی').toString());
+    out.writeln();
+    usedRecords++;
+  }
+
+  final matchedGuides = <({Map<String, dynamic> row, int score})>[];
+  try {
+    final guides = await PackageYarData.guideEntries();
+    for (final row in guides) {
+      if (selectedBrand != null && canonical(row['brand']) != canonical(selectedBrand)) continue;
+      final models = (row['models'] as List? ?? const []).map(canonical).toList();
+      if (selectedModel != null &&
+          !models.any((m) => m == canonical(selectedModel) || m.contains(canonical(selectedModel)) || canonical(selectedModel).contains(m))) continue;
+      if (errorCode != null && !canonical(row).contains(canonical(errorCode))) continue;
+      final score = overlapScore(row, ['title', 'category', 'summary', 'symptoms', 'models', 'diagnostic_steps', 'repair_guidance']);
+      if (score > 0 || (errorCode != null && canonical(row).contains(canonical(errorCode)))) {
+        matchedGuides.add((row: row, score: score + (selectedModel != null ? 2 : 0)));
+      }
+    }
+    matchedGuides.sort((a, b) => b.score.compareTo(a.score));
+  } catch (_) {}
+
+  for (final match in matchedGuides.take(2)) {
+    final row = match.row;
+    out.writeln('### راهنمای تعمیر مرتبط');
+    out.writeln('**' + row['title'].toString() + '**');
+    final summary = (row['summary'] ?? '').toString().trim();
+    if (summary.isNotEmpty) out.writeln(summary);
+    final steps = (row['diagnostic_steps'] as List? ?? const []).map((e) => e.toString()).where((e) => e.trim().isNotEmpty).take(4).toList();
+    if (steps.isNotEmpty) {
+      out.writeln('مراحل بررسی:');
+      for (var i = 0; i < steps.length; i++) {
+        out.writeln((i + 1).toString() + '. ' + steps[i]);
+      }
+    }
+    final repair = (row['repair_guidance'] ?? '').toString().trim();
+    if (repair.isNotEmpty) out.writeln('راهنمای تعمیر: ' + repair);
+    final safety = (row['safety'] ?? '').toString().trim();
+    if (safety.isNotEmpty) out.writeln('ایمنی: ' + safety);
+    out.writeln('وضعیت منبع: ' + (row['status'] ?? 'نیازمند بررسی').toString());
+    out.writeln();
+    usedRecords++;
+  }
+
+  if (usedRecords == 0) {
+    if (selectedModel != null) {
+      return out.toString() + 'در بانک فعلی، مطلبی که هم‌زمان با مدل ' + selectedModel + ' و علائم گفته‌شده تطبیق داشته باشد پیدا نشد. برای جلوگیری از نمایش راهنمای مدل دیگر، نتیجه نامرتبط نشان داده نمی‌شود. لطفاً کد خطا یا نشانه دقیق‌تری بفرست.';
+    }
+    if (selectedBrand != null) {
+      return out.toString() + 'برای این شرح، رکوردی با تطبیق کافی در بانک ' + selectedBrand + ' پیدا نشد. مدل دقیق و کد/علامت خرابی را مشخص کن.';
+    }
+    return '';
+  }
+  out.writeln('نکته: رکوردهای دارای وضعیت «نیازمند بررسی» تأییدیه رسمی سازنده نیستند.');
+  return out.toString().trim();
 }
 
 class PackageYarApp extends StatefulWidget {
@@ -364,27 +566,27 @@ class _PackageYarAppState extends State<PackageYarApp> with WidgetsBindingObserv
   ThemeData _buildTheme(Brightness brightness) {
     final light = brightness == Brightness.light;
     final scheme = ColorScheme.fromSeed(
-      seedColor: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+      seedColor: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943),
       brightness: brightness,
-      surface: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+      surface: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
     );
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      scaffoldBackgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF101B35),
+      scaffoldBackgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF071735),
       colorScheme: scheme.copyWith(
-        primary: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
-        secondary: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A),
+        primary: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943),
+        secondary: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF101B35),
+        backgroundColor: light ? const Color(0xFFF2F5FA) : const Color(0xFF071735),
         foregroundColor: light ? const Color(0xFF17253E) : Colors.white,
         centerTitle: false,
         elevation: 0,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
-        indicatorColor: (light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A)).withValues(alpha: .16),
+        backgroundColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
+        indicatorColor: (light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943)).withValues(alpha: .16),
         labelTextStyle: WidgetStatePropertyAll(TextStyle(
           color: light ? const Color(0xFF334155) : const Color(0xFFAAB5CA),
           fontSize: 11,
@@ -392,24 +594,24 @@ class _PackageYarAppState extends State<PackageYarApp> with WidgetsBindingObserv
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
+        fillColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
         hintStyle: TextStyle(color: light ? const Color(0xFF647084) : const Color(0xFFAAB5CA), fontSize: 13),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765)),
+          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF29466E)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765)),
+          borderSide: BorderSide(color: light ? const Color(0xFFDCE3ED) : const Color(0xFF29466E)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: light ? const Color(0xFF9A6B18) : const Color(0xFFE3C77A), width: 1.3),
+          borderSide: BorderSide(color: light ? const Color(0xFF9A6B18) : const Color(0xFFE8B943), width: 1.3),
         ),
       ),
-      cardColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF0E172B),
-      dividerColor: light ? const Color(0xFFDCE3ED) : const Color(0xFF344765),
+      cardColor: light ? const Color(0xFFFFFFFF) : const Color(0xFF10264A),
+      dividerColor: light ? const Color(0xFFDCE3ED) : const Color(0xFF29466E),
     );
   }
 
@@ -441,9 +643,10 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int index = 0;
   final List<bool> _visitedTabs = [true, false, false, false];
+  DateTime _lastBackPress = DateTime.fromMillisecondsSinceEpoch(0);
 
   List<Widget> get pages => [
-    HomeScreen(onOpen: openFeature, onSearch: () => _selectTab(1)),
+    HomeScreen(onOpen: openFeature, onSearch: _openHomeSearch),
     const ErrorSearchScreen(),
     const HistoryScreen(),
     ProfileScreen(themeMode: widget.themeMode, onThemeChanged: widget.onThemeChanged),
@@ -457,28 +660,79 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  void _openHomeSearch(String query) {
+    Navigator.of(context).push(_softPageRoute(
+      builder: (_) => ErrorSearchScreen(initialQuery: query),
+    ));
+  }
+
   void openFeature(Feature feature) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => feature.tag == 'دستیار صوتی'
-          ? const VoiceAssistantScreen()
-          : FeatureScreen(feature: feature),
+    Navigator.of(context).push(_softPageRoute(
+      builder: (_) => (feature.tag == 'عیب‌یابی' || feature.tag == 'بانک دستگاه‌ها')
+          ? _ModuleSectionScreen(
+              feature: feature,
+              entry: const _ModuleEntry(
+                'بانک برندها',
+                'ابتدا برند دستگاه را انتخاب کنید؛ سپس مستقیم وارد مدل‌ها و کدهای خطا شوید.',
+                Icons.grid_view_rounded,
+              ),
+            )
+          : feature.tag == 'دستیار صوتی'
+              ? const VoiceAssistantScreen()
+              : feature.tag == 'هوش مصنوعی'
+                  ? AiAssistantScreen(knowledgeLoader: _loadAiKnowledgeContext)
+                  : FeatureScreen(feature: feature),
     ));
   }
 
   @override
   Widget build(BuildContext context) {
     final tabPages = pages;
-    return Directionality(
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        final now = DateTime.now();
+        if (now.difference(_lastBackPress) < const Duration(seconds: 2)) {
+          SystemNavigator.pop();
+          return;
+        }
+        _lastBackPress = now;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+            content: Text('برای خروج، یک بار دیگر دکمه برگشت را بزنید.'),
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+          ));
+      },
+      child: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         // Build tabs on first visit instead of eagerly loading every database
         // while the home screen is opening. Visited tabs remain mounted so
         // their local search/history state is preserved.
-        body: IndexedStack(
-          index: index,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
             for (var i = 0; i < tabPages.length; i++)
-              _visitedTabs[i] ? tabPages[i] : const SizedBox.shrink(),
+              if (_visitedTabs[i])
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: index != i,
+                    child: AnimatedOpacity(
+                      opacity: index == i ? 1 : 0,
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedSlide(
+                        offset: index == i ? Offset.zero : const Offset(0, .018),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        child: TickerMode(enabled: index == i, child: tabPages[i]),
+                      ),
+                    ),
+                  ),
+                ),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -494,6 +748,7 @@ class _MainShellState extends State<MainShell> {
             NavigationDestination(icon: Icon(Icons.person_outline_rounded), selectedIcon: Icon(Icons.person_rounded), label: 'پروفایل'),
           ],
         ),
+      ),
       ),
     );
   }
@@ -517,13 +772,35 @@ const List<Feature> features = [
   Feature('ثبت گزارش تعمیر', 'ثبت جزئیات و نتیجه هر سرویس', Icons.note_add_outlined, 'گزارش کار'),
   Feature('تست و اندازه‌گیری', 'راهنمای ابزار و روش‌های سنجش', Icons.tune_rounded, 'اندازه‌گیری'),
   Feature('دستیار صوتی', 'جستجو و راهنمای صوتی فارسی و انگلیسی', Icons.record_voice_over_rounded, 'دستیار صوتی'),
+  Feature('دستیار هوشمند پکیج‌یار', 'گفت‌وگوی تخصصی با تکیه بر بانک فنی کارلند', Icons.auto_awesome_rounded, 'هوش مصنوعی'),
   Feature('منابع فنی', 'مراجع و مستندات قابل استناد', Icons.library_books_outlined, 'مستندات'),
   Feature('پنل مدیریت', 'مدیریت و انتشار محتوای بانک', Icons.admin_panel_settings_outlined, 'مدیریت محتوا'),
 ];
 
+
+Route<T> _softPageRoute<T>({required WidgetBuilder builder}) {
+  return PageRouteBuilder<T>(
+    pageBuilder: (context, animation, secondaryAnimation) => builder(context),
+    transitionDuration: const Duration(milliseconds: 420),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+      final slide = Tween<Offset>(begin: const Offset(0, .035), end: Offset.zero).animate(curved);
+      final scale = Tween<double>(begin: .985, end: 1).animate(curved);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: slide,
+          child: ScaleTransition(scale: scale, child: child),
+        ),
+      );
+    },
+  );
+}
+
 class HomeScreen extends StatelessWidget {
   final ValueChanged<Feature> onOpen;
-  final VoidCallback onSearch;
+  final ValueChanged<String> onSearch;
   const HomeScreen({super.key, required this.onOpen, required this.onSearch});
 
   @override
@@ -532,12 +809,12 @@ class HomeScreen extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _HomeHeader()),
-          SliverToBoxAdapter(child: _HeroCard(onTap: () => onOpen(const Feature(
-            'عیب‌یابی هوشمند', 'تشخیص مرحله‌ای ایراد دستگاه', Icons.psychology_alt_rounded, 'عیب‌یابی',
-          )))),
+          SliverToBoxAdapter(child: _BrandOrbitCard(onSelect: (brand) => Navigator.of(context).push(
+            _softPageRoute(builder: (_) => _BrandModelsScreen(brand: brand)),
+          ))),
           SliverToBoxAdapter(child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-            child: _SearchLauncher(onTap: onSearch),
+            padding: const EdgeInsets.fromLTRB(18, 17, 18, 0),
+            child: _SmartHomeSearch(onSearch: onSearch),
           )),
           SliverToBoxAdapter(child: _SectionHeading(title: 'دسترسی سریع', action: 'همه بخش‌ها')),
           SliverPadding(
@@ -591,76 +868,260 @@ class _HomeHeader extends StatelessWidget {
   );
 }
 
-class _HeroCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _HeroCard({required this.onTap});
+class _BrandOrbitCard extends StatefulWidget {
+  final ValueChanged<String> onSelect;
+  const _BrandOrbitCard({required this.onSelect});
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.symmetric(horizontal: 18),
-    padding: const EdgeInsets.all(19),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF17253E), Color(0xFF0E172B), Color(0xFF0E172B)],
-      ),
-      borderRadius: BorderRadius.circular(23),
-      border: Border.all(color: champagne.withValues(alpha: .38)),
-      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18), blurRadius: 18, offset: const Offset(0, 8))],
-    ),
-    child: Row(children: [
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-          decoration: BoxDecoration(color: champagne.withValues(alpha: .13), borderRadius: BorderRadius.circular(8)),
-          child: Text('SMART DIAGNOSIS', style: TextStyle(color: champagne, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .7)),
-        ),
-        const SizedBox(height: 12),
-        Text('عیب‌یابی هوشمند', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 5),
-        Text('از نشانه خرابی تا مسیر بررسی و تعمیر', style: TextStyle(color: Color(0xFFC0CADD), fontSize: 11, height: 1.6)),
-        const SizedBox(height: 15),
-        FilledButton(
-          onPressed: onTap,
-          style: FilledButton.styleFrom(
-            backgroundColor: champagne, foregroundColor: ink,
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-          ),
-          child: Text('شروع عیب‌یابی', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-        ),
-      ])),
-      const SizedBox(width: 8),
-      Container(
-        width: 83, height: 100,
-        decoration: BoxDecoration(
-          color: champagne.withValues(alpha: .09),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: champagne.withValues(alpha: .18)),
-        ),
-        child: Icon(Icons.settings_suggest_rounded, size: 54, color: champagne),
-      ),
-    ]),
-  );
+  State<_BrandOrbitCard> createState() => _BrandOrbitCardState();
 }
 
-class _SearchLauncher extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SearchLauncher({required this.onTap});
+class _BrandOrbitCardState extends State<_BrandOrbitCard> {
+  List<({String name, String? logo})> _brands = [
+    (name: 'بوتان', logo: null),
+    (name: 'ایران رادیاتور', logo: 'iran_radiator'),
+    (name: 'لورچ', logo: 'lorch'),
+    (name: 'ایساتیس', logo: 'eysatis'),
+  ];
+  late final Timer _brandTimer;
+  int _index = 0;
+  bool _isPaused = false;
+  double _dragOffset = 0;
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(16),
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16), border: Border.all(color: line)),
-      child: Row(children: [
-        Icon(Icons.search_rounded, color: champagne),
-        SizedBox(width: 11),
-        Expanded(child: Text('جستجوی برند، مدل یا کد خطا...', style: TextStyle(color: softText, fontSize: 12))),
-        Icon(Icons.arrow_back_ios_new_rounded, color: softText, size: 14),
+  void initState() {
+    super.initState();
+    _loadAllBrands();
+    _brandTimer = Timer.periodic(const Duration(milliseconds: 3200), (_) {
+      if (!mounted || _isPaused || _brands.length < 2) return;
+      setState(() => _index = (_index + 1) % _brands.length);
+    });
+  }
+
+  Future<void> _loadAllBrands() async {
+    try {
+      final data = await PackageYarData.brands();
+      final rows = (data['brands'] as List? ?? const [])
+          .whereType<Map>()
+          .map((row) => (
+            name: (row['name'] ?? '').toString().trim(),
+            logo: (row['logo_key'] ?? '').toString().trim().isEmpty ? null : row['logo_key'].toString().trim(),
+          ))
+          .where((brand) => brand.name.isNotEmpty)
+          .toList();
+      if (!mounted || rows.isEmpty) return;
+      setState(() {
+        _brands = rows;
+        _index = 0;
+      });
+    } catch (_) {
+      // Keep the four core brands visible if the local brand index cannot load.
+    }
+  }
+  @override
+  void dispose() { _brandTimer.cancel(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = _brands[_index];
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPaused = true),
+      onTapCancel: () => setState(() => _isPaused = false),
+      onTapUp: (_) => setState(() => _isPaused = false),
+      onTap: () => widget.onSelect(brand.name),
+      onHorizontalDragStart: (_) => setState(() { _isPaused = true; _dragOffset = 0; }),
+      onHorizontalDragUpdate: (details) => setState(() {
+        _dragOffset = (_dragOffset + details.delta.dx / MediaQuery.sizeOf(context).width).clamp(-0.42, 0.42);
+      }),
+      onHorizontalDragEnd: (details) {
+        final moved = _dragOffset;
+        setState(() {
+          final velocity = details.primaryVelocity ?? 0;
+          if (moved.abs() > .10 || velocity.abs() > 250) {
+            final direction = moved.abs() > .10 ? moved.sign : -velocity.sign;
+            _index = (_index + (direction < 0 ? 1 : -1) + _brands.length) % _brands.length;
+          }
+          _dragOffset = 0;
+          _isPaused = false;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        transformAlignment: Alignment.center,
+        transform: Matrix4.identity()..setEntry(3, 2, .0018)..rotateY(_dragOffset * .72),
+        height: 188,
+        margin: const EdgeInsets.symmetric(horizontal: 18),
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+            colors: [Color(0xFF173B70), Color(0xFF10264A), Color(0xFF071735)]),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: const Color(0xFFE8B943).withValues(alpha: .58)),
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF3769B4).withValues(alpha: .24), blurRadius: 28, spreadRadius: 1, offset: const Offset(0, 9)),
+            BoxShadow(color: const Color(0xFFE8B943).withValues(alpha: .08), blurRadius: 18, spreadRadius: -4),
+          ],
+        ),
+        child: Stack(children: [
+          Positioned(left: -22, top: -34, child: Container(width: 145, height: 145, decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF8B6DFF).withValues(alpha: .12)))),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              const Icon(Icons.auto_awesome_rounded, color: Color(0xFFB9C8FF), size: 17),
+              const SizedBox(width: 7),
+              const Text('دنیای برندهای پکیج', style: TextStyle(color: Color(0xFFEAF0FF), fontSize: 12, fontWeight: FontWeight.w800)),
+              const Spacer(),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: Colors.white.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)), child: const Text('انتخاب برند', style: TextStyle(color: Color(0xFFD4DEFF), fontSize: 9))),
+            ]),
+            const Spacer(),
+            Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                AnimatedSwitcher(
+                duration: const Duration(milliseconds: 900),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final rotation = Tween<double>(begin: 1.15, end: 0).animate(
+                    CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+                  );
+                  return AnimatedBuilder(
+                    animation: rotation,
+                    child: FadeTransition(opacity: animation, child: child),
+                    builder: (context, animatedChild) => Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..setEntry(3, 2, .0014)..rotateY(rotation.value),
+                      child: animatedChild,
+                    ),
+                  );
+                },
+                  child: Text(brand.name, key: ValueKey(brand.name), style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900))),
+                const SizedBox(height: 6),
+                const Text('برندها را تماشا کنید و برای ورود لمس کنید', style: TextStyle(color: Color(0xFFB9C7E8), fontSize: 10)),
+                const SizedBox(height: 12),
+                Row(children: List.generate(5, (i) => AnimatedContainer(duration: const Duration(milliseconds: 250), margin: const EdgeInsets.only(left: 4), width: i == _index % 5 ? 19 : 5, height: 5, decoration: BoxDecoration(color: i == _index % 5 ? const Color(0xFF9EB5FF) : Colors.white.withValues(alpha: .28), borderRadius: BorderRadius.circular(8))))),
+              ])),
+              const SizedBox(width: 10),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 950),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final angle = Tween<double>(begin: 1.35, end: 0).animate(
+                    CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+                  );
+                  return AnimatedBuilder(
+                    animation: angle,
+                    child: FadeTransition(opacity: animation, child: child),
+                    builder: (context, animatedChild) => Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()..setEntry(3, 2, .0018)..rotateY(angle.value),
+                      child: animatedChild,
+                    ),
+                  );
+                },
+                child: Container(
+                key: ValueKey('brand-logo-${brand.name}'),
+                width: 108, height: 108,
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .96),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: const Color(0xFFE8B943), width: 1.6),
+                  boxShadow: [BoxShadow(color: const Color(0xFFE8B943).withValues(alpha: .18), blurRadius: 22, spreadRadius: 2)],
+                ),
+                child: brand.logo == null
+                  ? Center(child: Text(brand.name, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF25345A), fontSize: 17, fontWeight: FontWeight.w900)))
+                  : Image.asset('assets/brands/${brand.logo}.png', fit: BoxFit.contain, errorBuilder: (_, __, ___) => Center(child: Text(brand.name, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF25345A), fontWeight: FontWeight.w900)))),
+              ),
+              ),
+            ]),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _SmartHomeSearch extends StatefulWidget {
+  final ValueChanged<String> onSearch;
+  const _SmartHomeSearch({required this.onSearch});
+  @override
+  State<_SmartHomeSearch> createState() => _SmartHomeSearchState();
+}
+
+class _SmartHomeSearchState extends State<_SmartHomeSearch> {
+  final _controller = TextEditingController();
+  final _speech = stt.SpeechToText();
+  bool _listening = false;
+  static const _suggestions = ['بوتان Perla Pro', 'ایران رادیاتور L24FF', 'لورچ آدنا', 'ایساتیس Newstar', 'کد خطای E01', 'کد خطای F24'];
+
+  Future<void> _listen() async {
+    try {
+      if (_listening) { await _speech.stop(); if (mounted) setState(() => _listening = false); return; }
+      final ready = await _speech.initialize(
+        onStatus: (status) { if (mounted) setState(() => _listening = status == 'listening'); },
+        onError: (error) { if (mounted) { setState(() => _listening = false); _message(context, 'جستجوی صوتی', 'تشخیص گفتار در دسترس نیست: ${error.errorMsg}'); } },
+      );
+      if (!ready) { if (mounted) _message(context, 'جستجوی صوتی', 'مجوز میکروفون یا سرویس گفتار فارسی گوشی در دسترس نیست.'); return; }
+      await _speech.listen(localeId: 'fa-IR', listenFor: const Duration(seconds: 25), pauseFor: const Duration(seconds: 4), onResult: (result) {
+        if (!mounted) return;
+        setState(() { _controller.text = result.recognizedWords; _controller.selection = TextSelection.collapsed(offset: _controller.text.length); });
+      });
+    } catch (error) { if (mounted) { setState(() => _listening = false); _message(context, 'جستجوی صوتی', 'خطا در میکروفون: $error'); } }
+  }
+  @override
+  void dispose() { _controller.dispose(); _speech.stop(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _controller.text.trim().toLowerCase();
+    final matches = q.isEmpty ? const <String>[] : _suggestions.where((x) => x.toLowerCase().contains(q) || q.split(' ').any((part) => part.length > 1 && x.toLowerCase().contains(part))).take(3).toList();
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFF15345F), Color(0xFF10264A), Color(0xFF071735)]),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE8B943).withValues(alpha: .48)),
+        boxShadow: [BoxShadow(color: const Color(0xFF3769B4).withValues(alpha: .18), blurRadius: 22, offset: const Offset(0, 7))],
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('عیب‌یابی هوشمند', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4),
+        const Text('برند، مدل دستگاه یا کد خطا را جستجو کنید', style: TextStyle(color: Color(0xFFB9C7E8), fontSize: 10)),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _controller,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: widget.onSearch,
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(color: Color(0xFF17213B), fontSize: 13, fontWeight: FontWeight.w600),
+          decoration: InputDecoration(
+            hintText: 'جستجوی برند، مدل یا کد خطا...',
+            filled: true, fillColor: const Color(0xFFF6F8FF),
+            prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF566DB4)),
+            suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(onPressed: _listen, tooltip: 'جستجوی صوتی', icon: Icon(_listening ? Icons.mic_rounded : Icons.mic_none_rounded, color: _listening ? const Color(0xFFE05A73) : const Color(0xFF566DB4))),
+              IconButton(onPressed: () => widget.onSearch(_controller.text.trim()), tooltip: 'جستجو', icon: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF566DB4))),
+            ]),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFF91A8FF), width: 1.4)),
+          ),
+        ),
+        if (matches.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          for (final item in matches) InkWell(
+            onTap: () { _controller.text = item; widget.onSearch(item); },
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7), child: Row(children: [
+              const Icon(Icons.bolt_rounded, size: 15, color: Color(0xFFB9C8FF)),
+              const SizedBox(width: 7),
+              Expanded(child: Text(item, style: const TextStyle(color: Color(0xFFE4EAFF), fontSize: 11))),
+              const Icon(Icons.north_west_rounded, size: 13, color: Color(0xFF9EAFD8)),
+            ])),
+          ),
+        ],
       ]),
-    ),
-  );
+    );
+  }
 }
 
 class _SectionHeading extends StatelessWidget {
@@ -677,17 +1138,28 @@ class _SectionHeading extends StatelessWidget {
   );
 }
 
-class _FeatureCard extends StatelessWidget {
+class _FeatureCard extends StatefulWidget {
   final Feature feature;
   final VoidCallback onTap;
   const _FeatureCard({required this.feature, required this.onTap});
   @override
-  Widget build(BuildContext context) => Material(
+  State<_FeatureCard> createState() => _FeatureCardState();
+}
+
+class _FeatureCardState extends State<_FeatureCard> {
+  bool _pressed = false;
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: _pressed ? .975 : 1,
+    duration: const Duration(milliseconds: 130),
+    curve: Curves.easeOut,
+    child: Material(
     // Keep the cards navy in both themes; lift the light-theme shade slightly.
-    color: _lightPalette ? const Color(0xFF1A2944) : const Color(0xFF101A30),
+    color: _lightPalette ? const Color(0xFF1A2944) : const Color(0xFF10264A),
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
-      onTap: onTap,
+      onTap: widget.onTap,
+      onHighlightChanged: (value) => setState(() => _pressed = value),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(13),
@@ -717,17 +1189,18 @@ class _FeatureCard extends StatelessWidget {
                 color: champagne.withValues(alpha: _lightPalette ? .15 : .10),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(feature.icon, color: champagne, size: 22),
+              child: Icon(widget.feature.icon, color: champagne, size: 22),
             ),
             const Spacer(),
             Icon(Icons.arrow_outward_rounded, color: const Color(0xFFD8E2F2), size: 15),
           ]),
           const Spacer(),
-          Text(feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 12, fontWeight: FontWeight.w800)),
+          Text(widget.feature.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(feature.tag, style: const TextStyle(color: Color(0xFFD3DEEF), fontSize: 10, fontWeight: FontWeight.w500)),
+          Text(widget.feature.tag, style: const TextStyle(color: Color(0xFFD3DEEF), fontSize: 10, fontWeight: FontWeight.w500)),
         ]),
       ),
+    ),
     ),
   );
 }
@@ -753,28 +1226,70 @@ class _DatabaseStatusCard extends StatelessWidget {
 
 
 class ErrorSearchScreen extends StatefulWidget {
-  const ErrorSearchScreen({super.key});
+  final String? initialQuery;
+  const ErrorSearchScreen({super.key, this.initialQuery});
   @override
   State<ErrorSearchScreen> createState() => _ErrorSearchScreenState();
 }
 
 class _ErrorSearchScreenState extends State<ErrorSearchScreen> {
   final controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    controller.text = widget.initialQuery ?? '';
+  }
   final stt.SpeechToText _voiceSearch = stt.SpeechToText();
   bool _voiceSearchListening = false;
 
   Future<void> _startVoiceSearch() async {
-    final available = await _voiceSearch.initialize(
-      onStatus: (status) { if (mounted) setState(() => _voiceSearchListening = status == 'listening'); },
-      onError: (_) { if (mounted) setState(() => _voiceSearchListening = false); },
-    );
-    if (!available) { if (mounted) _message(context, 'جستجوی صوتی', 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.'); return; }
-    if (_voiceSearchListening) { await _voiceSearch.stop(); return; }
-    setState(() => _voiceSearchListening = true);
-    await _voiceSearch.listen(localeId: 'fa-IR', listenFor: const Duration(seconds: 30), onResult: (result) {
-      if (!mounted) return;
-      setState(() { controller.text = result.recognizedWords; controller.selection = TextSelection.collapsed(offset: controller.text.length); });
-    });
+    try {
+      if (_voiceSearchListening) {
+        await _voiceSearch.stop();
+        if (mounted) setState(() => _voiceSearchListening = false);
+        return;
+      }
+      final available = await _voiceSearch.initialize(
+        onStatus: (status) {
+          if (mounted) setState(() => _voiceSearchListening = status == 'listening');
+        },
+        onError: (error) {
+          if (mounted) {
+            setState(() => _voiceSearchListening = false);
+            _message(context, 'جستجوی صوتی', 'تشخیص گفتار ناموفق بود: ${error.errorMsg}');
+          }
+        },
+      );
+      if (!available) {
+        if (mounted) _message(context, 'جستجوی صوتی', 'سرویس تشخیص گفتار یا مجوز میکروفون در دسترس نیست. تنظیمات میکروفون و سرویس گفتار گوشی را بررسی کنید.');
+        return;
+      }
+      if (mounted) setState(() => _voiceSearchListening = true);
+      await _voiceSearch.listen(
+        localeId: 'fa-IR',
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 4),
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() {
+            controller.value = TextEditingValue(
+              text: result.recognizedWords,
+              selection: TextSelection.collapsed(offset: result.recognizedWords.length),
+            );
+          });
+        },
+      );
+      if (mounted && !_voiceSearch.isListening) {
+        setState(() => _voiceSearchListening = false);
+        _message(context, 'جستجوی صوتی', 'ضبط شروع نشد؛ مجوز میکروفون و سرویس تشخیص گفتار را بررسی کنید.');
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _voiceSearchListening = false);
+        _message(context, 'جستجوی صوتی', 'خطا در شروع میکروفون: $error');
+      }
+    }
   }
 
   @override
@@ -899,28 +1414,76 @@ class _ErrorRecordCard extends StatelessWidget {
     final status = (item['status'] ?? '').toString();
     final verified = status.startsWith('verified');
     final community = status == 'community_reference';
+    final repairDetails = [
+      item['repair_guidance'],
+      item['repair_explanation'],
+      item['repair_steps'],
+      item['solution'],
+    ]
+        .where((value) => value != null && value.toString().trim().isNotEmpty)
+        .map((value) => value is List
+            ? value.map((step) => step.toString().trim()).where((step) => step.isNotEmpty).join('\\n')
+            : value.toString().trim())
+        .where((value) => value.isNotEmpty)
+        .join('\\n\\n');
     final statusLabel = status == 'verified_from_official_manual' ? 'دفترچه سازنده' : status == 'verified' ? 'منبع رسمی' : community ? 'منابع تعمیرکاری' : status == 'needs_review' ? 'نیازمند بررسی' : 'وضعیت نامشخص';
     return Container(
       margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [Expanded(child: Text('${item['brand'] ?? ''}  •  ${item['code'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14))),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: verified ? green.withValues(alpha: .13) : errorAccent.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel, style: TextStyle(color: verified ? green : errorAccent, fontSize: 9)))
+          Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4), decoration: BoxDecoration(color: verified ? green.withValues(alpha: .13) : softText.withValues(alpha: .10), borderRadius: BorderRadius.circular(20)), child: Text(statusLabel, style: TextStyle(color: verified ? green : softText, fontSize: 9)))
         ]),
         if ((item['family'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(item['family'].toString(), style: TextStyle(color: softText, fontSize: 10))),
         if ((item['led_green'] ?? item['led_red'] ?? item['lock_state']) != null) Padding(padding: const EdgeInsets.only(top: 7), child: Text('چراغ سبز: ${item['led_green'] ?? '—'}  |  چراغ قرمز: ${item['led_red'] ?? '—'}  |  وضعیت: ${item['lock_state'] ?? '—'}', style: TextStyle(color: softText, fontSize: 10, height: 1.6))),
-        const SizedBox(height: 9), Text((item['summary'] ?? '').toString(), style: const TextStyle(color: errorAccent, fontSize: 12, height: 1.8, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 9), Text((item['summary'] ?? '').toString(), maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(color: softText, fontSize: 11, height: 1.7, fontWeight: FontWeight.w500)),
         _ComponentReferenceGallery(item: item),
         if (models.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('مدل‌های مرجع: $models', style: TextStyle(color: softText, fontSize: 10))),
-        if (causes.isNotEmpty) ...[const SizedBox(height: 10), const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in causes) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: const TextStyle(color: errorAccent, fontSize: 11, height: 1.6)))],
-        if (checks.isNotEmpty) ...[const SizedBox(height: 10), const Text('بررسی‌های اولیه', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in checks) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: const TextStyle(fontSize: 11, height: 1.5)))],
+        if (causes.isNotEmpty) ...[const SizedBox(height: 10), const Text('علت‌های احتمالی', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in causes.take(3)) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: TextStyle(color: softText, fontSize: 10, height: 1.6)))],
+        if (checks.isNotEmpty) ...[const SizedBox(height: 10), const Text('بررسی‌های اولیه', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11)), for (final c in checks.take(3)) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $c', style: TextStyle(color: softText, fontSize: 10, height: 1.5)))],
         if ((item['safety'] ?? '').toString().isNotEmpty) Container(width: double.infinity, margin: const EdgeInsets.only(top: 11), padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFF9B3D3D).withValues(alpha: .12), borderRadius: BorderRadius.circular(11)), child: Text('هشدار ایمنی: ${item['safety']}', style: const TextStyle(color: Color(0xFFE7A4A4), fontSize: 10, height: 1.7))),
         if (((item['source_title'] ?? item['source']) ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('منبع: ${item['source_title'] ?? item['source']} • ${item['source_page'] ?? ''}', style: TextStyle(color: softText, fontSize: 9, height: 1.6))),
         if ((item['source_variants'] as List? ?? const []).length > 1) Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text('این کد در هر دو منبع ثبت شده؛ متن کامل‌تر نمایش داده شده و نسخه‌های دیگر نیز حفظ شده‌اند.', style: TextStyle(color: softText, fontSize: 9, height: 1.6)),
         ),
-        if ((item['solution'] ?? '').toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 9), child: Text('اقدام پیشنهادی: ${item['solution']}', style: const TextStyle(color: errorAccent, fontSize: 11, height: 1.8))),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: champagne.withValues(alpha: .07),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: champagne.withValues(alpha: .35)),
+          ),
+          child: Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              collapsedIconColor: softText,
+              iconColor: champagne,
+              title: Row(children: [
+                Icon(Icons.build_circle_outlined, color: champagne, size: 18),
+                const SizedBox(width: 7),
+                const Expanded(child: Text('توضیحات تعمیر و رفع ایراد', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12))),
+              ]),
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    repairDetails.isNotEmpty
+                        ? repairDetails
+                        : 'روش تعمیر اختصاصی این کد هنوز در بانک ثبت نشده است. برای جلوگیری از دستور اشتباه، راهنمای مستند همین برند و مدل لازم است.',
+                    maxLines: 12,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: softText, fontSize: 10, height: 1.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         if (community) Padding(
           padding: const EdgeInsets.only(top: 9),
           child: Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(
@@ -945,7 +1508,7 @@ Widget _emptyComponentPhoto(String view) => Container(
     const SizedBox(height: 6),
     Text(view, style: TextStyle(color: softText, fontSize: 9)),
     const SizedBox(height: 3),
-    const Text('تصویر در آینده', style: TextStyle(color: errorAccent, fontSize: 8)),
+    Text('تصویر در آینده', style: TextStyle(color: softText, fontSize: 8)),
   ]),
 );
 
@@ -1037,10 +1600,16 @@ class _ComponentReferenceGallery extends StatelessWidget {
               decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(10), border: Border.all(color: line)),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(9),
-                child: id == '__pending__'
-                    ? _emptyComponentPhoto(_views[index])
-                    : Image.asset('assets/components/$id/${['front', 'back', 'side', 'connectors'][index]}.jpg', fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) => _emptyComponentPhoto(_views[index])),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: Duration(milliseconds: 420 + (index * 70)),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
+                  child: id == '__pending__'
+                      ? _emptyComponentPhoto(_views[index])
+                      : Image.asset('assets/components/$id/${['front', 'back', 'side', 'connectors'][index]}.jpg', fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) => _emptyComponentPhoto(_views[index])),
+                ),
               ),
             ),
           )),
@@ -1103,7 +1672,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _addRecord() async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const RepairReportFormScreen()),
+      _softPageRoute(builder: (_) => const RepairReportFormScreen()),
     );
     if (created == true && mounted) setState(_reload);
   }
@@ -1559,7 +2128,7 @@ class _ModuleLandingScreen extends StatelessWidget {
           for (final entry in entries)
             _ModuleEntryTile(
               entry: entry,
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              onTap: () => Navigator.of(context).push(_softPageRoute(
                 builder: (_) => _ModuleSectionScreen(feature: feature, entry: entry),
               )),
             ),
@@ -1686,7 +2255,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                           return _BrandLogoCard(
                             brand: brand,
                             logoKey: entry['logo_key']?.toString(),
-                            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            onTap: () => Navigator.of(context).push(_softPageRoute(
                               builder: (_) => _BrandModelsScreen(brand: brand),
                             )),
                           );
@@ -1707,7 +2276,7 @@ class _ModuleSectionScreenState extends State<_ModuleSectionScreen> {
                     _SectionHeading(title: 'راهنماهای تعمیر آفلاین', action: '${visible.length} از ${all.length} راهنما'),
                     const SizedBox(height: 10),
                     if (visible.isEmpty) const _NoticeCard(title: 'راهنمایی پیدا نشد', detail: 'عبارت جستجو را تغییر دهید.', icon: Icons.search_off_rounded),
-                    for (final guide in visible) _RepairGuideCard(guide: guide, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RepairGuideDetailScreen(guide: guide)))),
+                    for (final guide in visible) _RepairGuideCard(guide: guide, onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => RepairGuideDetailScreen(guide: guide)))),
                   ]);
                 },
               ),
@@ -1888,31 +2457,32 @@ class _BrandModelsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text(brand, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, foregroundColor: _lightPalette ? const Color(0xFF17253E) : Colors.white, title: Text(brand, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: PackageYarData.sourceModelsForBrand(brand),
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری مدل‌ها: ${snapshot.error}'));
+          if (snapshot.connectionState != ConnectionState.done) return Center(child: CircularProgressIndicator(color: champagne));
+          if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('بارگذاری مدل‌ها ناموفق بود. دوباره تلاش کنید.', style: TextStyle(color: softText))));
           final models = snapshot.data ?? const <Map<String, dynamic>>[];
           return ListView(padding: const EdgeInsets.all(18), children: [
             Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17), border: Border.all(color: line)), child: Row(children: [
               Icon(Icons.devices_other_rounded, color: champagne, size: 28), const SizedBox(width: 11),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('مدل‌های دارای کد در دو منبع مرجع', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 5), Text('${models.length} مدل/گروه دارای رکورد کد خطا از برد پکیج و عیب‌یابی پکیج', style: TextStyle(color: softText, fontSize: 10)),
+                Text('مدل‌های ثبت‌شده برای این برند', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 5), Text('${models.length} مدل از فهرست اصلی برندها؛ تعداد کدهای موجود برای هر مدل جداگانه نمایش داده می‌شود.', style: TextStyle(color: softText, fontSize: 10)),
               ])),
             ])),
             const SizedBox(height: 15),
-            if (models.isEmpty) const _NoticeCard(title: 'مدلی با کد خطای استخراج‌شده پیدا نشد', detail: 'در APK عیب‌یابی پکیج برای این نام برند مدلِ دارای رکورد مستقل پیدا نشد. محتوای برد پکیج را در بخش مرجع برند بررسی کنید.', icon: Icons.info_outline),
+            if (models.isEmpty) const _NoticeCard(title: 'مدلی برای این برند ثبت نشده', detail: 'در فهرست فعلی برندها، مدلی برای این برند ثبت نشده است.', icon: Icons.info_outline),
             for (final model in models) Container(
               margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(13), border: Border.all(color: line)),
               child: Material(color: Colors.transparent, child: ListTile(
                 dense: true, leading: Icon(Icons.memory_rounded, color: champagne),
                 title: Text(model['name'].toString(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                subtitle: Text('${model['record_count']} رکورد خطا • مشاهده کدها و شرح عیب‌یابی', style: TextStyle(color: softText, fontSize: 9)),
+                subtitle: Text('${model['record_count']} کد خطای منطبق • ورود به پرونده فنی مدل', style: TextStyle(color: softText, fontSize: 9)),
                 trailing: Icon(Icons.chevron_left_rounded, color: champagne),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _ModelErrorsScreen(brand: brand, model: model['filter_key'].toString()))),
+                onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _ModelHubScreen(brand: brand, model: model['filter_key'].toString(), modelTitle: model['name'].toString()))),
               )),
             ),
             const SizedBox(height: 8),
@@ -1925,10 +2495,10 @@ class _BrandModelsScreen extends StatelessWidget {
                   decoration: BoxDecoration(color: panel2, borderRadius: BorderRadius.circular(14), border: Border.all(color: line)),
                   child: ListTile(
                     leading: Icon(Icons.menu_book_rounded, color: champagne),
-                    title: const Text('مطالب مرجع «برد پکیج»', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    subtitle: Text('محتوای استخراج‌شده از همان برند؛ جدا از فهرست کدهای مدل', style: TextStyle(color: softText, fontSize: 9)),
+                    title: const Text('karland.ir', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    subtitle: Text('مرجع رسمی گروه کارلند', style: TextStyle(color: softText, fontSize: 9)),
                     trailing: Icon(Icons.chevron_left_rounded, color: champagne),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
+                    onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _BoardBrandReferenceScreen(brand: brand, section: row))),
                   ),
                 );
               },
@@ -1947,7 +2517,7 @@ class _BrandModelsScreen extends StatelessWidget {
                     title: const Text('عیوب شایع و روش‌های تعمیر در برد پکیج', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                     subtitle: Text('${articles.length} مطلب استخراج‌شده از منبع', style: TextStyle(color: softText, fontSize: 9)),
                     trailing: Icon(Icons.chevron_left_rounded, color: champagne),
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _BoardArticleListScreen(brand: brand, articles: articles))),
+                    onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => _BoardArticleListScreen(brand: brand, articles: articles))),
                   ),
                 );
               },
@@ -1960,6 +2530,143 @@ class _BrandModelsScreen extends StatelessWidget {
   );
 }
 
+class _ModelHubScreen extends StatelessWidget {
+  final String brand;
+  final String model;
+  final String modelTitle;
+  const _ModelHubScreen({required this.brand, required this.model, required this.modelTitle});
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = <_ModuleEntry>[
+      const _ModuleEntry('کدهای خطا', 'کدهای ثبت‌شده برای همین مدل', Icons.error_outline_rounded),
+      const _ModuleEntry('عیب‌یابی و روش تعمیر', 'راهنماهای منطبق با مدل انتخابی', Icons.troubleshoot_rounded),
+      const _ModuleEntry('قطعات و جانمایی', 'شناخت قطعات ثبت‌شده برای مدل', Icons.precision_manufacturing_outlined),
+      const _ModuleEntry('تعمیر برد الکترونیکی', 'مطالب مرتبط با برد همین مدل', Icons.memory_rounded),
+      const _ModuleEntry('آموزش و دفترچه راهنما', 'آموزش‌ها و مستندات موجود', Icons.menu_book_rounded),
+    ];
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: ink,
+        appBar: AppBar(
+          backgroundColor: ink,
+          foregroundColor: _lightPalette ? const Color(0xFF17253E) : Colors.white,
+          title: Text('$brand • $modelTitle', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(17),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF17253E), Color(0xFF0E172B)]),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: champagne.withValues(alpha: .38)),
+              ),
+              child: Row(children: [
+                Icon(Icons.devices_other_rounded, color: champagne, size: 30),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('پرونده فنی مدل', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 5),
+                  Text('اطلاعات هر بخش فقط در صورت وجود رکورد منطبق با این مدل نمایش داده می‌شود.', style: TextStyle(color: const Color(0xFFC0CADD), fontSize: 10, height: 1.6)),
+                ])),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            for (final entry in entries)
+              _ModuleEntryTile(
+                entry: entry,
+                onTap: () => Navigator.of(context).push(_softPageRoute(
+                  builder: (_) => _ModelContentScreen(brand: brand, model: model, modelTitle: modelTitle, section: entry.title),
+                )),
+              ),
+            const SizedBox(height: 8),
+            const _SafetyNote(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModelContentScreen extends StatelessWidget {
+  final String brand;
+  final String model;
+  final String modelTitle;
+  final String section;
+  const _ModelContentScreen({required this.brand, required this.model, required this.modelTitle, required this.section});
+
+  String _normalize(Object? value) => PackageYarData.normalizeSearchText(value);
+
+  bool _matchesSection(Map<String, dynamic> guide) {
+    final text = _normalize('${guide['title'] ?? ''} ${guide['category'] ?? ''}');
+    switch (section) {
+      case 'قطعات و جانمایی':
+        return ['قطعه', 'پمپ', 'مبدل', 'شیر', 'فن', 'فلومتر', 'ntc', 'سنسور', 'مدار'].any((word) => text.contains(word));
+      case 'تعمیر برد الکترونیکی':
+        return ['برد', 'الکترونیک', 'مدار فرمان', 'شماتیک', 'رله', 'ترایاک'].any((word) => text.contains(word));
+      case 'آموزش و دفترچه راهنما':
+        return ['آموزش', 'دفترچه', 'راهنما', 'سرویس', 'شناخت'].any((word) => text.contains(word));
+      case 'عیب‌یابی و روش تعمیر':
+        return ['عیب', 'تعمیر', 'خطا', 'رفع', 'خرابی'].any((word) => text.contains(word));
+      default:
+        return true;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isErrors = section == 'کدهای خطا';
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: ink,
+        appBar: AppBar(backgroundColor: ink, title: Text('$section • $modelTitle', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+        body: isErrors
+            ? FutureBuilder<List<Map<String, dynamic>>>(
+                future: PackageYarData.sourceErrorsForModel(brand, model),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) return Center(child: CircularProgressIndicator(color: champagne));
+                  if (snapshot.hasError) return Center(child: Text('بارگذاری کدها ناموفق بود.', style: TextStyle(color: softText)));
+                  final rows = snapshot.data ?? const <Map<String, dynamic>>[];
+                  return ListView(padding: const EdgeInsets.all(16), children: [
+                    _SectionHeading(title: 'کدهای خطای $modelTitle', action: '${rows.length} رکورد'),
+                    const SizedBox(height: 10),
+                    if (rows.isEmpty) const _NoticeCard(title: 'کدی برای این مدل ثبت نشده', detail: 'در بانک فعلی رکورد مستقلی برای این مدل وجود ندارد؛ کدهای مدل‌های دیگر نمایش داده نمی‌شوند.', icon: Icons.info_outline),
+                    for (final row in rows) _ErrorRecordCard(item: row),
+                    const _SafetyNote(),
+                  ]);
+                },
+              )
+            : FutureBuilder<List<Map<String, dynamic>>>(
+                future: PackageYarData.guideEntries(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) return Center(child: CircularProgressIndicator(color: champagne));
+                  if (snapshot.hasError) return Center(child: Text('بارگذاری اطلاعات ناموفق بود.', style: TextStyle(color: softText)));
+                  final brandKey = _normalize(brand);
+                  final modelKey = _normalize(modelTitle);
+                  final rows = (snapshot.data ?? const <Map<String, dynamic>>[]).where((guide) {
+                    if (_normalize(guide['brand']) != brandKey) return false;
+                    final models = (guide['models'] as List? ?? const []).map(_normalize).toList();
+                    if (!models.contains(modelKey)) return false;
+                    return _matchesSection(guide);
+                  }).toList();
+                  return ListView(padding: const EdgeInsets.all(16), children: [
+                    _SectionHeading(title: '$section برای $modelTitle', action: '${rows.length} مطلب منطبق'),
+                    const SizedBox(height: 10),
+                    if (rows.isEmpty) const _NoticeCard(title: 'محتوای منطبق موجود نیست', detail: 'در بانک فعلی مطلبی با تطبیق هم‌زمان برند، مدل و این بخش ثبت نشده است. اطلاعات عمومی یا مدل دیگر به‌جای آن نمایش داده نمی‌شود.', icon: Icons.info_outline),
+                    for (final guide in rows) _RepairGuideCard(guide: guide, onTap: () => Navigator.of(context).push(_softPageRoute(builder: (_) => RepairGuideDetailScreen(guide: guide)))),
+                    const _SafetyNote(),
+                  ]);
+                },
+              ),
+      ),
+    );
+  }
+}
+
 class _BoardArticleListScreen extends StatelessWidget {
   final String brand;
   final List<Map<String, dynamic>> articles;
@@ -1968,19 +2675,20 @@ class _BoardArticleListScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, title: Text('عیوب شایع • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const _NoticeCard(title: 'مطالب مرجع برد پکیج', detail: 'متن‌ها از صفحات داخلی APK استخراج شده‌اند. این مطالب راهنمای منبع هستند و به‌جای تطبیق مدل و نسخه برد استفاده نمی‌شوند.', icon: Icons.info_outline),
+        const _NoticeCard(title: 'karland.ir • مرجع رسمی گروه کارلند', detail: 'مرجع رسمی گروه کارلند؛ اطلاعات فنی باید با مدل و نسخه دقیق برد تطبیق داده شوند.', icon: Icons.info_outline),
         const SizedBox(height: 10),
         for (final article in articles) Container(
           margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15), border: Border.all(color: line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text((article['title'] ?? '').toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFE3C77A))),
+            Text((article['title'] ?? '').toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             SelectableText((article['description'] ?? '').toString(), style: const TextStyle(fontSize: 11, height: 1.85)),
             const SizedBox(height: 6),
-            Text('منبع: برد پکیج • ${(article['source_template'] ?? '').toString()}', style: TextStyle(color: softText, fontSize: 9)),
+            Text('منبع: karland.ir', style: TextStyle(color: softText, fontSize: 9)),
           ]),
         ),
         const _SafetyNote(),
@@ -1996,12 +2704,13 @@ class _ModelErrorsScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text(model == '__unassigned__' ? '$brand • کدهای عمومی برند' : '$brand • $model', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, title: Text(model == '__unassigned__' ? '$brand • کدهای عمومی برند' : '$brand • $model', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: PackageYarData.sourceErrorsForModel(brand, model),
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
-          if (snapshot.hasError) return Center(child: Text('خطا در بارگذاری کدها: ${snapshot.error}'));
+          if (snapshot.connectionState != ConnectionState.done) return Center(child: CircularProgressIndicator(color: champagne));
+          if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(20), child: Text('بارگذاری کدها ناموفق بود. دوباره تلاش کنید.', style: TextStyle(color: softText))));
           final rows = snapshot.data ?? const <Map<String, dynamic>>[];
           return ListView(padding: const EdgeInsets.all(16), children: [
             _SectionHeading(title: model == '__unassigned__' ? 'کدهای عمومی برند؛ مدل در منبع مشخص نشده' : 'کدهای خطای $model', action: '${rows.length} رکورد مستقل'),
@@ -2024,7 +2733,8 @@ class _BoardBrandReferenceScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      appBar: AppBar(title: Text('مرجع برد پکیج • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
+      backgroundColor: ink,
+      appBar: AppBar(backgroundColor: ink, title: Text('مرجع برد پکیج • $brand', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold))),
       body: ListView(padding: const EdgeInsets.all(17), children: [
         const _NoticeCard(title: 'متن استخراج‌شده از APK برد پکیج', detail: 'این بخش متن منبع را حفظ می‌کند. کدهای این متن تا زمانی که مدل دقیق و مرز هر رکورد روشن نباشد، به مدل دیگری نسبت داده نمی‌شوند.', icon: Icons.info_outline),
         const SizedBox(height: 10),
@@ -2100,69 +2810,126 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
     _initializeSpeech();
     _tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });
     _tts.setCancelHandler(() { if (mounted) setState(() => _speaking = false); });
-  }
-
-  Future<void> _initializeSpeech() async {
-    final available = await _speech.initialize(
-      onStatus: (status) {
-        if (!mounted) return;
-        setState(() {
-          _listening = status == 'listening';
-          if (status == 'done' || status == 'notListening') {
-            _status = _text.text.trim().isEmpty ? 'گفتاری دریافت نشد؛ دوباره تلاش کنید.' : 'گفتار به متن تبدیل شد.';
-          }
-        });
-      },
-      onError: (error) {
-        if (!mounted) return;
-        setState(() {
-          _listening = false;
-          _status = 'تشخیص گفتار در دسترس نیست: ${error.errorMsg}';
-        });
-      },
-    );
-    if (!mounted) return;
-    setState(() {
-      _available = available;
-      _status = available
-          ? "آماده دریافت گفتار ${_language == 'fa-IR' ? 'فارسی' : 'انگلیسی'}"
-          : 'موتور تشخیص گفتار روی این دستگاه در دسترس نیست.';
+    _tts.setErrorHandler((message) {
+      if (!mounted) return;
+      setState(() { _speaking = false; _status = 'خطای پخش صدا: $message'; });
     });
   }
 
+  Future<void> _initializeSpeech() async {
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (!mounted) return;
+          setState(() {
+            _listening = status == 'listening';
+            if (status == 'done' || status == 'notListening') {
+              _status = _text.text.trim().isEmpty
+                  ? 'گفتاری دریافت نشد؛ مجوز میکروفون و سرویس گفتار گوشی را بررسی کنید.'
+                  : 'گفتار دریافت شد؛ متن را بررسی کنید.';
+            }
+          });
+        },
+        onError: (error) {
+          if (!mounted) return;
+          setState(() {
+            _listening = false;
+            _status = 'خطای میکروفون یا تشخیص گفتار: ${error.errorMsg}';
+          });
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _available = available;
+        _status = available
+            ? 'میکروفون آماده است. زبان گفتار را انتخاب کنید.'
+            : 'سرویس تشخیص گفتار در دسترس نیست؛ مجوز میکروفون، اتصال اینترنت و سرویس گفتار گوشی را بررسی کنید.';
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _available = false;
+        _listening = false;
+        _status = 'راه‌اندازی میکروفون ناموفق بود: $error';
+      });
+    }
+  }
+
   Future<void> _startListening() async {
+    if (_listening) {
+      await _speech.stop();
+      if (mounted) setState(() {
+        _listening = false;
+        _status = _text.text.trim().isEmpty ? 'صدایی دریافت نشد؛ دوباره تلاش کنید.' : 'گفتار دریافت شد؛ متن را بررسی کنید.';
+      });
+      return;
+    }
     if (!_available) {
       await _initializeSpeech();
       if (!_available) return;
     }
-    await _tts.stop();
-    setState(() { _speaking = false; _text.clear(); _status = 'در حال گوش‌دادن...'; });
-    await _speech.listen(
-      localeId: _language,
-      listenFor: const Duration(seconds: 45),
-      pauseFor: const Duration(seconds: 5),
-      onResult: (result) {
-        if (!mounted) return;
-        setState(() {
-          _text.text = result.recognizedWords;
-          _text.selection = TextSelection.collapsed(offset: _text.text.length);
-          if (result.finalResult) _status = 'گفتار دریافت شد. متن را بررسی کنید.';
-        });
-      },
-    );
+    try {
+      await _tts.stop();
+      if (mounted) setState(() { _speaking = false; _text.clear(); _status = 'در حال گوش‌دادن... اکنون صحبت کنید.'; });
+      await _speech.listen(
+        localeId: _language,
+        listenFor: const Duration(seconds: 45),
+        pauseFor: const Duration(seconds: 5),
+        onResult: (result) {
+          if (!mounted) return;
+          setState(() {
+            _text.value = TextEditingValue(
+              text: result.recognizedWords,
+              selection: TextSelection.collapsed(offset: result.recognizedWords.length),
+            );
+            if (result.finalResult) _status = 'گفتار دریافت شد؛ متن را بررسی کنید.';
+          });
+        },
+      );
+      if (mounted && !_speech.isListening) {
+        setState(() => _status = 'ضبط شروع نشد؛ مجوز میکروفون و سرویس تشخیص گفتار را بررسی کنید.');
+      }
+    } catch (error) {
+      if (mounted) setState(() {
+        _listening = false;
+        _status = 'شروع دریافت صدا ناموفق بود: $error';
+      });
+    }
   }
 
   Future<void> _speakText() async {
     final value = _text.text.trim();
     if (value.isEmpty) {
-      setState(() => _status = 'ابتدا گفتار یا متن موردنظر را وارد کنید.');
+      if (mounted) setState(() => _status = 'ابتدا متن را وارد کنید یا با میکروفون صحبت کنید.');
       return;
     }
-    await _tts.stop();
-    await _tts.setLanguage(_language);
-    await _tts.setSpeechRate(_speed);
-    setState(() { _speaking = true; _status = 'در حال پخش صوت...'; });
-    await _tts.speak(value);
+    try {
+      await _speech.stop();
+      await _tts.stop();
+      final supported = await _tts.isLanguageAvailable(_language);
+      if (supported != true) {
+        if (mounted) setState(() {
+          _speaking = false;
+          _status = _language == 'fa-IR'
+              ? 'صدای فارسی روی گوشی نصب یا پشتیبانی نمی‌شود؛ بسته صدای فارسی را در تنظیمات تبدیل متن به گفتار نصب کنید.'
+              : 'صدای انگلیسی روی گوشی نصب یا پشتیبانی نمی‌شود؛ موتور تبدیل متن به گفتار را بررسی کنید.';
+        });
+        return;
+      }
+      await _tts.setLanguage(_language);
+      await _tts.setSpeechRate(_speed);
+      await _tts.setVolume(1.0);
+      if (mounted) setState(() { _listening = false; _speaking = true; _status = 'در حال خواندن متن...'; });
+      final result = await _tts.speak(value);
+      if (result == 0 && mounted) setState(() {
+        _speaking = false;
+        _status = 'پخش صدا شروع نشد؛ موتور گفتار گوشی را بررسی کنید.';
+      });
+    } catch (error) {
+      if (mounted) setState(() {
+        _speaking = false;
+        _status = 'خواندن متن ناموفق بود: $error';
+      });
+    }
   }
 
   Future<void> _changeLanguage(String value) async {
@@ -2218,13 +2985,13 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
                 value: _language,
                 dropdownColor: const Color(0xFF17253E),
                 style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-                iconEnabledColor: const Color(0xFFE3C77A),
+                iconEnabledColor: const Color(0xFFE8B943),
                 decoration: InputDecoration(
                   labelText: 'زبان گفتار و پاسخ صوتی',
                   labelStyle: const TextStyle(color: Color(0xFFE8EDF6), fontSize: 12, fontWeight: FontWeight.w600),
                   floatingLabelStyle: const TextStyle(color: Color(0xFFE3C77A), fontSize: 12, fontWeight: FontWeight.w700),
                   filled: true,
-                  fillColor: const Color(0xFF0E172B),
+                  fillColor: const Color(0xFF10264A),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -2309,7 +3076,7 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
           const SizedBox(height: 14),
           const _NoticeCard(
             title: 'اتصال به پاسخ‌های فنی',
-            detail: 'موتور دریافت گفتار و خواندن متن در این بخش قرار می‌گیرد. برای پاسخ‌گویی فنی به سؤال‌های آزاد، باید بانک اطلاعات تأییدشده یا سرویس هوش مصنوعی به برنامه متصل شود. جستجوی بانک محلی می‌تواند آفلاین باقی بماند.',
+            detail: 'تبدیل گفتار به متن به سرویس تشخیص گفتار گوشی وابسته است و ممکن است برای فارسی به اینترنت یا نصب بسته زبان نیاز داشته باشد. خواندن متن نیز به نصب صدای فارسی یا انگلیسی در تنظیمات تبدیل متن به گفتار گوشی وابسته است. اگر سرویس یا زبان در دسترس نباشد، پیام خطای مشخص نمایش داده می‌شود.',
             icon: Icons.info_outline_rounded,
           ),
           const SizedBox(height: 12),
@@ -2335,6 +3102,10 @@ class _ReadAloudButtonState extends State<_ReadAloudButton> {
   void initState() {
     super.initState();
     _tts.setCompletionHandler(() { if (mounted) setState(() => _playing = false); });
+    _tts.setErrorHandler((message) {
+      if (!mounted) return;
+      setState(() => _playing = false);
+    });
   }
 
   @override
@@ -2346,10 +3117,26 @@ class _ReadAloudButtonState extends State<_ReadAloudButton> {
       if (mounted) setState(() => _playing = false);
       return;
     }
-    await _tts.setLanguage('fa-IR');
-    await _tts.setSpeechRate(.48);
-    if (mounted) setState(() => _playing = true);
-    await _tts.speak(widget.text);
+    try {
+      final value = widget.text.trim();
+      if (value.isEmpty) return;
+      final supported = await _tts.isLanguageAvailable('fa-IR');
+      if (supported != true) {
+        if (mounted) _message(context, 'خواندن صوتی', 'صدای فارسی روی گوشی نصب یا پشتیبانی نمی‌شود. بسته صدای فارسی را در تنظیمات تبدیل متن به گفتار نصب کنید.');
+        return;
+      }
+      await _tts.stop();
+      await _tts.setLanguage('fa-IR');
+      await _tts.setSpeechRate(.48);
+      await _tts.setVolume(1.0);
+      if (mounted) setState(() => _playing = true);
+      await _tts.speak(value);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _playing = false);
+        _message(context, 'خواندن صوتی', 'پخش متن ناموفق بود: $error');
+      }
+    }
   }
 
   @override
