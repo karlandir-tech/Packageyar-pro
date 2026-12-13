@@ -1508,7 +1508,7 @@ Widget _emptyComponentPhoto(String view) => Container(
     const SizedBox(height: 6),
     Text(view, style: TextStyle(color: softText, fontSize: 9)),
     const SizedBox(height: 3),
-    const Text('تصویر در آینده', style: TextStyle(color: errorAccent, fontSize: 8)),
+    Text('تصویر در آینده', style: TextStyle(color: softText, fontSize: 8)),
   ]),
 );
 
@@ -2547,7 +2547,7 @@ class _BoardArticleListScreen extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(15), border: Border.all(color: line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text((article['title'] ?? '').toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFE3C77A))),
+            Text((article['title'] ?? '').toString(), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             SelectableText((article['description'] ?? '').toString(), style: const TextStyle(fontSize: 11, height: 1.85)),
             const SizedBox(height: 6),
