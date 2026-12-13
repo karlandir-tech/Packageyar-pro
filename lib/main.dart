@@ -302,13 +302,13 @@ Future<String> _loadAiKnowledgeContext(String question) async {
     'برای', 'از', 'به', 'با', 'در', 'را', 'و', 'که', 'این', 'آن', 'من',
     'چی', 'چطور', 'چگونه', 'مشکل', 'دارم', 'میشه', 'لطفا', 'پکیج',
     'دستگاه', 'می', 'کند', 'کرده', 'است', 'هست', 'یک', 'رو', 'چه',
-    'چرا', 'نمی', 'کار', 'کارکرد', 'سلام'
+    'چرا', 'نمی', 'کار', 'کارکرد', 'سلام', 'مدل'
   };
-  final allTerms = query.split(RegExp(r'[^\u0600-\u06FFa-z0-9]+'))
-      .where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
   String canonical(Object? value) => PackageYarData.normalizeSearchText(value)
       .replaceAll(RegExp(r'[^\u0600-\u06FFa-z0-9]+'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ').trim();
+  final queryKey = canonical(question);
+  final allTerms = queryKey.split(' ').where((word) => word.length > 1 && !stopWords.contains(word)).toSet();
 
   String? selectedBrand;
   String? selectedModel;
@@ -319,7 +319,9 @@ Future<String> _loadAiKnowledgeContext(String question) async {
       final models = (brand['models'] as List? ?? const []).map((e) => e.toString()).toList();
       for (final model in models) {
         final key = canonical(model);
-        if (key.length >= 3 && (' ' + query + ' ').contains(' ' + key + ' ')) {
+        final modelMentioned = key.length >= 3 && (' ' + queryKey + ' ').contains(' ' + key + ' ');
+        final optimaAlias = key == 'optima' && queryKey.contains('اپتیما');
+        if (modelMentioned || optimaAlias) {
           if (selectedModel == null || key.length > canonical(selectedModel).length) {
             selectedModel = model;
             selectedBrand = brandName;
@@ -330,7 +332,7 @@ Future<String> _loadAiKnowledgeContext(String question) async {
     if (selectedBrand == null) {
       for (final brand in brands) {
         final name = canonical(brand['name']);
-        if (name.isNotEmpty && (' ' + query + ' ').contains(' ' + name + ' ')) {
+        if (name.isNotEmpty && (' ' + queryKey + ' ').contains(' ' + name + ' ')) {
           selectedBrand = brand['name'].toString();
           break;
         }
@@ -345,6 +347,7 @@ Future<String> _loadAiKnowledgeContext(String question) async {
     return 'برای اینکه پاسخ اشتباه از برند یا مدل دیگری نمایش داده نشود، لطفاً نام برند و مدل دقیق پکیج را هم بنویس. کد خطا یا علائم خرابی را نیز ذکر کن.';
   }
   final modelTerms = canonical(selectedModel).split(' ').where((e) => e.isNotEmpty).toSet();
+  if (canonical(selectedModel) == 'optima') modelTerms.add('اپتیما');
   final brandTerms = canonical(selectedBrand).split(' ').where((e) => e.isNotEmpty).toSet();
   final symptomTerms = allTerms.where((term) => !modelTerms.contains(term) && !brandTerms.contains(term))
       .where((term) => !RegExp(r'^\d+$').hasMatch(term) && !RegExp(r'^[a-z]?\d+$').hasMatch(term)).toSet();
