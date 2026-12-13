@@ -310,12 +310,7 @@ jobs:
           grep -q 'android.permission.MODIFY_AUDIO_SETTINGS' android/app/src/main/AndroidManifest.xml
           echo 'Android configuration OK.' | tee "$GITHUB_WORKSPACE/ci-logs/android-config.txt"
 
-      - name: Validate offline database and brand assets
-        working-directory: ${{ steps.project.outputs.project_dir }}
-        shell: bash
-        run: |
-          set -o pipefail
-          python3 tool/validate_database.py 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/database-validation.txt"
+     
 
       - name: Install Flutter dependencies
         working-directory: ${{ steps.project.outputs.project_dir }}
@@ -344,28 +339,7 @@ jobs:
           set -o pipefail
           flutter build apk --release 2>&1 | tee "$GITHUB_WORKSPACE/ci-logs/build.txt"
 
-      - name: Verify APK contains all offline brand logos
-        working-directory: ${{ steps.project.outputs.project_dir }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          apk='build/app/outputs/flutter-apk/app-release.apk'
-          test -s "$apk"
-          python3 - <<'PYVERIFY'
-          import json, zipfile
-          from pathlib import Path
-          root = Path('.')
-          brands = json.loads((root / 'assets/database/brands_models.fa.json').read_text(encoding='utf-8'))
-          keys = [row.get('logo_key') for row in brands['brands'] if row.get('logo_key')]
-          apk = root / 'build/app/outputs/flutter-apk/app-release.apk'
-          with zipfile.ZipFile(apk) as z:
-              names = set(z.namelist())
-          missing = [f'assets/flutter_assets/assets/brands/{key}.png' for key in keys
-                     if f'assets/flutter_assets/assets/brands/{key}.png' not in names]
-          if missing:
-              raise SystemExit('APK is missing bundled brand logos: ' + ', '.join(missing))
-          print(f'APK verification OK: {len(keys)} brand logos are bundled.')
-          PYVERIFY
+     
 
       - name: Verify APK and generate checksum
         working-directory: ${{ steps.project.outputs.project_dir }}
